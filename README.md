@@ -4,7 +4,7 @@
 
 # Revolve
 
-**Turning CAM made simple**
+**Turning / Lathe CAM**
 
 [![Tests](https://github.com/dubstar-04/Revolve/actions/workflows/tests.yml/badge.svg)](https://github.com/dubstar-04/Revolve/actions/workflows/tests.yml)
 [![Publish](https://github.com/dubstar-04/Revolve/actions/workflows/publish.yml/badge.svg)](https://github.com/dubstar-04/Revolve/actions/workflows/publish.yml)
@@ -18,15 +18,11 @@
 
 ## About
 
-Revolve is a simplified turning CAM application that runs entirely in the browser. There is nothing to install.
-
-It was created as a test bed for [LibLathe](https://github.com/dubstar-04/LibLathe), an open-source library for generating lathe toolpaths. Revolve provides a practical, interactive way to exercise LibLathe and see its results.
+Revolve is a simple, browser-based turning CAM app built as a test bed for [LibLathe](https://github.com/dubstar-04/LibLathe).
 
 ## Direct profile modelling
 
-A turned part is symmetrical around its axis, so Revolve models it as a 2D half profile. The profile is built from a row of sections along Z. Each section has a length, a start and end diameter, and an optional bore.
-
-Select a section and drag its handles to shape the part.
+Build a turned part from sections. Drag handles to adjust length, diameter, bore or taper.
 
 <table>
   <tr>
@@ -41,11 +37,11 @@ Select a section and drag its handles to shape the part.
 
 ## Features
 
-- Sketch stock and part profiles
-- Set up tools and materials
+- Define stock and part profiles
+- Manage tools and materials
 - Generate toolpaths with LibLathe
 - Preview and simulate machining
-- Save and reopen projects
+- Post to Gcode
 
 ## Getting started
 
