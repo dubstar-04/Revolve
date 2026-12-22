@@ -22,7 +22,7 @@ Revolve is a simplified turning CAM application that runs entirely in the browse
 
 It was created as a test bed for [LibLathe](https://github.com/dubstar-04/LibLathe), an open-source library for generating lathe toolpaths. Revolve provides a practical, interactive way to exercise LibLathe and see its results.
 
-## How it works
+## Direct profile modelling
 
 A turned part is symmetrical around its axis, so Revolve models it as a 2D half profile. The profile is built from a row of sections along Z. Each section has a length, a start and end diameter, and an optional bore.
 
