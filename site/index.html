@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revolve</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./ui/theme/tokens.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header><img src="./favicon.svg" alt=""><h1>Revolve</h1></header>
+  <main>
+    <aside aria-label="Geometry">
+      <h2>Stock</h2>
+      <label>Diameter (mm)<input id="stock-diameter" type="number" step="any" value="25"></label>
+      <label>Length (mm)<input id="stock-length" type="number" step="any" value="50"></label>
+
+      <h2>Part</h2>
+      <label>Front Z (mm)<input id="front-z" type="number" step="any" value="-10"></label>
+      <div class="section-heading">
+        <h2>Sections</h2>
+        <button id="add-section" type="button">Add</button>
+        <button id="remove-section" type="button">Remove</button>
+      </div>
+      <label>Section<select id="section"></select></label>
+      <label>Length (mm)<input id="section-length" type="number" step="any"></label>
+      <label>Start diameter (mm)<input id="section-start" type="number" step="any"></label>
+      <label>End diameter (mm)<input id="section-end" type="number" step="any" placeholder="Same"></label>
+      <label>Internal start (mm)<input id="section-inner-start" type="number" step="any" placeholder="0"></label>
+      <label>Internal end (mm)<input id="section-inner-end" type="number" step="any" placeholder="Same"></label>
+      <p class="hint">Leave the end diameter blank for a straight section.</p>
+      <p class="hint">Changes are not saved when the page is closed.</p>
+      <p id="geometry-error" role="alert" hidden></p>
+    </aside>
+    <section class="preview" aria-label="Part and stock preview">
+      <svg id="drawing" viewBox="0 0 760 460" role="img" aria-label="XZ section of the part and stock">
+        <g id="drawing-layer"></g>
+      </svg>
+    </section>
+  </main>
+</body>
+</html>
