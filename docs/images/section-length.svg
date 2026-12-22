@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 156" role="img" aria-labelledby="t">
+  <title id="t">Dragging the square lengthens the selected section; its neighbour shortens.</title>
+  <style>
+    .run { animation: 2.5s ease-in-out infinite alternate both; }
+    .profile { transform-origin: 208px 0; animation-name: profile; }
+    .neighbour { transform-origin: 48px 0; animation-name: neighbour; }
+    .handle { animation-name: handle; }
+    @keyframes profile { 0%, 20% { transform: scaleX(.75); } 75%, 100% { transform: scaleX(1); } }
+    @keyframes neighbour { 0%, 20% { transform: scaleX(1.375); } 75%, 100% { transform: scaleX(1); } }
+    @keyframes handle { 0%, 20% { transform: translateX(24px); } 75%, 100% { transform: translateX(0); } }
+    @media (prefers-reduced-motion: reduce) { .run { animation: none; } }
+  </style>
+  <rect x=".5" y=".5" width="319" height="155" rx="8" fill="#101a20" stroke="#2e414c"/>
+  <rect x="28" y="16" width="264" height="120" fill="#263942" stroke="#8ea5b0"/>
+  <g fill="#1d4a47" stroke="#66e1d3" opacity=".65">
+    <rect class="run neighbour" x="48" y="26" width="64" height="100"/>
+    <rect x="208" y="54" width="64" height="44"/>
+  </g>
+  <g class="run profile">
+    <rect x="112" y="40" width="96" height="72" fill="#1d4a47" stroke="#66e1d3" stroke-width="2.5"/>
+    <path d="M112 28H208" fill="none" stroke="#66e1d3" stroke-width="2"/>
+  </g>
+  <path d="M16 76H304" fill="none" stroke="#a3b6be" stroke-dasharray="4 4"/>
+  <rect class="run handle" x="106" y="22" width="12" height="12" rx="2" fill="#16222a" stroke="#66e1d3" stroke-width="2"/>
+</svg>
