@@ -1,0 +1,36 @@
+<section id="simulation-dock" class="simulation-dock" aria-label="Simulation timeline">
+  <button id="toggle-simulation" class="icon-tab panel-tab timeline-tab" type="button" aria-controls="simulation-toolbar" aria-expanded="true" aria-label="Collapse timeline panel" title="Collapse timeline panel">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle class="timeline-tab-disc" cx="10" cy="10" r="8"/><path class="timeline-tab-play" d="M8 6.5v7l5.5-3.5z"/></svg>
+  </button>
+  <div id="simulation-toolbar" class="simulation-toolbar" role="group" aria-label="Playback">
+    <div class="simulation-transport">
+      <button id="simulation-previous" class="icon-button simulation-skip" type="button" aria-label="Previous operation" title="Previous operation" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 7 12l12 7z"/></svg>
+      </button>
+      <button id="simulate-sequence" class="icon-button" type="button" aria-label="Simulate operations" title="Simulate operations" aria-controls="simulation-timeline" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="simulation-play" d="M8 4l12 8-12 8z"/>
+          <path class="simulation-pause" d="M9 5v14m6-14v14"/>
+        </svg>
+      </button>
+      <button id="simulation-next" class="icon-button simulation-skip" type="button" aria-label="Next operation" title="Next operation" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l12 7-12 7z"/></svg>
+      </button>
+    </div>
+    <div class="simulation-track">
+      <div id="simulation-segments" class="simulation-segments" aria-hidden="true"></div>
+      <input id="simulation-timeline" type="range" min="0" max="0" step="any" value="0" aria-label="Simulation timeline" disabled>
+    </div>
+    <div class="simulation-settings">
+      <output id="simulation-position" for="simulation-timeline" aria-live="off" title="Elapsed / total estimated cutting time">0:00 / 0:00</output>
+      <select id="simulation-speed" aria-label="Playback speed" title="Playback speed">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="5">5×</option>
+        <option value="10">10×</option>
+        <option value="20">20×</option>
+      </select>
+    </div>
+  </div>
+</section>

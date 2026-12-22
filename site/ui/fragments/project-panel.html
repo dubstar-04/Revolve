@@ -1,0 +1,35 @@
+<aside id="project-panel" class="panel editor" aria-labelledby="project-title">
+  <button id="toggle-project" class="icon-tab panel-tab project-tab" type="button" aria-controls="project-content" aria-expanded="true" aria-label="Collapse project panel" title="Collapse project panel">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 5.5A1.5 1.5 0 0 1 4.3 4H8l2 2h5.7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H4.3a1.5 1.5 0 0 1-1.5-1.5z"/></svg>
+  </button>
+  <div id="project-content" class="panel-content">
+  <div class="section-title project-heading">
+    <h2 id="project-title">Project</h2>
+  </div>
+  <input id="open-project-file" type="file" accept=".json,application/json" hidden>
+  <p id="project-status" class="hint" role="status" hidden></p>
+  <nav id="project-tree" aria-labelledby="project-title">
+    <ul class="project-list">
+      <li class="project-branch">
+        <details id="job-branch" open>
+          <summary>Job</summary>
+          <ul>
+            <li class="tree-node"><button type="button" data-node="job-properties">Properties</button></li>
+            <li class="tree-node"><button type="button" data-node="stock">Stock</button></li>
+            <li class="tree-node"><button type="button" data-node="origin">Origin</button></li>
+          </ul>
+        </details>
+      </li>
+      <li class="project-branch">
+        <details id="part-branch" open><summary>Part</summary><ul id="sections"></ul></details>
+      </li>
+      <li class="project-branch">
+        <details id="operations-branch" open><summary>Operations</summary><ul id="operations"></ul><button id="add-operation" class="tree-add" type="button">+ Add operation…</button></details>
+        <button class="branch-add" id="process-operations" type="button" aria-label="Process all operations" title="Process all operations" hidden>
+          <svg aria-hidden="true"><use href="#icon-process"/></svg>
+        </button>
+      </li>
+    </ul>
+  </nav>
+  </div>
+</aside>

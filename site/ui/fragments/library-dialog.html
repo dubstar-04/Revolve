@@ -1,0 +1,332 @@
+<dialog id="library-dialog" class="app-dialog library-dialog" aria-labelledby="library-title">
+  <div id="library-browser" class="library-pane">
+    <header class="dialog-header">
+      <h2 id="library-title">Libraries</h2>
+      <div class="dialog-header-actions">
+        <button id="use-library-tool" class="primary icon-button" type="button" aria-label="Use selected tool" title="Use selected tool" hidden>
+          <svg aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+        <input id="import-libraries-file" type="file" accept=".json,application/json" hidden>
+        <button id="import-libraries" class="icon-button library-transfer" type="button" aria-label="Import libraries" title="Import libraries">
+          <svg aria-hidden="true"><use href="#icon-upload"/></svg>
+        </button>
+        <button id="export-libraries" class="icon-button library-transfer" type="button" aria-label="Export libraries" title="Export libraries">
+          <svg aria-hidden="true"><use href="#icon-download"/></svg>
+        </button>
+        <button id="clear-local-data" class="icon-button library-transfer clear-local-data" type="button" aria-label="Clear all local app data" title="Clear all local app data">
+          <svg aria-hidden="true"><use href="#icon-delete"/></svg>
+        </button>
+        <form method="dialog">
+          <button class="icon-button" type="submit" aria-label="Close libraries" title="Close libraries">
+            <svg aria-hidden="true"><use href="#icon-close"/></svg>
+          </button>
+        </form>
+      </div>
+    </header>
+    <div id="library-tabs" class="text-tabs" role="tablist" aria-label="Libraries">
+      <button id="library-tools-tab" type="button" role="tab" aria-controls="library-tools" aria-selected="true">Tools</button>
+      <button id="library-materials-tab" type="button" role="tab" aria-controls="library-materials" aria-selected="false" tabindex="-1">Materials</button>
+      <button id="library-postprocessors-tab" type="button" role="tab" aria-controls="library-postprocessors" aria-selected="false" tabindex="-1">Postprocessors</button>
+    </div>
+    <p id="libraries-status" class="hint" role="status"></p>
+    <div id="library-tools" class="library-body" role="tabpanel" aria-labelledby="library-tools-tab">
+      <div id="tool-table-actions" class="library-actions" role="group" aria-label="Tool actions">
+        <button id="new-library-tool" class="icon-button" type="button" aria-label="Add tool" title="Add tool">
+          <svg aria-hidden="true"><use href="#icon-add"/></svg>
+        </button>
+        <button id="edit-library-tool" class="icon-button" type="button" aria-label="Edit tool" title="Edit tool" disabled>
+          <svg aria-hidden="true"><use href="#icon-edit"/></svg>
+        </button>
+        <button id="renumber-library-tool" class="icon-button" type="button" aria-label="Renumber tool" title="Renumber tool" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 4-3 16m10-16-3 16M5 9h15M4 15h15"/></svg>
+        </button>
+        <button id="delete-library-tool" class="icon-button" type="button" aria-label="Delete tool" title="Delete tool" disabled>
+          <svg aria-hidden="true"><use href="#icon-delete"/></svg>
+        </button>
+      </div>
+      <table>
+        <thead><tr><th scope="col">No.</th><th scope="col" aria-label="Shape"></th><th scope="col">Tool</th><th scope="col">Type</th></tr></thead>
+        <tbody id="saved-tools"></tbody>
+      </table>
+      <p id="library-status" class="hint" role="status"></p>
+    </div>
+    <div id="library-materials" class="library-body" role="tabpanel" aria-labelledby="library-materials-tab" hidden>
+      <div class="library-actions" role="group" aria-label="Material actions">
+        <button id="new-material" class="icon-button" type="button" aria-label="Add material" title="Add material">
+          <svg aria-hidden="true"><use href="#icon-add"/></svg>
+        </button>
+        <button id="edit-material" class="icon-button" type="button" aria-label="Edit material" title="Edit material" disabled>
+          <svg aria-hidden="true"><use href="#icon-edit"/></svg>
+        </button>
+        <button id="delete-material" class="icon-button" type="button" aria-label="Delete material" title="Delete material" disabled>
+          <svg aria-hidden="true"><use href="#icon-delete"/></svg>
+        </button>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Material</th><th scope="col">Turning</th><th scope="col">Grooving</th><th scope="col">Drilling</th></tr></thead>
+        <tbody id="material-rows"></tbody>
+      </table>
+      <p id="material-list-status" class="hint" role="status"></p>
+    </div>
+    <div id="library-postprocessors" class="library-body" role="tabpanel" aria-labelledby="library-postprocessors-tab" hidden>
+      <div class="library-actions" role="group" aria-label="Postprocessor actions">
+        <button id="new-postprocessor" class="icon-button" type="button" aria-label="Add postprocessor" title="Add postprocessor">
+          <svg aria-hidden="true"><use href="#icon-add"/></svg>
+        </button>
+        <button id="edit-postprocessor" class="icon-button" type="button" aria-label="Edit postprocessor" title="Edit postprocessor" disabled>
+          <svg aria-hidden="true"><use href="#icon-edit"/></svg>
+        </button>
+        <button id="delete-postprocessor" class="icon-button" type="button" aria-label="Delete postprocessor" title="Delete postprocessor" disabled>
+          <svg aria-hidden="true"><use href="#icon-delete"/></svg>
+        </button>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Controller</th></tr></thead>
+        <tbody id="postprocessor-rows"></tbody>
+      </table>
+      <p id="postprocessor-list-status" class="hint" role="status"></p>
+    </div>
+  </div>
+  <div id="library-tool-config" class="library-pane" hidden>
+    <header class="dialog-header">
+      <button id="back-library-tool" class="icon-button library-back" type="button" aria-label="Back to tools" title="Back to tools">
+        <svg aria-hidden="true"><use href="#icon-back"/></svg>
+      </button>
+      <div class="library-heading">
+        <p class="library-breadcrumb">Libraries › Tools</p>
+        <h2 id="library-tool-heading">Edit tool</h2>
+      </div>
+      <div class="dialog-header-actions">
+        <button id="save-library-tool" class="primary icon-button" type="button" aria-label="Save tool" title="Save tool">
+          <svg aria-hidden="true"><use href="#icon-save"/></svg>
+        </button>
+        <button id="cancel-library-tool" class="icon-button" type="button" aria-label="Cancel edit" title="Cancel edit">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="tool-editor-tabs" class="text-tabs" role="tablist" aria-label="Tool settings">
+      <button id="tool-geometry-tab" type="button" role="tab" aria-controls="tool-geometry" aria-selected="true">Geometry</button>
+      <button id="tool-cutting-tab" type="button" role="tab" aria-controls="tool-cutting-settings" aria-selected="false" tabindex="-1">Feeds &amp; speeds</button>
+    </div>
+    <div id="library-tool-editor" class="library-body"></div>
+  </div>
+  <div id="library-tool-action" class="library-pane library-confirm" hidden>
+    <header class="dialog-header">
+      <h2 id="library-action-title"></h2>
+      <div class="dialog-header-actions">
+        <button id="confirm-library-action" class="primary icon-button" type="submit" form="library-action-form" aria-label="Confirm" title="Confirm">
+          <svg aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+        <button id="cancel-library-action" class="icon-button" type="button" aria-label="Cancel" title="Cancel">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </header>
+    <form id="library-action-form" class="library-body">
+      <label id="renumber-field">Tool number <input id="tool-number" type="number" min="1" step="1"></label>
+      <p id="library-delete-message" class="hint" hidden></p>
+      <p id="library-action-status" class="hint" role="status"></p>
+    </form>
+  </div>
+  <div id="material-config" class="library-pane" hidden>
+    <header class="dialog-header">
+      <button id="back-material" class="icon-button library-back" type="button" aria-label="Back to materials" title="Back to materials">
+        <svg aria-hidden="true"><use href="#icon-back"/></svg>
+      </button>
+      <div class="library-heading">
+        <p class="library-breadcrumb">Libraries › Materials</p>
+        <h2 id="material-heading">Edit material</h2>
+      </div>
+      <div class="dialog-header-actions">
+        <button id="save-material" class="primary icon-button" type="button" aria-label="Save material" title="Save material">
+          <svg aria-hidden="true"><use href="#icon-save"/></svg>
+        </button>
+        <button id="cancel-material" class="icon-button" type="button" aria-label="Cancel edit" title="Cancel edit">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </header>
+    <form id="material-form" class="library-body postprocessor-body">
+      <label>Name <input id="material-name" type="text" maxlength="40" required></label>
+      <div id="material-ranges" class="material-grid" role="group" aria-label="Cutting ranges"></div>
+    </form>
+    <p id="material-status" class="hint library-form-status" role="status"></p>
+  </div>
+  <div id="material-action" class="library-pane library-confirm" hidden>
+    <header class="dialog-header">
+      <h2 id="material-action-title"></h2>
+      <div class="dialog-header-actions">
+        <button id="confirm-material-action" class="primary icon-button" type="button" aria-label="Confirm" title="Confirm">
+          <svg aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+        <button id="cancel-material-action" class="icon-button" type="button" aria-label="Cancel" title="Cancel">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="library-body">
+      <p id="material-action-message" class="hint"></p>
+    </div>
+  </div>
+  <div id="postprocessor-config" class="library-pane" hidden>
+    <header class="dialog-header">
+      <button id="back-postprocessor" class="icon-button library-back" type="button" aria-label="Back to postprocessors" title="Back to postprocessors">
+        <svg aria-hidden="true"><use href="#icon-back"/></svg>
+      </button>
+      <div class="library-heading">
+        <p class="library-breadcrumb">Libraries › Postprocessors</p>
+        <h2 id="postprocessor-heading">Edit postprocessor</h2>
+      </div>
+      <div class="dialog-header-actions">
+        <button id="save-postprocessor" class="primary icon-button" type="button" aria-label="Save postprocessor" title="Save postprocessor">
+          <svg aria-hidden="true"><use href="#icon-save"/></svg>
+        </button>
+        <button id="cancel-postprocessor" class="icon-button" type="button" aria-label="Cancel edit" title="Cancel edit">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="postprocessor-tabs" class="text-tabs" role="tablist" aria-label="Postprocessor settings">
+      <button id="postprocessor-general-tab" type="button" role="tab" aria-controls="postprocessor-general" aria-selected="true">General</button>
+      <button id="postprocessor-setup-tab" type="button" role="tab" aria-controls="postprocessor-setup" aria-selected="false" tabindex="-1">Setup</button>
+      <button id="postprocessor-motion-tab" type="button" role="tab" aria-controls="postprocessor-motion" aria-selected="false" tabindex="-1">Motion</button>
+      <button id="postprocessor-tools-tab" type="button" role="tab" aria-controls="postprocessor-tools" aria-selected="false" tabindex="-1">Tools</button>
+      <button id="postprocessor-spindle-tab" type="button" role="tab" aria-controls="postprocessor-spindle" aria-selected="false" tabindex="-1">Spindle</button>
+      <button id="postprocessor-format-tab" type="button" role="tab" aria-controls="postprocessor-format" aria-selected="false" tabindex="-1">Format</button>
+    </div>
+    <form id="postprocessor-form" class="library-body postprocessor-body">
+      <section id="postprocessor-general" role="tabpanel" aria-labelledby="postprocessor-general-tab">
+          <label>Name <input id="postprocessor-name" type="text" maxlength="60" required></label>
+          <label>Controller label <input id="postprocessor-controller" type="text" maxlength="60" required title="A label only; commands are configured on the other tabs."></label>
+          <div class="postprocessor-pair">
+            <label>File extension <input id="postprocessor-extension" type="text" maxlength="8" required title="Enter the extension without a period."></label>
+            <label>X coordinates
+              <select id="postprocessor-x-mode">
+                <option value="diameter">Diameter</option>
+                <option value="radius">Radius</option>
+              </select>
+            </label>
+          </div>
+          <div class="postprocessor-pair">
+            <label>Output units
+              <select id="postprocessor-units">
+                <option value="mm">Millimetres</option>
+                <option value="inch">Inches</option>
+              </select>
+            </label>
+            <label>Output feed mode
+              <select id="postprocessor-feed-mode">
+                <option value="per-revolution">Per revolution</option>
+                <option value="per-minute">Per minute (fixed RPM)</option>
+              </select>
+            </label>
+          </div>
+      </section>
+      <section id="postprocessor-setup" role="tabpanel" aria-labelledby="postprocessor-setup-tab" hidden>
+          <label>Setup commands <textarea name="setup" data-command rows="4" spellcheck="false" aria-describedby="postprocessor-setup-hint"></textarea></label>
+          <p id="postprocessor-setup-hint" class="hint">Use <code>{units}</code>, <code>{feedMode}</code> and <code>{xMode}</code> to insert the selected mode commands below. Leave a command blank if the mode is set on the controller.</p>
+          <div class="postprocessor-pair">
+            <label>Millimetre command <textarea name="metricCode" data-command data-support="Supports millimetres" rows="1" spellcheck="false"></textarea></label>
+            <label>Inch command <textarea name="inchCode" data-command data-support="Supports inches" rows="1" spellcheck="false"></textarea></label>
+            <label>Feed per revolution command <textarea name="feedPerRevCode" data-command data-support="Supports feed per revolution" rows="1" spellcheck="false"></textarea></label>
+            <label>Feed per minute command <textarea name="feedPerMinuteCode" data-command data-support="Supports feed per minute" rows="1" spellcheck="false"></textarea></label>
+            <label>Diameter mode command <textarea name="diameterCode" data-command data-support="Supports diameter mode" rows="1" spellcheck="false"></textarea></label>
+            <label>Radius mode command <textarea name="radiusCode" data-command data-support="Supports radius mode" rows="1" spellcheck="false"></textarea></label>
+          </div>
+          <label>Program header <textarea name="header" data-command rows="2" spellcheck="false" title="Unnumbered lines at the start of the file."></textarea></label>
+          <label>Start G-code
+            <textarea id="postprocessor-preamble" rows="3" spellcheck="false" title="Runs before automatic setup. Not simulated."></textarea>
+          </label>
+          <label>End G-code
+            <textarea id="postprocessor-end-gcode" rows="3" spellcheck="false"></textarea>
+          </label>
+          <label>Program footer <textarea name="footer" data-command rows="2" spellcheck="false" title="Unnumbered lines at the end of the file."></textarea></label>
+      </section>
+      <section id="postprocessor-motion" role="tabpanel" aria-labelledby="postprocessor-motion-tab" hidden>
+          <label>Rapid move command <input name="rapid" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
+          <label>Feed move command <input name="linear" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
+          <label>Threading command <input name="thread" data-command data-support="Supports threading" spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
+          <p id="postprocessor-motion-hint" class="hint">Rapid and feed moves use <code>{x}</code> and <code>{z}</code>. Feed moves also use <code>{feed}</code>. Threading uses <code>{z}</code> and <code>{lead}</code>, with optional <code>{x}</code>.</p>
+      </section>
+      <section id="postprocessor-tools" role="tabpanel" aria-labelledby="postprocessor-tools-tab" hidden>
+          <label>Tool change command <textarea name="toolChange" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-tool-command-hint"></textarea></label>
+          <p id="postprocessor-tool-command-hint" class="hint">Use <code>{tool}</code> and <code>{offset}</code>, or <code>{tool2}</code> and <code>{offset2}</code> for at least two digits.</p>
+          <label>Maximum tool or offset number <input type="number" name="maxToolNumber" data-command min="1" placeholder="No limit"></label>
+          <fieldset class="postprocessor-map" data-command-map="toolOffsets">
+            <legend>Tool offset overrides</legend>
+          </fieldset>
+      </section>
+      <section id="postprocessor-spindle" role="tabpanel" aria-labelledby="postprocessor-spindle-tab" hidden>
+          <label>Fixed RPM command <textarea name="rpm" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-rpm-hint"></textarea></label>
+          <label>Fixed RPM comment <input name="rpmComment" data-command spellcheck="false" aria-describedby="postprocessor-rpm-hint"></label>
+          <p id="postprocessor-rpm-hint" class="hint">The command requires <code>{rpm}</code>. The optional comment can also use it.</p>
+          <label>Constant surface speed command <textarea name="css" data-command data-support="Supports constant surface speed" rows="1" spellcheck="false" aria-describedby="postprocessor-css-hint"></textarea></label>
+          <p id="postprocessor-css-hint" class="hint">Use <code>{surfaceSpeed}</code> and <code>{maxRpm}</code>.</p>
+          <label>Surface speed units
+            <select name="surfaceSpeedUnits" data-command>
+              <option value="program">Match program units</option>
+              <option value="m/min">Metres per minute</option>
+              <option value="ft/min">Feet per minute</option>
+            </select>
+          </label>
+          <label>Cancel constant surface speed <textarea name="cssCancel" data-command rows="1" spellcheck="false"></textarea></label>
+          <label>Spindle stop command <textarea name="spindleStop" data-command rows="1" spellcheck="false"></textarea></label>
+          <label>Coolant off command <textarea name="coolantOff" data-command rows="1" spellcheck="false"></textarea></label>
+          <div class="postprocessor-pair">
+            <label>Mist coolant command <textarea name="mist" data-command data-support="Supports mist coolant" rows="1" spellcheck="false"></textarea></label>
+            <label>Flood coolant command <textarea name="flood" data-command data-support="Supports flood coolant" rows="1" spellcheck="false"></textarea></label>
+          </div>
+      </section>
+      <section id="postprocessor-format" role="tabpanel" aria-labelledby="postprocessor-format-tab" hidden>
+          <div class="postprocessor-pair">
+            <fieldset class="boolean-choice">
+              <legend>Annotate generated G-code</legend>
+              <div class="boolean-choice-options">
+                <label><input type="radio" name="postprocessor-annotate" value="false"> Off</label>
+                <label><input type="radio" name="postprocessor-annotate" value="true" checked title="Adds generated comments without changing commands."> On</label>
+              </div>
+            </fieldset>
+            <div data-format-toggle="operationLabels" data-label="Include operation names in comments"></div>
+          </div>
+          <div class="postprocessor-pair">
+            <div data-format-toggle="blankLines" data-label="Separate operations with a blank line"></div>
+            <div data-format-toggle="lineNumbers" data-label="Number command blocks"></div>
+          </div>
+          <div class="postprocessor-pair">
+            <label>First line number <input type="number" name="lineNumberStart" min="0" required></label>
+            <label>Line number increment <input type="number" name="lineNumberIncrement" min="1" required></label>
+          </div>
+          <div class="postprocessor-pair">
+            <label>Axis decimals <input type="number" name="axisPrecision" min="0" max="8" placeholder="Auto"></label>
+            <label>Feed decimals <input type="number" name="feedPrecision" min="2" max="8" placeholder="Auto"></label>
+          </div>
+          <label>Spindle decimals <input type="number" name="spindlePrecision" min="0" max="8" placeholder="Auto"></label>
+          <label>Comment format <input name="comment" data-command spellcheck="false" aria-describedby="postprocessor-format-hint"></label>
+          <label>Line number format <input name="lineNumber" data-command spellcheck="false" aria-describedby="postprocessor-format-hint"></label>
+          <p id="postprocessor-format-hint" class="hint">Use <code>{text}</code> for the comment and <code>{number}</code> and <code>{block}</code> for a numbered line.</p>
+          <label>Maximum line number <input type="number" name="lineNumberLimit" data-command min="1" required></label>
+          <fieldset class="postprocessor-map" data-command-map="annotations">
+            <legend>Command annotations</legend>
+          </fieldset>
+      </section>
+    </form>
+    <p id="postprocessor-status" class="hint library-form-status" role="status"></p>
+  </div>
+  <div id="postprocessor-action" class="library-pane library-confirm" hidden>
+    <header class="dialog-header">
+      <h2 id="postprocessor-action-title"></h2>
+      <div class="dialog-header-actions">
+        <button id="confirm-postprocessor-action" class="primary icon-button" type="button" aria-label="Confirm" title="Confirm">
+          <svg aria-hidden="true"><use href="#icon-check"/></svg>
+        </button>
+        <button id="cancel-postprocessor-action" class="icon-button" type="button" aria-label="Cancel" title="Cancel">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="library-body">
+      <p id="postprocessor-action-message" class="hint"></p>
+    </div>
+  </div>
+</dialog>

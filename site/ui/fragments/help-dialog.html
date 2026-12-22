@@ -1,0 +1,702 @@
+<dialog id="help-dialog" class="app-dialog help-dialog" aria-labelledby="help-title">
+  <form method="dialog" class="dialog-header">
+    <h2 id="help-title">Revolve Help</h2>
+    <div class="dialog-header-actions">
+      <button id="open-welcome" class="icon-button" type="button" aria-haspopup="dialog" aria-label="Open welcome guide" title="Welcome guide">
+        <svg aria-hidden="true"><use href="#icon-info"/></svg>
+      </button>
+      <button class="icon-button" type="submit" aria-label="Close help" title="Close help" autofocus>
+        <svg aria-hidden="true"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+  </form>
+  <div class="help-content" data-view="topics">
+    <nav class="help-topic-list" aria-label="Help topics">
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-interface-topics" aria-label="Expand Interface topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="interface">Interface</button>
+        </div>
+        <div class="help-topic-children" id="help-interface-topics" hidden>
+          <button type="button" data-help-topic="mouse-controls">Mouse controls</button>
+          <button type="button" data-help-topic="panels">Panels</button>
+          <button type="button" data-help-topic="notifications">Notifications</button>
+        </div>
+      </div>
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-project-topics" aria-label="Expand Project topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="project">Project</button>
+        </div>
+        <div class="help-topic-children" id="help-project-topics" hidden>
+          <button type="button" data-help-topic="autosave">Autosave</button>
+          <button type="button" data-help-topic="new-project">New project</button>
+          <button type="button" data-help-topic="move-project">Move to another browser</button>
+        </div>
+      </div>
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-job-topics" aria-label="Expand Job topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="job">Job</button>
+        </div>
+        <div class="help-topic-children" id="help-job-topics" hidden>
+          <button type="button" data-help-topic="properties">Properties</button>
+          <button type="button" data-help-topic="stock">Stock</button>
+          <button type="button" data-help-topic="origin">Origin</button>
+        </div>
+      </div>
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-part-topics" aria-label="Expand Part topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="part">Part</button>
+        </div>
+        <div class="help-topic-children" id="help-part-topics" hidden>
+          <button type="button" data-help-topic="position">Position</button>
+          <button type="button" data-help-topic="sections">Sections</button>
+          <button type="button" data-help-topic="corners">Corners</button>
+        </div>
+      </div>
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-operations-topics" aria-label="Expand Operations topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="operations">Operations</button>
+        </div>
+        <div class="help-topic-children" id="help-operations-topics" hidden>
+          <button type="button" data-help-topic="containment">Containment</button>
+          <button type="button" data-help-topic="processing">Processing</button>
+          <button type="button" data-help-topic="remaining-stock">Remaining stock</button>
+        </div>
+      </div>
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-simulation-topics" aria-label="Expand Simulation topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="simulation">Simulation</button>
+        </div>
+        <div class="help-topic-children" id="help-simulation-topics" hidden>
+          <button type="button" data-help-topic="playback">Playback</button>
+        </div>
+      </div>
+      <div class="help-topic-branch">
+        <div class="help-topic-parent">
+          <button type="button" class="help-topic-toggle" aria-expanded="false" aria-controls="help-libraries-topics" aria-label="Expand Libraries topics"><span aria-hidden="true">▸</span></button>
+          <button type="button" data-help-topic="libraries">Libraries</button>
+        </div>
+        <div class="help-topic-children" id="help-libraries-topics" hidden>
+          <button type="button" data-help-topic="tools">Tools</button>
+          <button type="button" data-help-topic="materials">Materials</button>
+          <button type="button" data-help-topic="postprocessor">Post processors</button>
+        </div>
+      </div>
+    </nav>
+    <section class="help-articles" aria-live="polite">
+      <article data-help-article="interface" hidden>
+        <p class="help-breadcrumb">Interface</p>
+        <h3>Interface</h3>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-interface-description">
+          <title id="help-interface-description">Mouse controls, workspace panels and notifications.</title>
+          <rect x="41" y="12" width="24" height="44" rx="12" fill="var(--surface)" stroke="var(--text)" stroke-width="1.5"/>
+          <path d="M53 12V28" stroke="var(--text)" stroke-width="1.5"/>
+          <rect x="51" y="18" width="4" height="8" rx="2" fill="var(--part)"/>
+          <rect x="128" y="12" width="64" height="44" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <rect x="132" y="16" width="14" height="28" rx="2" fill="var(--edge)"/>
+          <rect x="150" y="16" width="20" height="28" rx="2" fill="var(--canvas)" stroke="var(--edge)"/>
+          <rect x="174" y="16" width="14" height="28" rx="2" fill="var(--edge)"/>
+          <rect x="132" y="48" width="56" height="4" rx="2" fill="var(--part)"/>
+          <rect x="229" y="24" width="76" height="20" rx="4" fill="var(--surface)" stroke="var(--edge)"/>
+          <circle cx="241" cy="34" r="5" fill="var(--part)"/>
+          <rect x="251" y="32" width="38" height="4" rx="2" fill="var(--muted)"/>
+          <path d="M295 31 300 37M300 31 295 37" stroke="var(--muted)" stroke-linecap="round"/>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="53" y="84">Mouse controls</text>
+            <text x="160" y="84">Panels</text>
+            <text x="267" y="84">Notifications</text>
+          </g>
+        </svg>
+        <ul>
+          <li><strong>Mouse controls:</strong> navigate the drawing.</li>
+          <li><strong>Panels:</strong> show or hide workspace areas.</li>
+          <li><strong>Notifications:</strong> follow processing messages.</li>
+        </ul>
+      </article>
+      <article data-help-article="mouse-controls" hidden>
+        <p class="help-breadcrumb">Interface</p>
+        <h3>Mouse controls</h3>
+        <ul>
+          <li><strong>Zoom:</strong> mouse wheel, or <strong>+</strong> and <strong>−</strong>.</li>
+          <li><strong>Pan:</strong> drag with the middle button.</li>
+          <li><strong>Fit:</strong> double-click the middle button, or use <strong>Fit drawing</strong>. The button is disabled when the drawing is already fitted.</li>
+          <li><strong>Select:</strong> click a section; double-click the part or stock.</li>
+          <li><strong>Corners:</strong> right-click a corner handle.</li>
+        </ul>
+        <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-mouse-description">
+          <title id="help-mouse-description">The drawing zooms in around the pointer, pans with a middle-button drag, then fits back to the whole part.</title>
+          <clipPath id="help-mouse-clip"><rect x="0" y="0" width="320" height="128"/></clipPath>
+          <g clip-path="url(#help-mouse-clip)">
+            <g class="help-mouse-view">
+              <rect x="28" y="16" width="264" height="96" fill="var(--stock-fill)" stroke="var(--stock)" vector-effect="non-scaling-stroke"/>
+              <rect x="28" y="16" width="36" height="96" fill="var(--edge)" stroke="var(--stock)" vector-effect="non-scaling-stroke"/>
+              <path d="M64 34H180V42H250V86H180V94H64Z" fill="var(--part-fill)" stroke="var(--part)" vector-effect="non-scaling-stroke"/>
+              <path d="M16 64H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+            </g>
+            <path class="help-mouse-pointer" d="M200 48V62L204 58.5 207 65 209.5 64 206.5 57.5H212Z" fill="var(--surface)" stroke="var(--text)" stroke-linejoin="round"/>
+          </g>
+          <path d="M0 128H320" stroke="var(--edge)"/>
+          <g fill="var(--text)" font-size="9" text-anchor="middle">
+            <text class="help-mouse-zoom-label" x="53" y="146">Wheel: zoom</text>
+            <text class="help-mouse-pan-label" x="160" y="146">Middle drag: pan</text>
+            <text class="help-mouse-fit-label" x="267" y="146">Double-click: fit</text>
+          </g>
+        </svg>
+        <p class="help-caption">Zoom, pan, then fit.</p>
+      </article>
+      <article data-help-article="panels" hidden>
+        <p class="help-breadcrumb">Interface</p>
+        <h3>Panels</h3>
+        <ul>
+          <li><strong>Project:</strong> job, part and operations.</li>
+          <li><strong>Drawing:</strong> stock, part and toolpaths.</li>
+          <li><strong>Properties:</strong> edit the selection.</li>
+          <li><strong>Timeline:</strong> simulation playback.</li>
+        </ul>
+        <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-panels-description">
+          <title id="help-panels-description">Project is on the left, Drawing in the centre, Properties on the right and Timeline along the bottom. Project, Properties and Timeline each have an edge tab.</title>
+          <rect x="8" y="8" width="304" height="16" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <text x="16" y="20" fill="var(--muted)" font-size="9">Revolve</text>
+          <rect x="8" y="30" width="70" height="88" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <rect x="84" y="30" width="152" height="88" rx="3" fill="var(--canvas)" stroke="var(--edge)"/>
+          <rect x="242" y="30" width="70" height="88" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <rect x="8" y="124" width="304" height="24" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <rect x="116" y="58" width="88" height="40" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M116 66H166V70H190V86H166V90H116Z" fill="var(--part-fill)" stroke="var(--part)"/>
+          <rect x="75" y="64" width="6" height="22" rx="2" fill="var(--part)"/>
+          <rect x="239" y="64" width="6" height="22" rx="2" fill="var(--part)"/>
+          <rect x="149" y="121" width="22" height="6" rx="2" fill="var(--part)"/>
+          <g fill="var(--text)" font-size="10" text-anchor="middle">
+            <text x="43" y="48">Project</text>
+            <text x="160" y="48">Drawing</text>
+            <text x="277" y="48">Properties</text>
+            <text x="160" y="141">Timeline</text>
+          </g>
+        </svg>
+        <p class="help-caption">Edge tabs hide or show a panel.</p>
+      </article>
+      <article data-help-article="notifications" hidden>
+        <p class="help-breadcrumb">Interface</p>
+        <h3>Notifications</h3>
+        <p>Messages appear at the top of the drawing.</p>
+        <ul>
+          <li><strong>In progress:</strong> choose <strong>Cancel</strong> to stop.</li>
+          <li><strong>Done:</strong> closes after a few seconds.</li>
+          <li><strong>Error:</strong> stays until dismissed or a change is made. The arrow shows details.</li>
+          <li><strong>×</strong> dismisses any message.</li>
+        </ul>
+      </article>
+      <article data-help-article="project" hidden>
+        <p class="help-breadcrumb">Project</p>
+        <h3>Project</h3>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-project-description">
+          <title id="help-project-description">Autosave in the browser, start a new project, and move a project to another browser.</title>
+          <rect x="29" y="12" width="48" height="44" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <path d="M29 22H77" stroke="var(--edge)"/>
+          <path d="M43 39 50 46 63 32" fill="none" stroke="var(--part)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M146 10H166L176 20V58H146Z" fill="var(--surface)" stroke="var(--edge)" stroke-linejoin="round"/>
+          <path d="M166 10V20H176" fill="none" stroke="var(--edge)" stroke-linejoin="round"/>
+          <path d="M161 30V46M153 38H169" stroke="var(--part)" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="229" y="20" width="28" height="28" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <rect x="277" y="20" width="28" height="28" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <path d="M229 27H257M277 27H305" stroke="var(--edge)"/>
+          <path d="M261 34H273M268 29 273 34 268 39" fill="none" stroke="var(--part)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="53" y="84">Autosave</text>
+            <text x="160" y="84">New project</text>
+            <text x="267" y="84">Move project</text>
+          </g>
+        </svg>
+        <ul>
+          <li>Open the <strong>Project menu</strong> to start, open or save a project.</li>
+          <li><strong>Autosave</strong> keeps your work in this browser.</li>
+        </ul>
+      </article>
+      <article data-help-article="autosave" hidden>
+        <p class="help-breadcrumb">Project</p>
+        <h3>Autosave</h3>
+        <ul>
+          <li>Saves after every change and reopens next time.</li>
+          <li>One project per browser.</li>
+          <li>Not a backup: clearing browser data removes it.</li>
+          <li>Use <strong>Save project</strong> to keep a file.</li>
+        </ul>
+      </article>
+      <article data-help-article="new-project" hidden>
+        <p class="help-breadcrumb">Project</p>
+        <h3>New project</h3>
+        <ul>
+          <li>Resets the job, stock, origin, part and operations.</li>
+          <li>Keeps tools, materials and postprocessors.</li>
+          <li>Cannot be undone. Use <strong>Save project</strong> first.</li>
+        </ul>
+      </article>
+      <article data-help-article="move-project" hidden>
+        <p class="help-breadcrumb">Project</p>
+        <h3>Move to another browser</h3>
+        <ol>
+          <li>Choose <strong>Save project</strong>.</li>
+          <li>Choose <strong>Project menu → Libraries → Export libraries</strong>.</li>
+          <li>In the other browser, <strong>Import libraries</strong>, then <strong>Open project</strong>.</li>
+        </ol>
+        <p class="help-caption">Project files do not include libraries.</p>
+      </article>
+      <article data-help-article="job" hidden>
+        <p class="help-breadcrumb">Job</p>
+        <h3>Job</h3>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-job-description">
+          <title id="help-job-description">Job properties, stock size and the Z0 origin.</title>
+          <path d="M33 22H73M33 36H73M33 50H73" stroke="var(--edge)" stroke-width="2" stroke-linecap="round"/>
+          <g fill="var(--surface)" stroke="var(--part)" stroke-width="2">
+            <circle cx="45" cy="22" r="4"/>
+            <circle cx="63" cy="36" r="4"/>
+            <circle cx="51" cy="50" r="4"/>
+          </g>
+          <rect x="128" y="14" width="64" height="44" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M120 36H200" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <rect x="235" y="14" width="56" height="44" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M291 10V62" stroke="var(--part)" stroke-width="2"/>
+          <path d="M227 36H303" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="53" y="84">Properties</text>
+            <text x="160" y="84">Stock</text>
+            <text x="267" y="84">Origin</text>
+          </g>
+        </svg>
+        <ul>
+          <li><strong>Properties:</strong> machine settings.</li>
+          <li><strong>Stock:</strong> starting material and size.</li>
+          <li><strong>Origin:</strong> where Z0 is.</li>
+        </ul>
+      </article>
+      <article data-help-article="properties" hidden>
+        <p class="help-breadcrumb">Job</p>
+        <h3>Properties</h3>
+        <ol>
+          <li>Select <strong>Job → Properties</strong>.</li>
+          <li>Set the name, spindle speed limit, coolant and clearance.</li>
+        </ol>
+      </article>
+      <article data-help-article="origin" hidden>
+        <p class="help-breadcrumb">Job</p>
+        <h3>Origin</h3>
+        <ol>
+          <li>Select <strong>Job → Origin</strong>.</li>
+          <li>Choose the chuck face, part front or stock front (default).</li>
+          <li>Optionally set an offset.</li>
+        </ol>
+        <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-origin-description">
+          <title id="help-origin-description">The Z0 marker moves between the chuck face, the part front and the stock front, which is the default.</title>
+          <rect x="28" y="24" width="264" height="108" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <rect x="28" y="24" width="36" height="108" fill="var(--edge)" stroke="var(--stock)"/>
+          <path d="M64 44H160V54H230V102H160V112H64Z" fill="var(--part-fill)" stroke="var(--part)"/>
+          <path d="M16 78H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <g class="help-origin-marker">
+            <path d="M292 14V136" fill="none" stroke="var(--part)" stroke-width="2"/>
+            <rect x="280" y="2" width="24" height="14" rx="3" fill="var(--part)"/>
+            <text x="292" y="12.5" fill="var(--surface)" font-size="9" font-weight="600" text-anchor="middle">Z0</text>
+          </g>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="64" y="150">Chuck face</text>
+            <text x="230" y="150">Part front</text>
+            <text x="292" y="150">Stock front</text>
+          </g>
+        </svg>
+        <p class="help-caption">Z0 moves to each choice.</p>
+      </article>
+      <article data-help-article="stock" hidden>
+        <p class="help-breadcrumb">Job</p>
+        <h3>Stock</h3>
+        <ol>
+          <li>Double-click the stock, or select <strong>Job → Stock</strong>.</li>
+          <li>Drag the square to change length.</li>
+          <li>Drag the circle to change diameter.</li>
+          <li>Set the material and exact sizes in Properties.</li>
+        </ol>
+        <svg class="help-demo" viewBox="0 -8 320 162" role="img" aria-labelledby="help-stock-description">
+          <title id="help-stock-description">The stock grows longer and larger in diameter as its handles are dragged.</title>
+          <g class="help-stock-body">
+            <rect x="28" y="16" width="264" height="120" fill="var(--stock-fill)" stroke="var(--stock)" vector-effect="non-scaling-stroke"/>
+          </g>
+          <path class="help-stock-dimension" d="M28 6H292" fill="none" stroke="var(--stock)" vector-effect="non-scaling-stroke"/>
+          <rect x="48" y="50" width="150" height="52" fill="var(--part-fill)" stroke="var(--part)"/>
+          <path d="M16 76H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <rect class="help-stock-length-handle" x="286" y="0" width="12" height="12" rx="2" fill="var(--surface)" stroke="var(--stock)" stroke-width="2"/>
+          <circle class="help-stock-diameter-handle" cx="160" cy="136" r="8" fill="var(--surface)" stroke="var(--stock)" stroke-width="2"/>
+        </svg>
+        <p class="help-caption">Drag to resize.</p>
+      </article>
+      <article data-help-article="part" hidden>
+        <p class="help-breadcrumb">Part</p>
+        <h3>Part</h3>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-part-description">
+          <title id="help-part-description">One section highlighted within a stepped part, and the whole part moving along Z inside the stock.</title>
+          <rect x="56" y="10" width="88" height="56" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M64 22H86V54H64Z M114 30H136V46H114Z" fill="var(--part-fill)" stroke="var(--part)" opacity=".65"/>
+          <rect x="86" y="26" width="28" height="24" fill="var(--part-fill)" stroke="var(--part)" stroke-width="2.5"/>
+          <path d="M48 38H152" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <rect x="176" y="10" width="88" height="56" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M184 22H206V26H234V30H256V46H234V50H206V54H184Z" fill="var(--part-fill)" stroke="var(--part)"/>
+          <path d="M168 38H272" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <path d="M190 17H250M190 17l5-3M190 17l5 3M250 17l-5-3M250 17l-5 3" fill="none" stroke="var(--part)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="100" y="84">Sections</text>
+            <text x="220" y="84">Position</text>
+          </g>
+        </svg>
+        <ul>
+          <li><strong>Sections:</strong> edit one segment of the part.</li>
+          <li><strong>Position:</strong> move the whole part in the stock.</li>
+          <li><strong>Corners:</strong> round or bevel a section edge.</li>
+        </ul>
+      </article>
+      <article data-help-article="sections" hidden>
+        <p class="help-breadcrumb">Part</p>
+        <h3>Sections</h3>
+        <ul>
+          <li>Double-click the part to enter part mode.</li>
+          <li>Click a section to split it. Use its × to remove it.</li>
+          <li>Drag handles, or type values in Properties.</li>
+        </ul>
+        <p class="help-caption">The outlined middle section is selected.</p>
+        <div class="help-demo-grid">
+          <figure>
+            <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-length-description">
+              <title id="help-length-description">Drag the square left along Z to lengthen the selected middle section. Its left neighbour shortens.</title>
+              <rect x="28" y="16" width="264" height="120" fill="var(--stock-fill)" stroke="var(--stock)"/>
+              <g fill="var(--part-fill)" stroke="var(--part)" opacity=".65">
+                <rect class="help-length-neighbour" x="48" y="26" width="64" height="100"/>
+                <rect x="208" y="54" width="64" height="44"/>
+              </g>
+              <g class="help-length-profile">
+                <rect x="112" y="40" width="96" height="72" fill="var(--part-fill)" stroke="var(--part)" stroke-width="2.5"/>
+                <path d="M112 28H208" fill="none" stroke="var(--part)" stroke-width="2"/>
+              </g>
+              <path d="M16 76H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+              <rect class="help-length-handle" x="106" y="22" width="12" height="12" rx="2" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+            </svg>
+            <figcaption><strong>Length</strong> Drag the square.</figcaption>
+          </figure>
+          <figure>
+            <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-od-description">
+              <title id="help-od-description">The outside diameter of the selected middle section grows as the circle moves away from the centreline.</title>
+              <rect x="28" y="16" width="264" height="120" fill="var(--stock-fill)" stroke="var(--stock)"/>
+              <path d="M48 26H112V126H48Z M208 54H272V98H208Z" fill="var(--part-fill)" stroke="var(--part)" opacity=".65"/>
+              <rect class="help-od-profile" x="112" y="40" width="96" height="72" fill="var(--part-fill)" stroke="var(--part)" stroke-width="2.5"/>
+              <path d="M16 76H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+              <circle class="help-od-handle" cx="160" cy="112" r="8" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+            </svg>
+            <figcaption><strong>OD</strong> Drag the circle.</figcaption>
+          </figure>
+          <figure>
+            <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-id-description">
+              <title id="help-id-description">The bore widens in the selected middle section as the inner circle moves away from the centreline.</title>
+              <rect x="28" y="16" width="264" height="120" fill="var(--stock-fill)" stroke="var(--stock)"/>
+              <path d="M48 26H112V126H48Z M208 54H272V98H208Z" fill="var(--part-fill)" stroke="var(--part)" opacity=".65"/>
+              <rect x="112" y="40" width="96" height="72" fill="var(--part-fill)" stroke="var(--part)" stroke-width="2.5"/>
+              <rect class="help-id-bore" x="112" y="58" width="96" height="36" fill="var(--surface)" stroke="var(--part)" vector-effect="non-scaling-stroke"/>
+              <rect x="206" y="68" width="67" height="16" fill="var(--surface)"/>
+              <path d="M208 68H272M208 84H272" stroke="var(--part)" opacity=".65"/>
+              <path d="M16 76H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+              <circle class="help-id-handle" cx="160" cy="94" r="7" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+            </svg>
+            <figcaption><strong>ID</strong> Drag the inner circle.</figcaption>
+          </figure>
+          <figure>
+            <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-slope-description">
+              <title id="help-slope-description">Only the selected middle section tapers when its end diameter differs from its start.</title>
+              <rect x="28" y="16" width="264" height="120" fill="var(--stock-fill)" stroke="var(--stock)"/>
+              <path d="M48 26H112V126H48Z M208 54H272V98H208Z" fill="var(--part-fill)" stroke="var(--part)" opacity=".65"/>
+              <rect class="help-slope-straight" x="112" y="40" width="96" height="72" fill="var(--part-fill)" stroke="var(--part)" stroke-width="2.5"/>
+              <path class="help-slope-taper" d="M112 28 208 40V112L112 124Z" fill="var(--part-fill)" stroke="var(--part)" stroke-width="2.5"/>
+              <path d="M16 76H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+              <rect class="help-slope-handle" x="106" y="106" width="12" height="12" rx="2" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+            </svg>
+            <figcaption><strong>Slopes</strong> Set End Ø.</figcaption>
+          </figure>
+        </div>
+        <h4>Corners</h4>
+        <ol>
+          <li>Select a section.</li>
+          <li>Choose a corner icon, then a fillet or chamfer.</li>
+        </ol>
+      </article>
+      <article data-help-article="corners" hidden>
+        <p class="help-breadcrumb">Part</p>
+        <h3>Corners</h3>
+        <p>Select a section. Hover over an outside or bore corner handle and click its settings icon, or right-click the handle.</p>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-corner-description">
+          <title id="help-corner-description">A sharp corner, a rounded fillet, and a straight chamfer.</title>
+          <g fill="none" stroke="var(--part)" stroke-width="2.5">
+            <path d="M25 26H84V64"/>
+            <path d="M132 26H169Q191 26 191 48V64"/>
+            <path d="M239 26H276L298 48V64"/>
+          </g>
+          <g fill="var(--muted)" font-size="12" text-anchor="middle">
+            <text x="54" y="84">Off</text>
+            <text x="161" y="84">Fillet</text>
+            <text x="268" y="84">Chamfer</text>
+          </g>
+        </svg>
+        <ul>
+          <li><strong>Off:</strong> keep the original sharp corner.</li>
+          <li><strong>Fillet:</strong> round the corner with an arc. Enter its radius.</li>
+          <li><strong>Chamfer:</strong> bevel the corner with a straight line. The setback is measured along each edge from the original corner.</li>
+          <li>Type an exact size or drag the corner handle horizontally in 0.5 mm steps. Dragging vertically still changes the diameter.</li>
+          <li>The available space depends on the adjoining edges, nearby treatments, and bore clearance. If a size is too large, it is reduced to fit.</li>
+          <li>Press <strong>Escape</strong> to undo changes made since opening the corner controls.</li>
+        </ul>
+        <p>These controls change the part shape. To cut a chamfer that is not already in the part shape, use a Chamfer operation.</p>
+      </article>
+      <article data-help-article="position" hidden>
+        <p class="help-breadcrumb">Part</p>
+        <h3>Position</h3>
+        <ol>
+          <li>Double-click the part.</li>
+          <li>Drag the square along Z.</li>
+        </ol>
+        <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-position-description">
+          <title id="help-position-description">All sections of the part shift together along Z inside the stationary stock.</title>
+          <rect x="28" y="16" width="264" height="120" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <rect x="28" y="16" width="36" height="120" fill="var(--edge)" stroke="var(--stock)"/>
+          <path d="M84 28H246M84 28l8-5M84 28l8 5M246 28l-8-5M246 28l-8 5" fill="none" stroke="var(--muted)" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="help-position-ghost" d="M84 46H120V54H156V62H194V90H156V98H120V106H84Z" fill="var(--part-fill)" fill-opacity=".35" stroke="var(--part)" stroke-dasharray="4 3"/>
+          <g class="help-position-part">
+            <path d="M84 46H120V54H156V62H194V90H156V98H120V106H84Z" fill="var(--part-fill)" stroke="var(--part)"/>
+            <rect class="help-position-handle" x="187" y="32" width="14" height="14" rx="2" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+          </g>
+          <path d="M16 76H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="64" y="150">−Z</text>
+            <text x="292" y="150">+Z</text>
+          </g>
+        </svg>
+        <p class="help-caption">The part keeps its size.</p>
+      </article>
+      <article data-help-article="operations" hidden>
+        <p class="help-breadcrumb">Operations</p>
+        <h3>Operations</h3>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-operations-description">
+          <title id="help-operations-description">A containment area on the X+ side of the part, and the process button with an outdated dot.</title>
+          <rect x="56" y="10" width="88" height="56" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M56 22H100V28H144V48H100V54H56Z" fill="var(--part-fill)" stroke="var(--part)"/>
+          <path d="M48 38H152" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <rect x="100" y="48" width="44" height="22" fill="var(--containment-fill)" stroke="var(--containment)" stroke-dasharray="4 2"/>
+          <path d="M104 56H140M104 63H140" stroke="var(--feed)" stroke-width="2"/>
+          <use href="#icon-process" x="204" y="22" width="32" height="32" fill="none" stroke="var(--part)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="246" cy="22" r="4" fill="var(--muted)"/>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="100" y="84">Containment</text>
+            <text x="220" y="84">Processing</text>
+          </g>
+        </svg>
+        <ol>
+          <li>Choose <strong>+ Add operation</strong>.</li>
+          <li>Pick a tool on the <strong>Tool</strong> tab.</li>
+          <li>Drag operations in the tree to reorder.</li>
+        </ol>
+      </article>
+      <article data-help-article="processing" hidden>
+        <p class="help-breadcrumb">Operations</p>
+        <h3>Processing</h3>
+        <ul>
+          <li><strong>Dot:</strong> the operation is outdated.</li>
+          <li><strong>Process all:</strong> every outdated operation, in order.</li>
+          <li><strong>Process operation:</strong> only this one, to check while editing.</li>
+          <li><strong>Stop</strong> or <strong>Cancel:</strong> nothing is kept; operations stay outdated.</li>
+        </ul>
+        <svg class="help-demo" viewBox="0 0 320 140" role="img" aria-labelledby="help-processing-description">
+          <title id="help-processing-description">In the project tree, Roughing 1 and Parting 1 show an outdated dot. Process all operations is beside the Operations heading; Process operation is in Properties.</title>
+          <rect x="8" y="8" width="196" height="100" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <text x="18" y="28" fill="var(--text)" font-size="10" font-weight="600">▾ Operations</text>
+          <use href="#icon-process" x="180" y="17" width="14" height="14" fill="none" stroke="var(--part)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="var(--text)" font-size="10">
+            <text x="32" y="52">Roughing 1</text>
+            <text x="32" y="72">Profiling 1</text>
+            <text x="32" y="92">Parting 1</text>
+          </g>
+          <g fill="var(--muted)">
+            <circle cx="187" cy="48" r="3"/>
+            <circle cx="187" cy="88" r="3"/>
+          </g>
+          <rect x="212" y="8" width="100" height="100" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <text x="222" y="28" fill="var(--text)" font-size="10" font-weight="600">Roughing 1</text>
+          <rect x="222" y="40" width="28" height="28" rx="4" fill="var(--part)"/>
+          <use href="#icon-process" x="227" y="45" width="18" height="18" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="125" r="3" fill="var(--muted)"/>
+          <use href="#icon-process" x="104" y="119" width="12" height="12" fill="none" stroke="var(--part)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="200" y="118" width="14" height="14" rx="3" fill="var(--part)"/>
+          <use href="#icon-process" x="202" y="120" width="10" height="10" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="var(--muted)" font-size="9">
+            <text x="32" y="128">Outdated</text>
+            <text x="122" y="128">Process all</text>
+            <text x="220" y="128">Process operation</text>
+          </g>
+        </svg>
+        <p class="help-caption">Simulate and Post G-code offer to process first.</p>
+      </article>
+      <article data-help-article="containment" hidden>
+        <p class="help-breadcrumb">Operations</p>
+        <h3>Containment</h3>
+        <ol>
+          <li>Open the operation's <strong>Containment</strong> tab.</li>
+          <li>Set the Z and diameter limits, or drag the purple diamonds.</li>
+        </ol>
+        <svg class="help-demo" viewBox="0 0 320 156" role="img" aria-labelledby="help-containment-description">
+          <title id="help-containment-description">Dragging the left purple diamond widens the containment area on the X+ side, and the roughing passes extend to fill it.</title>
+          <rect x="28" y="24" width="264" height="108" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <rect x="28" y="24" width="36" height="108" fill="var(--edge)" stroke="var(--stock)"/>
+          <path d="M64 44H160V60H292V96H160V112H64Z" fill="var(--part-fill)" stroke="var(--part)"/>
+          <path d="M16 78H304" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <g class="help-containment-area">
+            <rect x="160" y="96" width="140" height="44" fill="var(--containment-fill)" stroke="var(--containment)" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>
+            <path d="M164 106H296M164 116H296M164 126H296" fill="none" stroke="var(--feed)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </g>
+          <path class="help-containment-handle" d="M160 111 167 118 160 125 153 118Z" fill="var(--containment)"/>
+          <path d="M300 111 307 118 300 125 293 118Z" fill="var(--containment)"/>
+        </svg>
+        <p class="help-caption">The tool cuts only inside the area.</p>
+      </article>
+      <article data-help-article="simulation" hidden>
+        <p class="help-breadcrumb">Simulation</p>
+        <h3>Simulation</h3>
+        <svg class="help-demo" viewBox="0 0 320 132" role="img" aria-labelledby="help-simulation-description">
+          <title id="help-simulation-description">A tool cuts along the X+ side of the part while the timeline plays.</title>
+          <rect x="28" y="12" width="264" height="88" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <rect x="28" y="12" width="36" height="88" fill="var(--edge)" stroke="var(--stock)"/>
+          <path d="M64 28H180V36H250V76H180V84H64Z" fill="var(--part-fill)" stroke="var(--part)"/>
+          <path d="M16 56H304" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <path d="M292 80H214" stroke="var(--feed)" stroke-width="2"/>
+          <path d="M210 80 222 98 230 90Z" fill="var(--tool)"/>
+          <circle cx="40" cy="116" r="9" fill="var(--part)"/>
+          <path d="M37 111V121L45 116Z" fill="var(--surface)"/>
+          <rect x="58" y="114" width="234" height="4" rx="2" fill="var(--edge)"/>
+          <rect x="58" y="114" width="120" height="4" rx="2" fill="var(--part)"/>
+          <circle cx="178" cy="116" r="5" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+        </svg>
+        <ol>
+          <li>Choose <strong>Process all operations</strong>.</li>
+          <li>Press <strong>Play</strong>.</li>
+        </ol>
+      </article>
+      <article data-help-article="playback" hidden>
+        <p class="help-breadcrumb">Simulation</p>
+        <h3>Playback</h3>
+        <ul>
+          <li><strong>Play:</strong> run the preview.</li>
+          <li><strong>Scrub:</strong> drag to any time.</li>
+          <li><strong>Previous / Next:</strong> jump between operations.</li>
+          <li><strong>Speed:</strong> 1× follows estimated cutting time.</li>
+        </ul>
+        <svg class="help-demo" viewBox="0 0 320 72" role="img" aria-labelledby="help-playback-description">
+          <title id="help-playback-description">The timeline has Previous operation, Play and Next operation buttons, a scrub bar, the elapsed and total time, and a speed menu.</title>
+          <g fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 18V30M25 18 16 24 25 30Z"/>
+            <path d="M91 18 100 24 91 30ZM100 18V30"/>
+          </g>
+          <circle cx="58" cy="24" r="11" fill="var(--part)"/>
+          <path d="M54 18V30L64 24Z" fill="var(--surface)"/>
+          <rect x="114" y="22" width="104" height="4" rx="2" fill="var(--edge)"/>
+          <rect x="114" y="22" width="40" height="4" rx="2" fill="var(--part)"/>
+          <circle cx="154" cy="24" r="6" fill="var(--surface)" stroke="var(--part)" stroke-width="2"/>
+          <text x="250" y="28" fill="var(--text)" font-size="10" text-anchor="middle">0:42 / 2:10</text>
+          <rect x="282" y="14" width="30" height="20" rx="3" fill="var(--surface)" stroke="var(--edge)"/>
+          <text x="297" y="28" fill="var(--text)" font-size="10" text-anchor="middle">1×</text>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="20" y="56">Previous</text>
+            <text x="58" y="56">Play</text>
+            <text x="96" y="56">Next</text>
+            <text x="166" y="56">Scrub</text>
+            <text x="250" y="56">Time</text>
+            <text x="297" y="56">Speed</text>
+          </g>
+        </svg>
+        <p class="help-caption">A preview only. Check programs on your machine.</p>
+      </article>
+      <article data-help-article="remaining-stock" hidden>
+        <p class="help-breadcrumb">Operations</p>
+        <h3>Remaining stock</h3>
+        <p>Grey shows stock left outside the teal part after the selected operation.</p>
+        <svg class="help-demo" viewBox="0 0 320 112" role="img" aria-labelledby="help-remaining-stock-description">
+          <title id="help-remaining-stock-description">Extra stock remains at the left of the teal part. The rest of the starting stock outline is empty.</title>
+          <rect x="18" y="12" width="284" height="82" fill="none" stroke="var(--stock)"/>
+          <path d="M18 12H54V27H74V79H54V94H18Z" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <path d="M74 27H152L164 38H270V68H164L152 79H74Z"
+            fill="var(--part-fill)" stroke="var(--part)" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="18" y="98" width="24" height="7" fill="var(--stock-fill)" stroke="var(--stock)"/>
+          <text x="48" y="105" fill="var(--text)" font-size="9">Remaining stock</text>
+          <rect x="144" y="98" width="24" height="7" fill="var(--part-fill)" stroke="var(--part)"/>
+          <text x="174" y="105" fill="var(--text)" font-size="9">Part</text>
+        </svg>
+      </article>
+      <article data-help-article="libraries" hidden>
+        <p class="help-breadcrumb">Libraries</p>
+        <h3>Libraries</h3>
+        <svg class="help-demo" viewBox="0 0 320 96" role="img" aria-labelledby="help-libraries-description">
+          <title id="help-libraries-description">A tool insert, material stock bars and a G-code program.</title>
+          <path d="M53 12 69 36 53 60 37 36Z" fill="var(--surface)" stroke="var(--tool)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="53" cy="36" r="4" fill="var(--tool)"/>
+          <g fill="var(--stock-fill)" stroke="var(--stock)">
+            <rect x="134" y="14" width="52" height="12" rx="2"/>
+            <rect x="134" y="30" width="52" height="12" rx="2"/>
+            <rect x="134" y="46" width="52" height="12" rx="2"/>
+          </g>
+          <path d="M249 10H277L287 20V62H249Z" fill="var(--surface)" stroke="var(--edge)" stroke-linejoin="round"/>
+          <path d="M277 10V20H287" fill="none" stroke="var(--edge)" stroke-linejoin="round"/>
+          <g fill="var(--text)" font-size="7" font-family="monospace">
+            <text x="254" y="32">G0 X20</text>
+            <text x="254" y="42">G1 Z-5</text>
+            <text x="254" y="52">M30</text>
+          </g>
+          <g fill="var(--muted)" font-size="9" text-anchor="middle">
+            <text x="53" y="84">Tools</text>
+            <text x="160" y="84">Materials</text>
+            <text x="267" y="84">Post processors</text>
+          </g>
+        </svg>
+        <ul>
+          <li>Shared by every project in this browser.</li>
+          <li>Open from <strong>Project menu → Libraries</strong>.</li>
+        </ul>
+      </article>
+      <article data-help-article="tools" hidden>
+        <p class="help-breadcrumb">Libraries</p>
+        <h3>Tools</h3>
+        <ol>
+          <li>Choose <strong>Project menu → Libraries → Tools</strong>.</li>
+          <li>Add or edit tools and their cutting settings.</li>
+        </ol>
+      </article>
+      <article data-help-article="materials" hidden>
+        <p class="help-breadcrumb">Libraries</p>
+        <h3>Materials</h3>
+        <ol>
+          <li>Choose <strong>Project menu → Libraries → Materials</strong>.</li>
+          <li>Add, edit or delete materials and cutting ranges.</li>
+        </ol>
+        <p class="help-caption">Changes update the stock and tool presets.</p>
+      </article>
+      <article data-help-article="postprocessor" hidden>
+        <p class="help-breadcrumb">Libraries</p>
+        <h3>Post processors</h3>
+        <ol>
+          <li>Choose <strong>Post G-code</strong>.</li>
+          <li>Pick a controller profile.</li>
+          <li>Review and download the code.</li>
+        </ol>
+        <p class="help-caption">Edit profiles in <strong>Libraries → Post processors</strong>.</p>
+        <p>On <strong>Setup</strong>, <strong>Start G-code</strong> runs before automatic setup. <strong>End G-code</strong> runs after shutdown and includes the end command. The program header and footer are separate, unnumbered lines at the start and end of the file.</p>
+        <p>Greyed-out settings have no effect with the current choices. The editor won't save settings that contradict each other and says why.</p>
+      </article>
+    </section>
+  </div>
+  <footer class="help-footer">
+    <button id="help-back" type="button" class="help-back" hidden>‹ <span>Back to topics</span></button>
+    <span id="help-current-topic" class="help-current-topic" aria-live="polite">Choose a topic</span>
+  </footer>
+</dialog>

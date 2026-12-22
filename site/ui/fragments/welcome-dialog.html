@@ -1,0 +1,73 @@
+<dialog id="welcome-dialog" class="app-dialog welcome-dialog" aria-labelledby="welcome-title">
+  <form method="dialog" class="dialog-header">
+    <h2 id="welcome-title">Welcome to Revolve</h2>
+    <button class="icon-button" type="submit" aria-label="Close welcome guide" title="Close welcome guide" autofocus>
+      <svg aria-hidden="true"><use href="#icon-close"/></svg>
+    </button>
+  </form>
+  <div class="welcome-pages" tabindex="0" role="region" aria-label="Guide page" aria-live="polite" aria-atomic="true">
+    <section>
+      <h3>Welcome to Revolve</h3>
+      <p>Revolve plans lathe turning jobs in your browser. Draw a part, add machining operations, preview the toolpaths and post G-code for your controller.</p>
+      <svg class="help-demo" viewBox="0 0 320 144" role="img" aria-labelledby="welcome-workspace-description">
+        <title id="welcome-workspace-description">Project tree beside a drawing of the part inside the stock.</title>
+        <rect x="12" y="12" width="296" height="120" rx="5" fill="var(--surface)" stroke="var(--edge)"/>
+        <path d="M12 38H308M104 38V132" stroke="var(--edge)"/>
+        <g fill="var(--text)" font-size="12">
+          <text x="22" y="29" font-weight="bold">Revolve</text>
+          <text x="24" y="59" font-weight="bold">Project</text>
+          <text x="32" y="79">Job</text>
+          <text x="32" y="97">Part</text>
+          <text x="32" y="115">Operations</text>
+        </g>
+        <rect x="126" y="58" width="158" height="54" fill="var(--stock-fill)" stroke="var(--stock)"/>
+        <path d="M142 68H197L210 77H266V93H210L197 102H142Z" fill="var(--part-fill)" stroke="var(--part)" stroke-width="1.5"/>
+        <path d="M114 85H297" stroke="var(--muted)" stroke-dasharray="4 3"/>
+      </svg>
+    </section>
+    <section hidden>
+      <h3>Help</h3>
+      <p>For instructions on Revolve features, open the project menu and choose <strong>Help</strong>.</p>
+      <svg class="help-demo" viewBox="0 0 320 144" role="img" aria-labelledby="welcome-help-description">
+        <title id="welcome-help-description">The Revolve Help window has a topic list on the left and the selected article on the right.</title>
+        <rect x="12" y="12" width="296" height="120" rx="5" fill="var(--surface)" stroke="var(--edge)"/>
+        <path d="M12 38H308M120 38V132" stroke="var(--edge)"/>
+        <rect x="20" y="68" width="92" height="18" rx="3" fill="var(--part-fill)"/>
+        <g fill="var(--text)" font-size="12">
+          <text x="22" y="29" font-weight="bold">Revolve Help</text>
+          <text x="27" y="60">Interface</text>
+          <text x="27" y="81">Job</text>
+          <text x="27" y="102">Part</text>
+          <text x="27" y="121">Operations</text>
+          <text x="136" y="61" font-weight="bold">Job</text>
+        </g>
+        <path d="M137 77H270M137 92H256M137 107H235" stroke="var(--muted)" stroke-linecap="round"/>
+      </svg>
+    </section>
+    <section hidden>
+      <h3>Issues and ideas</h3>
+      <p>To report a problem or suggest an improvement, open the project menu, choose <strong>About Revolve</strong>, then select <strong>Report issues</strong>.</p>
+      <svg class="help-demo" viewBox="0 0 320 144" role="img" aria-labelledby="welcome-issues-description">
+        <title id="welcome-issues-description">The Report issues button in the About Revolve window opens GitHub Issues.</title>
+        <rect x="44" y="12" width="232" height="120" rx="5" fill="var(--surface)" stroke="var(--edge)"/>
+        <path d="M44 38H276" stroke="var(--edge)"/>
+        <g fill="var(--text)" font-size="12">
+          <text x="56" y="29" font-weight="bold">About Revolve</text>
+          <text x="56" y="59">Revolve version</text>
+          <text x="56" y="77">LibLathe version</text>
+        </g>
+        <rect x="56" y="92" width="96" height="26" rx="4" fill="var(--part-fill)" stroke="var(--part)"/>
+        <text x="104" y="109" fill="var(--text)" font-size="12" font-weight="bold" text-anchor="middle">Report issues</text>
+      </svg>
+    </section>
+  </div>
+  <div class="welcome-navigation" role="group" aria-label="Welcome guide navigation">
+    <button id="welcome-back" class="icon-button" type="button" aria-label="Previous page" title="Previous page" aria-disabled="true">
+      <svg aria-hidden="true"><use href="#icon-back"/></svg>
+    </button>
+    <div id="welcome-dots" class="welcome-dots" role="group" aria-label="Guide pages"></div>
+    <button id="welcome-next" class="icon-button" type="button" aria-label="Next page" title="Next page">
+      <svg aria-hidden="true"><use href="#icon-back"/></svg>
+    </button>
+  </div>
+</dialog>

@@ -1,0 +1,20 @@
+<dialog id="about-dialog" class="app-dialog compact-dialog" aria-labelledby="about-title">
+  <form method="dialog" class="dialog-header">
+    <h2 id="about-title" class="app-brand">
+      <img class="app-brand-icon" src="./favicon.svg" alt="">
+      About Revolve
+    </h2>
+    <button class="icon-button" type="submit" aria-label="Close About Revolve" title="Close About Revolve" autofocus>
+      <svg aria-hidden="true"><use href="#icon-close"/></svg>
+    </button>
+  </form>
+  <div class="about-body">
+    <dl class="about-versions">
+      <dt>Revolve version</dt>
+      <dd>0.1.0</dd>
+      <dt>LibLathe version</dt>
+      <dd id="about-liblathe-version" aria-live="polite"></dd>
+    </dl>
+    <a class="primary about-issues-link" href="https://github.com/dubstar-04/Revolve/issues" target="_blank" rel="noopener">Report issues</a>
+  </div>
+</dialog>

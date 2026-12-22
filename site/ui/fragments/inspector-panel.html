@@ -1,0 +1,219 @@
+<aside id="inspector-panel" class="panel inspector" aria-labelledby="properties-title">
+  <button id="toggle-inspector" class="icon-tab panel-tab properties-tab" type="button" aria-controls="properties-content" aria-expanded="true" aria-label="Collapse properties panel" title="Collapse properties panel">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.8h12a1.2 1.2 0 0 1 1.2 1.2v12a1.2 1.2 0 0 1-1.2 1.2H4A1.2 1.2 0 0 1 2.8 16V4A1.2 1.2 0 0 1 4 2.8zM6.5 7h7M6.5 10h7M6.5 13h4"/></svg>
+  </button>
+  <div id="properties-content" class="panel-content">
+  <section aria-labelledby="properties-title">
+    <div class="section-title">
+      <h2 id="properties-title">Properties</h2>
+      <button id="process-operation" class="primary icon-button" type="button" aria-label="Process operation" title="Process operation" hidden>
+        <svg class="process-icon" aria-hidden="true"><use href="#icon-process"/></svg>
+        <svg class="cancel-icon" aria-hidden="true"><use href="#icon-stop"/></svg>
+      </button>
+    </div>
+    <p id="properties-hint" class="hint">Select an item to see its properties.</p>
+    <div id="job-properties" data-panel="job-properties" hidden>
+      <label>Job name <input id="job-name" type="text"></label>
+      <div>
+        <label>Maximum spindle speed (RPM) <input id="job-max-spindle-speed" type="number" min="1" step="1" aria-describedby="job-spindle-hint"></label>
+        <p id="job-spindle-hint" class="hint">Caps generated RPM. Required when posting constant surface speed.</p>
+      </div>
+      <div>
+        <label>Default coolant mode <select id="job-coolant-mode" aria-describedby="job-coolant-hint"></select></label>
+        <p id="job-coolant-hint" class="hint">Copied to new operations. Set coolant mode separately on each operation.</p>
+      </div>
+      <div>
+        <label>Clearance distance (mm) <input id="job-clearance" type="number" min="0" step="any" required aria-describedby="job-clearance-hint"></label>
+        <p id="job-clearance-hint" class="hint">Used by all operations. Drilling requires at least 0.1 mm.</p>
+      </div>
+      <div>
+        <label>Postprocessor <select id="job-postprocessor"></select></label>
+        <p id="job-postprocessor-status" class="hint" role="status"></p>
+      </div>
+    </div>
+    <div data-panel="stock" hidden>
+      <label>Stock material <select id="stock-material"></select></label>
+      <label>Stock diameter (mm) <input id="stock" type="number" step="any" value="40"></label>
+      <label>Stock length (mm) <input id="stock-length" type="number" step="any" value="80"></label>
+    </div>
+    <div data-panel="origin" hidden>
+      <label>Z0 reference
+        <select id="origin-reference">
+          <option value="part">Part front</option>
+          <option value="stock" selected>Stock front</option>
+          <option value="chuck">Chuck face</option>
+        </select>
+      </label>
+      <label><span id="origin-offset-caption">Z0 offset from stock front (mm)</span>
+        <input id="origin-z" type="number" step="any" min="-300" max="300" required value="0" aria-describedby="origin-help">
+      </label>
+      <p id="origin-help" class="hint">Positive moves Z0 toward the stock front; negative moves it toward the chuck.</p>
+    </div>
+    <div id="section-editor" data-panel="section" hidden>
+      <label>Length (mm) <input id="section-length" data-field="length" inputmode="decimal"></label>
+      <label>Start Ø (mm) <input id="section-start" data-field="start" inputmode="decimal"></label>
+      <label>End Ø (mm) <input id="section-end" data-field="end" inputmode="decimal" placeholder="Same" aria-describedby="section-help"></label>
+      <output id="section-taper-angle" class="hint" for="section-length section-start section-end" hidden></output>
+      <p id="section-help" class="hint">Leave End Ø blank for a straight section. Hover an end dot and select its settings icon to edit the corner.</p>
+      <label>Internal start Ø (mm) <input data-field="innerStart" inputmode="decimal" placeholder="0" aria-describedby="section-inner-help"></label>
+      <label>Internal end Ø (mm) <input data-field="innerEnd" inputmode="decimal" placeholder="Same" aria-describedby="section-inner-help"></label>
+      <p id="section-inner-help" class="hint">Blank start means solid. Blank end matches start.</p>
+    </div>
+    <template id="tool-editor-template">
+    <div id="tool-editor">
+      <div id="tool-geometry" role="tabpanel" aria-labelledby="tool-geometry-tab">
+      <div id="tool-geometry-fields">
+      <label id="new-tool-type">Tool type
+        <select id="new-tool-kind">
+          <option value="insert">Turning insert</option>
+          <option value="groove">Grooving / parting</option>
+          <option value="drill">Drill</option>
+          <option value="thread">Threading</option>
+        </select>
+      </label>
+      <label>Tool name <input id="tool-name" type="text" maxlength="60" required></label>
+      <div data-tool-kind="insert">
+        <label>Insert shape <select id="insert-shape">
+          <option value="C">C — 80° diamond</option>
+          <option value="D">D — 55° diamond</option>
+          <option value="R">R — Round</option>
+          <option value="S">S — Square</option>
+          <option value="T">T — Triangle</option>
+          <option value="V">V — 35° diamond</option>
+        </select></label>
+        <label>Insert size code <select id="insert-size"></select></label>
+        <label>Nose radius <select id="insert-radius"></select></label>
+        <div class="insert-rotation">
+          <label for="tool-rotation">Rotation (°)</label>
+          <div class="rotation-stepper">
+            <input id="tool-rotation" data-tool-field="rotation" type="number" step="any" min="0" max="360" required>
+            <button id="rotate-more" type="button" aria-label="Increase rotation by 45 degrees" title="Increase by 45 degrees">
+              <svg aria-hidden="true" focusable="false"><use href="#icon-chevron-up"/></svg>
+            </button>
+            <button id="rotate-less" type="button" aria-label="Decrease rotation by 45 degrees" title="Decrease by 45 degrees">
+              <svg aria-hidden="true" focusable="false"><use href="#icon-chevron-down"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tool-compensation-code">
+          <label>Compensation
+            <select id="insert-compensation" data-tool-field="compensation" title="Match the X/Z touch-off point on the machine"></select>
+          </label>
+          <label class="tool-code-field">Tool code <input id="tool-code" data-tool-field="code" type="text" readonly></label>
+        </div>
+      </div>
+      <div data-tool-kind="groove" hidden>
+        <label>Insert width (mm) <input data-tool-field="width" type="number" step="any" min="0.1" required></label>
+        <label>Insert reach (mm) <input data-tool-field="reach" type="number" step="any" min="0.1" required></label>
+        <label>Tool nose position <select id="tool-nose-position" data-tool-field="nosePosition"></select></label>
+      </div>
+      <div data-tool-kind="drill" hidden>
+        <label>Drill diameter (mm) <input data-tool-field="diameter" type="number" step="any" min="0.1" required></label>
+        <label>Usable drill length (mm) <input data-tool-field="length" type="number" step="any" min="0.1" required></label>
+        <label>Point angle (°) <input data-tool-field="pointAngle" type="number" step="any" min="0" max="180" required></label>
+      </div>
+      <div data-tool-kind="thread" hidden>
+        <label>Profile angle (°) <input data-tool-field="profileAngle" type="number" step="any" min="0" max="180" required></label>
+        <label>Insert width (mm) <input data-tool-field="width" type="number" step="any" min="0.1" required></label>
+        <label>Tip radius (mm) <input data-tool-field="tipRadius" type="number" step="any" min="0" required></label>
+      </div>
+      </div>
+      <svg id="tool-outline" viewBox="0 0 220 140" role="img" aria-label="Tool outline in the XZ plane">
+        <line x1="10" y1="70" x2="210" y2="70"/>
+        <line x1="110" y1="10" x2="110" y2="130"/>
+        <text x="185" y="64">+Z</text><text x="177" y="131">+X</text>
+        <polygon></polygon><circle cx="110" cy="70" r="3"/>
+      </svg>
+      <p id="tool-outline-status" class="hint" role="status"></p>
+      </div>
+      <div id="tool-cutting-settings" role="tabpanel" aria-labelledby="tool-cutting-tab" hidden>
+        <label>Material <select id="tool-material"></select></label>
+        <label id="tool-use-default-label" class="tool-inline-choice" hidden>
+          <input id="tool-use-default" type="checkbox"> Use default settings
+        </label>
+        <fieldset id="tool-load" class="boolean-choice" aria-describedby="tool-load-hint">
+          <legend>Calculate for machine load</legend>
+          <div class="boolean-choice-options">
+            <label><input type="radio" name="tool-load" value="0"> Light</label>
+            <label><input type="radio" name="tool-load" value="0.5"> Medium</label>
+            <label><input type="radio" name="tool-load" value="1"> Heavy</label>
+          </div>
+          <p id="tool-load-hint" class="hint"></p>
+        </fieldset>
+        <label>Speed mode <select id="tool-speed-mode">
+          <option value="spindleSpeed">Fixed RPM</option>
+          <option value="surfaceSpeed">Constant surface speed</option>
+        </select></label>
+        <div class="tool-field-pair">
+          <label>Feed (mm/rev) <input id="tool-feed" type="number" step="any" min="0.01"></label>
+          <label><span id="tool-speed-label">Spindle speed (RPM)</span>
+            <input id="tool-speed" type="number" step="any" min="1">
+          </label>
+        </div>
+      </div>
+      <p id="tool-status" class="hint" role="status"></p>
+    </div>
+    </template>
+    <div data-panel="operation" hidden>
+      <div id="operation-tabs" class="icon-tabs" role="tablist" aria-label="Operation properties">
+        <button id="operation-tab" class="icon-tab" type="button" role="tab" data-operation-tab="operation"
+            aria-controls="operation-tabpanel" aria-label="Operation" title="Operation" aria-selected="true" tabindex="0">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M2.8 5h14.4M2.8 10h14.4M2.8 15h14.4"/>
+            <circle cx="7" cy="5" r="2"/><circle cx="13" cy="10" r="2"/><circle cx="9" cy="15" r="2"/>
+          </svg>
+        </button>
+        <button id="tool-tab" class="icon-tab" type="button" role="tab" data-operation-tab="tool"
+            aria-controls="tool-tabpanel" aria-label="Tool" title="Tool" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path class="insert-icon" d="M2.3 9.4 9.5 2.3a.8.8 0 0 1 1 0l7.2 7.1a.8.8 0 0 1 0 1.2l-7.2 7.1a.8.8 0 0 1-1 0l-7.2-7.1a.8.8 0 0 1 0-1.2Z"/>
+            <circle cx="10" cy="10" r="2.4" class="insert-hole"/>
+          </svg>
+        </button>
+        <button id="containment-tab" class="icon-tab" type="button" role="tab" data-operation-tab="containment"
+            aria-controls="containment-tabpanel" aria-label="Containment" title="Containment" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="4.5" width="13" height="11" rx="1"/>
+            <path d="m10 2 2.5 2.5L10 7 7.5 4.5 10 2Zm6 6 2 2-2 2-2-2 2-2ZM10 13l2.5 2.5L10 18l-2.5-2.5L10 13ZM4 8l2 2-2 2-2-2 2-2Z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="operation-tabpanel" role="tabpanel" aria-labelledby="operation-tab" tabindex="0">
+        <label>Type <select id="operation-kind"></select></label>
+        <div id="operation-properties"></div>
+        <p id="operation-status" class="hint" role="status"></p>
+      </div>
+      <div id="tool-tabpanel" role="tabpanel" aria-labelledby="tool-tab" tabindex="0" hidden>
+        <div class="operation-tool-choice">
+          <span id="operation-tool"></span>
+          <button id="choose-operation-tool" class="icon-button" type="button" aria-label="Select tool from tool table"
+              title="Select tool from tool table" aria-haspopup="dialog" aria-describedby="operation-tool operation-tool-status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg>
+          </button>
+        </div>
+        <p id="operation-tool-status" class="hint" role="status"></p>
+        <label>Coolant mode <select id="operation-coolant"></select></label>
+      </div>
+      <div id="containment-tabpanel" role="tabpanel" aria-labelledby="containment-tab" tabindex="0" hidden>
+        <div id="containment-area">
+          <p id="containment-drag-hint" class="hint">Drag the purple diamonds on the drawing to resize the area.</p>
+          <p id="chamfer-containment-hint" class="hint" hidden>Drag the two handles onto a corner on the chosen side. The other limits follow the chamfer size.</p>
+          <p id="partoff-containment-hint" class="hint" hidden>Drag the Front Z diamond to position the cut. Back Z follows the selected tool's width.</p>
+          <fieldset class="limit-pair">
+            <legend>Z limits (mm from Z0)</legend>
+            <label>Back Z <input data-area-field="back" type="number" step="any" required></label>
+            <label>Front Z <input data-area-field="front" type="number" step="any" required></label>
+          </fieldset>
+          <fieldset class="limit-pair" id="containment-diameters">
+            <legend>Diameter limits (mm)</legend>
+            <label>Minimum <input data-area-field="inner" type="number" min="0" step="any" required></label>
+            <label>Maximum <input data-area-field="outer" type="number" min="0" step="any" required></label>
+          </fieldset>
+          <p id="containment-status" class="hint" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <p id="geometry-status" class="hint" role="status"></p>
+  </section>
+  </div>
+</aside>

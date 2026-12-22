@@ -1,0 +1,42 @@
+<dialog id="gcode-preview-dialog" class="app-dialog gcode-dialog" aria-labelledby="gcode-preview-title">
+  <header class="dialog-header">
+    <h2 id="gcode-preview-title">G-code preview</h2>
+    <div class="dialog-header-actions">
+      <button id="gcode-syntax-toggle" class="icon-button" type="button" aria-label="Syntax colours" aria-pressed="true">
+        <svg aria-hidden="true"><use href="#icon-palette"/></svg>
+      </button>
+      <button id="confirm-gcode-download" class="primary icon-button" type="button" aria-label="Download G-code" title="Download G-code">
+        <svg aria-hidden="true"><use href="#icon-download"/></svg>
+      </button>
+      <form method="dialog">
+        <button class="icon-button" type="submit" aria-label="Close G-code preview" title="Close G-code preview">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </form>
+    </div>
+  </header>
+  <div class="library-body gcode-preview-body">
+    <div>
+      <div class="gcode-preview-fields">
+        <label>File name
+          <input id="gcode-preview-filename" type="text" required pattern=".*[^\s.].*" title="Enter a file name, not just spaces or periods." spellcheck="false">
+        </label>
+        <label>Postprocessor
+          <select id="gcode-preview-postprocessor" aria-describedby="gcode-preview-status"></select>
+        </label>
+      </div>
+      <p id="gcode-preview-status" class="hint" role="status"></p>
+    </div>
+    <pre id="gcode-preview-content" class="gcode-code" tabindex="0" aria-label="Generated G-code" autofocus></pre>
+    <div class="gcode-toolbar" role="search">
+      <input id="gcode-search" type="search" aria-label="Find in G-code" placeholder="Find in G-code" spellcheck="false" autocomplete="off">
+      <output id="gcode-search-count" for="gcode-search" aria-live="polite"></output>
+      <button id="gcode-search-previous" class="icon-button" type="button" aria-label="Previous match" title="Previous match (Shift+Enter)" disabled>
+        <svg aria-hidden="true"><use href="#icon-chevron-up"/></svg>
+      </button>
+      <button id="gcode-search-next" class="icon-button" type="button" aria-label="Next match" title="Next match (Enter)" disabled>
+        <svg aria-hidden="true"><use href="#icon-chevron-down"/></svg>
+      </button>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revolve</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script>
+    let savedTheme;
+    try {
+      savedTheme = localStorage.getItem("revolve-theme");
+    } catch (error) {
+      console.warn("Unable to read the saved theme preference.", error);
+    }
+    document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  </script>
+  <link rel="stylesheet" href="./ui/theme/tokens.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./bootstrap.mjs"></script>
+</head>
+<body>
+  <p id="startup-error" role="alert" hidden>Could not start Revolve. Reload the page to try again.</p>
+  <svg class="icon-sprite" aria-hidden="true" hidden>
+    <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m4 16 11-11 4 4L8 20H4zM13 7l4 4"/></symbol>
+    <symbol id="icon-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7"/></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-code-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5m-8 4-2 2 2 2m3-4 2 2-2 2"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-process" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4"/></symbol>
+    <symbol id="icon-chevron-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+    <symbol id="icon-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.2-1.7-.4-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+    <symbol id="icon-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <main aria-label="Revolve">
+    <header class="app-header">
+      <div class="app-brand">
+        <img class="app-brand-icon" src="./favicon.svg" alt="" aria-hidden="true">
+        <h1>Revolve</h1>
+      </div>
+      <div class="header-actions" role="group" aria-label="Primary actions">
+        <button id="download-gcode" class="primary icon-button" type="button" aria-label="Post G-code" title="Post G-code" aria-haspopup="dialog" disabled>
+          <svg aria-hidden="true"><use href="#icon-code-file"/></svg>
+        </button>
+        <details id="project-menu" class="project-menu">
+          <summary class="icon-button" aria-label="Project menu" title="Menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </summary>
+          <div class="project-menu-items" role="group" aria-label="Project actions">
+            <button id="new-project" class="menu-item" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5M12 11v6m-3-3h6"/></svg>New project
+            </button>
+            <button id="open-project" class="menu-item" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h6l2 3h10v3M3 19l4-8h15l-4 8z"/></svg>Open project
+            </button>
+            <button id="save-project" class="menu-item" type="button">
+              <svg aria-hidden="true"><use href="#icon-save"/></svg>Save project
+            </button>
+            <button id="open-libraries" class="menu-item" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9.5 7v13M14 5v15M17 7l3.5 12.5"/></svg>Libraries
+            </button>
+            <button id="open-help" class="menu-item" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.5 12.2 12 13 12 14m0 3h.01"/></svg>Help
+            </button>
+            <button id="toggle-theme" class="menu-item" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="theme-icon-sun" cx="12" cy="12" r="4"/>
+                <path class="theme-icon-sun" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+                <path class="theme-icon-moon" d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/>
+              </svg>Switch theme
+            </button>
+            <button id="open-about" class="menu-item" type="button" aria-haspopup="dialog">
+              <svg aria-hidden="true"><use href="#icon-info"/></svg>About Revolve
+            </button>
+          </div>
+        </details>
+      </div>
+    </header>
+    <template data-fragment="./ui/fragments/project-panel.html"></template>
+    <template data-fragment="./ui/fragments/inspector-panel.html"></template>
+    <template data-fragment="./ui/fragments/drawing-panel.html"></template>
+    <template data-fragment="./ui/fragments/simulation-timeline.html"></template>
+  </main>
+  <template data-fragment="./ui/fragments/gcode-preview-dialog.html"></template>
+  <template data-fragment="./ui/fragments/library-dialog.html"></template>
+  <template data-fragment="./ui/fragments/welcome-dialog.html"></template>
+  <template data-fragment="./ui/fragments/help-dialog.html"></template>
+  <template data-fragment="./ui/fragments/about-dialog.html"></template>
+  <template data-fragment="./ui/fragments/new-project-dialog.html"></template>
+</body>
+</html>

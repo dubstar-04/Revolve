@@ -1,0 +1,52 @@
+{
+  "units": {
+    "insert": "Carbide turning insert. surfaceSpeed in m/min, feed in mm/rev.",
+    "groove": "Carbide grooving insert. surfaceSpeed in m/min, feed in mm/rev.",
+    "drill": "HSS drill. surfaceSpeed in m/min, feed in mm/rev per mm of drill diameter.",
+    "ranges": "Each value is [light, heavy]."
+  },
+  "materials": [
+    {
+      "name": "Aluminium",
+      "insert": { "surfaceSpeed": [200, 400], "feed": [0.1, 0.3] },
+      "groove": { "surfaceSpeed": [150, 300], "feed": [0.04, 0.1] },
+      "drill": { "surfaceSpeed": [40, 80], "feed": [0.015, 0.03] }
+    },
+    {
+      "name": "Brass",
+      "insert": { "surfaceSpeed": [150, 300], "feed": [0.1, 0.3] },
+      "groove": { "surfaceSpeed": [100, 200], "feed": [0.04, 0.1] },
+      "drill": { "surfaceSpeed": [30, 60], "feed": [0.015, 0.03] }
+    },
+    {
+      "name": "Steel",
+      "insert": { "surfaceSpeed": [120, 250], "feed": [0.1, 0.3] },
+      "groove": { "surfaceSpeed": [80, 150], "feed": [0.03, 0.08] },
+      "drill": { "surfaceSpeed": [20, 30], "feed": [0.01, 0.02] }
+    },
+    {
+      "name": "Stainless steel",
+      "insert": { "surfaceSpeed": [80, 180], "feed": [0.08, 0.25] },
+      "groove": { "surfaceSpeed": [60, 120], "feed": [0.03, 0.07] },
+      "drill": { "surfaceSpeed": [8, 15], "feed": [0.008, 0.015] }
+    },
+    {
+      "name": "Tool steel",
+      "insert": { "surfaceSpeed": [60, 140], "feed": [0.08, 0.2] },
+      "groove": { "surfaceSpeed": [40, 90], "feed": [0.02, 0.06] },
+      "drill": { "surfaceSpeed": [8, 15], "feed": [0.008, 0.015] }
+    },
+    {
+      "name": "PTFE",
+      "insert": { "surfaceSpeed": [150, 400], "feed": [0.1, 0.25] },
+      "groove": { "surfaceSpeed": [100, 250], "feed": [0.05, 0.12] },
+      "drill": { "surfaceSpeed": [30, 60], "feed": [0.02, 0.04] }
+    },
+    {
+      "name": "PEEK",
+      "insert": { "surfaceSpeed": [100, 250], "feed": [0.05, 0.2] },
+      "groove": { "surfaceSpeed": [80, 200], "feed": [0.03, 0.1] },
+      "drill": { "surfaceSpeed": [20, 50], "feed": [0.015, 0.03] }
+    }
+  ]
+}
