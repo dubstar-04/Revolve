@@ -1,3 +1,4 @@
+import { randomUuid } from "../core/random-uuid.mjs";
 import {
   DEFAULT_POSTPROCESSOR, DEFAULT_POSTPROCESSORS, deletePostprocessor, loadPostprocessorLibrary, mergePostprocessors,
   persistPostprocessorLibrary, savePostprocessor, uniquePostprocessorName,
@@ -77,7 +78,7 @@ export class PostprocessorLibrary {
 
   // Validates `list` now; apply() saves the merged library.
   prepareMerge(list) {
-    const merged = mergePostprocessors(this.#profiles, list, () => crypto.randomUUID());
+    const merged = mergePostprocessors(this.#profiles, list, randomUuid);
     const added = merged.length - this.#profiles.length;
     return {
       added,

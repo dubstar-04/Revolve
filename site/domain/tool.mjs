@@ -1,3 +1,4 @@
+import { randomUuid } from "../core/random-uuid.mjs";
 import {
   DEFAULT_TOOLS, FIXED_RPM_TOOLS, GROOVE_NOSE_POSITIONS, INSERT_COMPENSATIONS, INSERT_SIZES, NOSE_RADII, TOOL_TYPES,
 } from "./tool-types.mjs";
@@ -30,7 +31,7 @@ function nextToolNumber(tools) {
 }
 
 export function createTool(kind, tools) {
-  return { ...DEFAULT_TOOLS[kind], id: crypto.randomUUID(), number: nextToolNumber(tools), name: TOOL_TYPES[kind] };
+  return { ...DEFAULT_TOOLS[kind], id: randomUuid(), number: nextToolNumber(tools), name: TOOL_TYPES[kind] };
 }
 
 function projectRecord(value, label) {
@@ -152,13 +153,13 @@ export function persistToolLibrary(storage, tools) {
 export function loadToolLibrary(storage) {
   const raw = storage.getItem(TOOL_LIBRARY_KEY);
   const tools = raw === null ? readToolTable(
-    DEFAULT_TOOL_LIBRARY.map((tool) => ({ ...tool, id: crypto.randomUUID() })),
+    DEFAULT_TOOL_LIBRARY.map((tool) => ({ ...tool, id: randomUuid() })),
     "Default tool library",
     "Default tool",
   )
     : readToolTable(JSON.parse(raw), "Saved tool library", "Saved tool");
   if (raw !== null && tools.every(({ id }) => id !== undefined)) return tools;
-  const identified = tools.map((tool) => tool.id === undefined ? { ...tool, id: crypto.randomUUID() } : tool);
+  const identified = tools.map((tool) => tool.id === undefined ? { ...tool, id: randomUuid() } : tool);
   persistToolLibrary(storage, identified);
   return identified;
 }
@@ -196,7 +197,7 @@ export function mergeTools(savedTools, list) {
     }
     const saved = savedByNumber.get(tool.number);
     if (tool.id === undefined && saved && sameTool(saved, tool)) continue;
-    const identified = { ...tool, id: tool.id ?? crypto.randomUUID() };
+    const identified = { ...tool, id: tool.id ?? randomUuid() };
     if (saved) {
       while (occupied.has(next)) next++;
       tools.push({ ...identified, number: next++ });

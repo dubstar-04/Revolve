@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.1",
+    "notes": [
+      "Fixed an error that could prevent the default tool library from reloading after clearing local data."
+    ]
+  },
+  {
     "version": "0.2.0",
     "notes": [
       "The welcome guide opens automatically on your first visit.",
