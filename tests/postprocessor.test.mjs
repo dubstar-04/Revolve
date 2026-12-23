@@ -125,6 +125,7 @@ test("annotation text can only use placeholders from its command line", () => {
   assert.equal(withAnnotations({ "T{tool}": "Tool {tool}" }).dialect.annotations["T{tool}"], "Tool {tool}");
   assert.throws(() => withAnnotations({ "T{tool}": "Tool {rpm}" }), /Annotation T\{tool\} has invalid placeholders/);
   assert.throws(() => withAnnotations({ "T{tool": "Tool" }), /invalid placeholders/);
+  assert.throws(() => withAnnotations({ "T{tool2}{offset2}": "Tool {tool2}" }), /must separate its placeholders/);
 });
 
 test("prevents duplicate profile names and allows deletion of custom profiles only", () => {

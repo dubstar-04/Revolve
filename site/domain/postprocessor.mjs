@@ -102,6 +102,7 @@ function readDialect(value, explicitEnd) {
       }
       for (const [line, text] of Object.entries(option)) {
         checkPlaceholders(`Annotation ${line}`, line, placeholders(line), []);
+        if (line.includes("}{")) throw new Error(`Annotation ${line} must separate its placeholders.`);
         checkPlaceholders(`Annotation ${line}`, text, placeholders(line), []);
       }
       dialect[key] = Object.freeze({ ...option });
