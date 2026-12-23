@@ -50,18 +50,26 @@
     </section>
     <section hidden>
       <h3>Issues and ideas</h3>
-      <p>To report a problem or suggest an improvement, open the project menu, choose <strong>About Revolve</strong>, then select <strong>Report issues</strong>.</p>
+      <p>To report a problem or suggest an improvement, open the project menu, choose <strong>About Revolve</strong>, then select the <strong>Report issues</strong> button in the window header.</p>
       <svg class="help-demo" viewBox="0 0 320 144" role="img" aria-labelledby="welcome-issues-description">
-        <title id="welcome-issues-description">The Report issues button in the About Revolve window opens GitHub Issues.</title>
+        <title id="welcome-issues-description">The Report issues button in the About Revolve window header opens GitHub Issues.</title>
         <rect x="44" y="12" width="232" height="120" rx="5" fill="var(--surface)" stroke="var(--edge)"/>
         <path d="M44 38H276" stroke="var(--edge)"/>
-        <g fill="var(--text)" font-size="12">
-          <text x="56" y="29" font-weight="bold">About Revolve</text>
-          <text x="56" y="59">Revolve version</text>
-          <text x="56" y="77">LibLathe version</text>
+        <text x="56" y="29" fill="var(--text)" font-size="12" font-weight="bold">About Revolve</text>
+        <g fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M205 20h8M205 25h8M205 30h8"/>
+          <path d="M256 20l8 8m0-8l-8 8"/>
         </g>
-        <rect x="56" y="92" width="96" height="26" rx="4" fill="var(--part-fill)" stroke="var(--part)"/>
-        <text x="104" y="109" fill="var(--text)" font-size="12" font-weight="bold" text-anchor="middle">Report issues</text>
+        <rect x="226" y="16" width="18" height="18" rx="3" fill="var(--part-fill)" stroke="var(--part)"/>
+        <g fill="none" stroke="var(--text)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" transform="translate(229 19) scale(.5)">
+          <path d="M9 9a3 3 0 0 1 6 0M8 9h8v6a4 4 0 0 1-8 0zM12 11v8M4 13h4m8 0h4M5 8l3 2m11-2-3 2M5 19l3-2m11 2-3-2"/>
+        </g>
+        <rect x="148" y="50" width="24" height="24" rx="5" fill="var(--part-fill)" stroke="var(--part)"/>
+        <text x="160" y="94" fill="var(--text)" font-size="12" font-weight="bold" text-anchor="middle">Revolve</text>
+        <g fill="var(--muted)" font-size="10" text-anchor="middle">
+          <text x="160" y="110">Revolve version</text>
+          <text x="160" y="123">LibLathe version</text>
+        </g>
       </svg>
     </section>
   </div>

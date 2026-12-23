@@ -1,3 +1,7 @@
+export function setupWhatsNewDialog(dialog, trigger, releases) {
+  trigger.addEventListener("click", () => showWhatsNewDialog(dialog, releases));
+}
+
 export function showWhatsNewDialog(dialog, releases) {
   const content = dialog.querySelector(".whats-new-body");
   content.replaceChildren(...releases.map(({ version, notes }) => {

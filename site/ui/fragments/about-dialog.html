@@ -1,20 +1,33 @@
 <dialog id="about-dialog" class="app-dialog compact-dialog" aria-labelledby="about-title">
-  <form method="dialog" class="dialog-header">
-    <h2 id="about-title" class="app-brand">
-      <img class="app-brand-icon" src="./favicon.svg" alt="">
-      About Revolve
-    </h2>
-    <button class="icon-button" type="submit" aria-label="Close About Revolve" title="Close About Revolve" autofocus>
-      <svg aria-hidden="true"><use href="#icon-close"/></svg>
-    </button>
-  </form>
+  <header class="dialog-header">
+    <h2 id="about-title">About Revolve</h2>
+    <div class="dialog-header-actions">
+      <button id="open-whats-new" class="icon-button" type="button" aria-haspopup="dialog" aria-label="What's new" title="What's new">
+        <svg aria-hidden="true"><use href="#icon-whats-new"/></svg>
+      </button>
+      <a class="icon-button" href="https://github.com/dubstar-04/Revolve/issues" target="_blank" rel="noopener" aria-label="Report issues" title="Report issues">
+        <svg aria-hidden="true"><use href="#icon-bug"/></svg>
+      </a>
+      <form method="dialog">
+        <button class="icon-button" type="submit" aria-label="Close About Revolve" title="Close About Revolve" autofocus>
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </form>
+    </div>
+  </header>
   <div class="about-body">
+    <img class="about-logo" src="./favicon.svg" alt="">
+    <p class="about-name">Revolve</p>
+    <p class="about-tagline">Turning / Lathe CAM</p>
     <dl class="about-versions">
-      <dt>Revolve version</dt>
-      <dd id="about-revolve-version"></dd>
-      <dt>LibLathe version</dt>
-      <dd id="about-liblathe-version" aria-live="polite"></dd>
+      <div>
+        <dt>Revolve version</dt>
+        <dd id="about-revolve-version"></dd>
+      </div>
+      <div>
+        <dt>LibLathe version</dt>
+        <dd id="about-liblathe-version" aria-live="polite"></dd>
+      </div>
     </dl>
-    <a class="primary about-issues-link" href="https://github.com/dubstar-04/Revolve/issues" target="_blank" rel="noopener">Report issues</a>
   </div>
 </dialog>

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.3.0",
+    "notes": [
+      "Open What's new from About Revolve to see all release notes.",
+      "About Revolve has a refreshed layout with Report issues in the window header."
+    ]
+  },
+  {
     "version": "0.2.1",
     "notes": [
       "Fixed an error that could prevent the default tool library from reloading after clearing local data."

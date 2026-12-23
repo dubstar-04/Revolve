@@ -349,17 +349,16 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
   width: min(22rem, calc(100% - 4rem)); height: fit-content; overflow: auto;
 }
 .compact-dialog > .hint { margin: 0; padding: .75rem; overflow-wrap: anywhere; }
-.about-body { display: grid; gap: .75rem; padding: .75rem; }
+.about-body { display: grid; justify-items: center; gap: .35rem; padding: 1.25rem .75rem; text-align: center; }
+.about-logo { width: 4.5rem; height: 4.5rem; margin-block-end: .5rem; }
+.about-name { margin: 0; font-size: var(--font-size-title); font-weight: 700; }
+.about-tagline { margin: 0; color: var(--muted); }
 .whats-new-body { display: grid; align-content: start; gap: .75rem; }
 .whats-new-body h3 { margin: 0; }
 .whats-new-body ul { margin: .35rem 0 0; padding-inline-start: 1.25rem; }
-.about-versions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; margin: 0; }
-.about-versions dd { margin: 0; text-align: end; }
-.about-issues-link {
-  display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--control-size);
-  padding: .35rem .65rem; border-radius: var(--radius); text-decoration: none;
-}
-.about-issues-link:hover { text-decoration: underline; }
+.about-versions { display: grid; gap: .25rem; margin: .75rem 0 0; color: var(--muted); font-size: var(--font-size-small); }
+.about-versions > div { display: flex; justify-content: center; gap: .35rem; }
+.about-versions dd { margin: 0; }
 .help-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .help-topic-list { overflow: auto; padding: 1rem; }
 .help-content { display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-height: 0; }
@@ -607,7 +606,7 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .rotation-stepper :focus-visible { z-index: 1; }
 #tool-rotation::-webkit-inner-spin-button { appearance: none; }
 .hint { color: var(--muted); font-size: var(--font-size-small); margin: .4rem 0 .8rem; }
-input, select, textarea, button { font: inherit; border: 1px solid var(--edge); background: var(--field); color: inherit; border-radius: var(--radius); padding: .35rem .45rem; }
+input, select, textarea, button, :where(a.icon-button) { font: inherit; border: 1px solid var(--edge); background: var(--field); color: inherit; border-radius: var(--radius); padding: .35rem .45rem; }
 input, select, textarea { width: 100%; min-width: 0; }
 /* Native option lists use the OS highlight colour; theme them where the browser allows. */
 @supports (appearance: base-select) {
@@ -627,10 +626,11 @@ input, select, textarea { width: 100%; min-width: 0; }
 input::placeholder { color: var(--muted); }
 button:not(:disabled), summary { cursor: pointer; }
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-button:not(:disabled):hover { border-color: var(--part); }
+:is(button:not(:disabled), a.icon-button):hover { border-color: var(--part); }
 button:disabled { opacity: var(--disabled-opacity); }
 .primary { background: var(--part); color: var(--on-accent); font-weight: 700; }
 .icon-button { display: inline-grid; place-items: center; width: var(--control-size); height: var(--control-size); padding: 0; }
+a.icon-button { text-decoration: none; }
 .icon-button[hidden] { display: none; }
 hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 #drawing { display: block; flex: 1 0 12rem; width: 100%; touch-action: none; user-select: none; }
