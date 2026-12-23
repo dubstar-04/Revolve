@@ -226,12 +226,12 @@
           <label>Setup commands <textarea name="setup" data-command rows="4" spellcheck="false" aria-describedby="postprocessor-setup-hint"></textarea></label>
           <p id="postprocessor-setup-hint" class="hint">Use <code>{units}</code>, <code>{feedMode}</code> and <code>{xMode}</code> to insert the selected mode commands below. Leave a command blank if the mode is set on the controller.</p>
           <div class="postprocessor-pair">
-            <label>Millimetre command <textarea name="metricCode" data-command data-support="Supports millimetres" rows="1" spellcheck="false"></textarea></label>
-            <label>Inch command <textarea name="inchCode" data-command data-support="Supports inches" rows="1" spellcheck="false"></textarea></label>
-            <label>Feed per revolution command <textarea name="feedPerRevCode" data-command data-support="Supports feed per revolution" rows="1" spellcheck="false"></textarea></label>
-            <label>Feed per minute command <textarea name="feedPerMinuteCode" data-command data-support="Supports feed per minute" rows="1" spellcheck="false"></textarea></label>
-            <label>Diameter mode command <textarea name="diameterCode" data-command data-support="Supports diameter mode" rows="1" spellcheck="false"></textarea></label>
-            <label>Radius mode command <textarea name="radiusCode" data-command data-support="Supports radius mode" rows="1" spellcheck="false"></textarea></label>
+            <label>Millimetre command <textarea name="metricCode" data-command rows="1" spellcheck="false"></textarea></label>
+            <label>Inch command <textarea name="inchCode" data-command rows="1" spellcheck="false"></textarea></label>
+            <label>Feed per revolution command <textarea name="feedPerRevCode" data-command rows="1" spellcheck="false"></textarea></label>
+            <label>Feed per minute command <textarea name="feedPerMinuteCode" data-command rows="1" spellcheck="false"></textarea></label>
+            <label>Diameter mode command <textarea name="diameterCode" data-command rows="1" spellcheck="false"></textarea></label>
+            <label>Radius mode command <textarea name="radiusCode" data-command rows="1" spellcheck="false"></textarea></label>
           </div>
           <label>Program header <textarea name="header" data-command rows="2" spellcheck="false" title="Unnumbered lines at the start of the file."></textarea></label>
           <label>Start G-code
@@ -245,7 +245,7 @@
       <section id="postprocessor-motion" role="tabpanel" aria-labelledby="postprocessor-motion-tab" hidden>
           <label>Rapid move command <input name="rapid" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
           <label>Feed move command <input name="linear" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
-          <label>Threading command <input name="thread" data-command data-support="Supports threading" spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
+          <label>Threading command <input name="thread" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
           <p id="postprocessor-motion-hint" class="hint">Rapid and feed moves use <code>{x}</code> and <code>{z}</code>. Feed moves also use <code>{feed}</code>. Threading uses <code>{z}</code> and <code>{lead}</code>, with optional <code>{x}</code>.</p>
       </section>
       <section id="postprocessor-tools" role="tabpanel" aria-labelledby="postprocessor-tools-tab" hidden>
@@ -256,7 +256,7 @@
           <label>Fixed RPM command <textarea name="rpm" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-rpm-hint"></textarea></label>
           <label>Fixed RPM comment <input name="rpmComment" data-command spellcheck="false" aria-describedby="postprocessor-rpm-hint"></label>
           <p id="postprocessor-rpm-hint" class="hint">The command requires <code>{rpm}</code>. The optional comment can also use it.</p>
-          <label>Constant surface speed command <textarea name="css" data-command data-support="Supports constant surface speed" rows="1" spellcheck="false" aria-describedby="postprocessor-css-hint"></textarea></label>
+          <label>Constant surface speed command <textarea name="css" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-css-hint"></textarea></label>
           <p id="postprocessor-css-hint" class="hint">Use <code>{surfaceSpeed}</code> and <code>{maxRpm}</code>.</p>
           <label>Surface speed units
             <select name="surfaceSpeedUnits" data-command>
@@ -269,8 +269,8 @@
           <label>Spindle stop command <textarea name="spindleStop" data-command rows="1" spellcheck="false"></textarea></label>
           <label>Coolant off command <textarea name="coolantOff" data-command rows="1" spellcheck="false"></textarea></label>
           <div class="postprocessor-pair">
-            <label>Mist coolant command <textarea name="mist" data-command data-support="Supports mist coolant" rows="1" spellcheck="false"></textarea></label>
-            <label>Flood coolant command <textarea name="flood" data-command data-support="Supports flood coolant" rows="1" spellcheck="false"></textarea></label>
+            <label>Mist coolant command <textarea name="mist" data-command rows="1" spellcheck="false"></textarea></label>
+            <label>Flood coolant command <textarea name="flood" data-command rows="1" spellcheck="false"></textarea></label>
           </div>
       </section>
       <section id="postprocessor-format" role="tabpanel" aria-labelledby="postprocessor-format-tab" hidden>

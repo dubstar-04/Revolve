@@ -26,9 +26,10 @@ test("validates custom command templates", () => {
   const custom = readPostprocessor({
     ...DEFAULT_POSTPROCESSOR, id: "shop-custom",
     units: "inch", feedMode: "per-minute",
-    dialect: { ...DEFAULT_POSTPROCESSOR.dialect, toolChange: "M06 T{tool2}", css: null },
+    dialect: { ...DEFAULT_POSTPROCESSOR.dialect, toolChange: "M06 T{tool2}", css: "" },
   });
   assert.equal(custom.dialect.toolChange, "M06 T{tool2}");
+  assert.throws(() => readPostprocessor({ ...custom, dialect: { ...custom.dialect, css: null } }), /css must be text/);
   assert.throws(
     () => readPostprocessor({ ...custom, dialect: { ...custom.dialect, linear: "G1 X{x} Z{z}" } }),
     /linear has invalid placeholders/,
@@ -74,11 +75,8 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
   assert.equal(updated.find(({ id }) => id === "shop-lathe").name, "Generic Lathe");
   assert.equal(updated.find(({ id }) => id === "generic-lathe-default").name, "Generic Lathe 2");
   const pathpilot = updated.find(({ id }) => id === "pathpilot-lathe-default");
-  assert.throws(() => readPostprocessor({ ...pathpilot, xMode: "radius" }), /does not support radius/);
-  const masso = updated.find(({ id }) => id === "masso-lathe-default");
-  assert.throws(() => readPostprocessor({ ...masso, xMode: "radius" }), /MASSO Lathe does not support radius/);
-  const mach4 = updated.find(({ id }) => id === "mach4-lathe-default");
-  assert.equal(readPostprocessor({ ...mach4, xMode: "radius" }).xMode, "radius");
+  assert.equal(pathpilot.dialect.radiusCode, "");
+  assert.equal(readPostprocessor({ ...pathpilot, xMode: "radius" }).xMode, "radius");
   assert.throws(() => readPostprocessor({ ...pathpilot, lineNumberIncrement: 0 }), /Line number increment/);
   persistPostprocessorLibrary(storage, [DEFAULT_POSTPROCESSOR]);
   assert.throws(() => loadPostprocessorLibrary(storage), /Saved postprocessor profiles must include LinuxCNC and grblHAL/);
@@ -109,7 +107,6 @@ test("flags settings that contradict each other", () => {
   assert.equal(postprocessorConflict(profile), "");
   const conflict = (changes, dialect = {}) => postprocessorConflict({ ...profile, ...changes, dialect: { ...profile.dialect, ...dialect } });
   assert.match(conflict({ units: "inch", preambleGcode: "G21" }), /G21/);
-  assert.match(conflict({}, { mist: " " }), /Mist coolant/);
   assert.match(conflict({ lineNumbers: true, endGcode: "N9 M30" }), /line or program numbers/);
   assert.equal(conflict({ lineNumbers: false, endGcode: "N9 M30" }), "");
 });

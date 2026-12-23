@@ -51,8 +51,6 @@ def postprocessor_settings(value):
     units_code = dialect["metricCode" if units == "mm" else "inchCode"]
     feed_mode_code = dialect["feedPerRevCode" if feed_mode == "per-revolution" else "feedPerMinuteCode"]
     x_mode_code = dialect[x_mode + "Code"]
-    if None in (units_code, feed_mode_code, x_mode_code):
-        raise ValueError("The postprocessor does not support the selected units, feed mode or X mode.")
 
     formatting = {}
     for key, default in (("annotateGcode", True), ("operationLabels", True),

@@ -60,6 +60,9 @@ const TEMPLATE_FIELDS = {
   lineNumber: [["number", "block"], ["number", "block"]],
 };
 
+// Blank means the controller does not support the feature.
+const OPTIONAL_COMMANDS = ["css", "thread"];
+
 function readDialect(value, explicitEnd) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Postprocessor commands must be a JSON object.");
@@ -88,16 +91,13 @@ function readDialect(value, explicitEnd) {
     } else if (key === "surfaceSpeedUnits") {
       if (!["program", "m/min", "ft/min"].includes(option)) throw new Error("Invalid surfaceSpeedUnits.");
       dialect[key] = option;
-    } else if (option === null && ["metricCode", "inchCode", "feedPerRevCode", "feedPerMinuteCode",
-      "diameterCode", "radiusCode", "css", "thread", "mist", "flood"].includes(key)) {
-      dialect[key] = null;
     } else {
       const text = readCommandBlock(key, option);
       const [allowed, required] = TEMPLATE_FIELDS[key] ?? [[], []];
       const tokens = [...text.matchAll(/\{([A-Za-z0-9]+)\}/g)].map(([, token]) => token);
-      if (/[{}]/.test(text.replace(/\{[A-Za-z0-9]+\}/g, ""))
+      if (!(text === "" && OPTIONAL_COMMANDS.includes(key)) && (/[{}]/.test(text.replace(/\{[A-Za-z0-9]+\}/g, ""))
           || tokens.some((token) => !allowed.includes(token))
-          || required.some((token) => !tokens.includes(token))) {
+          || required.some((token) => !tokens.includes(token)))) {
         throw new Error(`${key} has invalid placeholders. Required: ${required.join(", ") || "none"}. Allowed: ${allowed.join(", ") || "none"}.`);
       }
       if (["comment", "rpmComment", "lineNumber", "rapid", "linear", "thread"].includes(key) && text.includes("\n")) {
@@ -157,11 +157,6 @@ export function readPostprocessor(value) {
   if (!["per-revolution", "per-minute"].includes(feedMode)) throw new Error("Choose feed per revolution or per minute.");
   const explicitEnd = value.endGcode !== undefined;
   const dialect = readDialect(value.dialect, explicitEnd);
-  if (dialect[value.xMode + "Code"] === null) throw new Error(`${value.name} does not support ${value.xMode} X coordinates.`);
-  if (dialect[units === "mm" ? "metricCode" : "inchCode"] === null) throw new Error(`${value.name} does not support ${units} output.`);
-  if (dialect[feedMode === "per-minute" ? "feedPerMinuteCode" : "feedPerRevCode"] === null) {
-    throw new Error(`${value.name} does not support the selected feed mode.`);
-  }
   const { annotateGcode = true } = value;
   if (typeof annotateGcode !== "boolean") {
     throw new Error("G-code annotations must be on or off.");
@@ -191,9 +186,6 @@ export function readPostprocessor(value) {
 export function postprocessorConflict({ dialect, units, lineNumbers, preambleGcode, endGcode, postambleGcode }) {
   if (/\bG20\b/i.test(dialect.metricCode ?? "")) return "The millimetre command contains G20, the inch command.";
   if (/\bG21\b/i.test(dialect.inchCode ?? "")) return "The inch command contains G21, the millimetre command.";
-  for (const [key, label] of [["mist", "Mist"], ["flood", "Flood"]]) {
-    if (dialect[key] !== null && !dialect[key].trim()) return `${label} coolant is supported but has no command. Enter one or turn support off.`;
-  }
   if (lineNumbers) {
     const prefix = escapeRegex(dialect.lineNumber.split("{number}")[0].trim().toUpperCase());
     const manual = new RegExp(`^/?\\s*(?:${prefix ? `${prefix}\\d+|` : ""}O\\d+)`, "i");

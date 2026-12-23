@@ -181,7 +181,7 @@ export class PostprocessorLibraryPanel {
     });
   }
 
-  // Grey out settings that have no effect, and the output modes the commands don't support.
+  // Grey out settings that have no effect.
   #updateDependents() {
     const field = (name) => this.#form.elements.namedItem(name);
     const commands = this.#commands.get();
@@ -190,16 +190,9 @@ export class PostprocessorLibraryPanel {
     this.#operationLabelsChoice.element.disabled = !annotates;
     field("rpmComment").disabled = !annotates;
     this.#form.querySelector('[data-command-map="annotations"]').disabled = !annotates;
-    for (const name of ["surfaceSpeedUnits", "cssCancel"]) field(name).disabled = commands.css === null;
+    for (const name of ["surfaceSpeedUnits", "cssCancel"]) field(name).disabled = !commands.css.trim();
     for (const name of ["lineNumberStart", "lineNumberIncrement", "lineNumber", "lineNumberLimit"]) {
       field(name).disabled = !numbers;
-    }
-    for (const [select, codes] of [
-      [this.#units, { mm: "metricCode", inch: "inchCode" }],
-      [this.#feedMode, { "per-revolution": "feedPerRevCode", "per-minute": "feedPerMinuteCode" }],
-      [this.#xMode, { diameter: "diameterCode", radius: "radiusCode" }],
-    ]) {
-      for (const option of select.options) option.disabled = commands[codes[option.value]] === null;
     }
   }
 

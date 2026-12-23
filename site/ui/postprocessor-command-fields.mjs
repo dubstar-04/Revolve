@@ -33,28 +33,12 @@ export function renderBooleanChoice(legendText, name) {
 }
 
 function commandField(input) {
-  let support;
-  if (input.dataset.support) {
-    support = renderBooleanChoice(input.dataset.support, `post-support-${input.name}`);
-    input.id = `post-command-${input.name}`;
-    for (const option of support.inputs) option.setAttribute("aria-controls", input.id);
-    const label = input.closest("label");
-    const field = document.createElement("div");
-    label.replaceWith(field);
-    field.append(support.element, label);
-    support.element.addEventListener("change", () => { input.disabled = !support.checked; });
-  }
   return {
     key: input.name,
     set(value) {
-      input.value = value ?? "";
-      if (support) {
-        support.checked = value !== null;
-        input.disabled = !support.checked;
-      }
+      input.value = value;
     },
     get() {
-      if (support && !support.checked) return null;
       if (input.type === "number") {
         return !input.required && !input.validity.badInput && input.value === "" ? null : input.valueAsNumber;
       }
