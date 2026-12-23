@@ -59,7 +59,7 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
     id: "shop-lathe",
     name: "Shop Lathe",
     xMode: "radius",
-    annotateGcode: false,
+    comments: "operations",
     lineNumbers: true,
     lineNumberStart: 50,
     preambleGcode: "G40\r\nG80",
@@ -72,7 +72,9 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
   assert.equal(DEFAULT_POSTPROCESSOR.preambleGcode, "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}");
   assert.equal(readPostprocessor({ ...saved.active, preambleGcode: "{xMode}\nG40" }).preambleGcode, "{xMode}\nG40");
   assert.throws(() => readPostprocessor({ ...saved.active, preambleGcode: "S{rpm}" }), /Start G-code has invalid placeholders/);
-  assert.equal(saved.active.annotateGcode, false);
+  assert.equal(saved.active.comments, "operations");
+  assert.equal(DEFAULT_POSTPROCESSOR.comments, "all");
+  assert.throws(() => readPostprocessor({ ...saved.active, comments: true }), /Choose Off, Operations or All comments/);
   assert.equal(saved.active.endGcode, "(End of machining)\nM2");
   assert.deepEqual(loadPostprocessorLibrary(storage), saved.profiles);
   persistPostprocessorLibrary(storage, [DEFAULT_POSTPROCESSOR, { ...saved.active, name: "Generic Lathe" }, DEFAULT_GRBLHAL_POSTPROCESSOR]);
@@ -152,7 +154,7 @@ test("prevents duplicate profile names and allows deletion of custom profiles on
 
 test("library import preserves available IDs without overwriting existing profiles", () => {
   const existing = [DEFAULT_POSTPROCESSOR, DEFAULT_GRBLHAL_POSTPROCESSOR];
-  const edited = { ...DEFAULT_POSTPROCESSOR, annotateGcode: false };
+  const edited = { ...DEFAULT_POSTPROCESSOR, comments: "off" };
   const matchingDefinition = { ...DEFAULT_POSTPROCESSOR, id: "shop-linuxcnc" };
   const incoming = [edited, DEFAULT_GRBLHAL_POSTPROCESSOR, matchingDefinition];
   const merged = mergePostprocessors(existing, incoming, () => "imported-linuxcnc");

@@ -1,7 +1,6 @@
 import presets from "../data/postprocessor-presets.json" with { type: "json" };
 
 export const POST_FORMAT_DEFAULTS = Object.freeze({
-  operationLabels: true,
   blankLines: false,
   lineNumbers: false,
   lineNumberStart: 100,
@@ -71,6 +70,7 @@ const TEMPLATE_FIELDS = {
   lineNumber: [["number", "block"], ["number", "block"]],
 };
 
+const COMMENT_LEVELS = ["off", "operations", "all"];
 const START_FIELDS = ["units", "feedMode", "xMode"];
 
 // Blank means the controller does not support the feature.
@@ -126,7 +126,7 @@ function readDialect(value, explicitEnd) {
 function readFormat(value) {
   const settings = { ...POST_FORMAT_DEFAULTS, ...value };
   const format = {};
-  for (const key of ["operationLabels", "blankLines", "lineNumbers"]) {
+  for (const key of ["blankLines", "lineNumbers"]) {
     if (typeof settings[key] !== "boolean") throw new Error("Postprocessor formatting switches must be on or off.");
     format[key] = settings[key];
   }
@@ -168,10 +168,8 @@ export function readPostprocessor(value) {
   if (!["per-revolution", "per-minute"].includes(feedMode)) throw new Error("Choose feed per revolution or per minute.");
   const explicitEnd = value.endGcode !== undefined;
   const dialect = readDialect(value.dialect, explicitEnd);
-  const { annotateGcode = true } = value;
-  if (typeof annotateGcode !== "boolean") {
-    throw new Error("G-code annotations must be on or off.");
-  }
+  const { comments = "all" } = value;
+  if (!COMMENT_LEVELS.includes(comments)) throw new Error("Choose Off, Operations or All comments.");
   const preambleGcode = readCommandBlock("Start G-code", value.preambleGcode);
   checkPlaceholders("Start G-code", preambleGcode, START_FIELDS, []);
   const format = readFormat(value);
@@ -185,7 +183,7 @@ export function readPostprocessor(value) {
     xMode: value.xMode,
     units,
     feedMode,
-    annotateGcode,
+    comments,
     preambleGcode,
     ...(explicitEnd
       ? { endGcode: readCommandBlock("End G-code", value.endGcode) }

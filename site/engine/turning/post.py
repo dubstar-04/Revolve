@@ -53,8 +53,10 @@ def postprocessor_settings(value):
     x_mode_code = dialect[x_mode + "Code"]
 
     formatting = {}
-    for key, default in (("annotateGcode", True), ("operationLabels", True),
-                         ("blankLines", False), ("lineNumbers", False)):
+    formatting["comments"] = value.get("comments", "all")
+    if formatting["comments"] not in ("off", "operations", "all"):
+        raise ValueError("Comments must be Off, Operations or All.")
+    for key, default in (("blankLines", False), ("lineNumbers", False)):
         setting = value.get(key, default)
         if type(setting) is not bool:
             raise ValueError(f"{key} must be on or off.")
@@ -158,7 +160,8 @@ def numbered_lines(lines, start, increment, dialect):
 
 
 def turning_program(results, settings):
-    dialect, annotate = settings["dialect"], settings["annotateGcode"]
+    dialect = settings["dialect"]
+    labels, annotate = settings["comments"] != "off", settings["comments"] == "all"
     comment = dialect["comment"]
     lines = list(settings["startup"])
     current_tool = None
@@ -175,7 +178,7 @@ def turning_program(results, settings):
         spindle = spindle_command(tool, settings)
         if type(number) is not int or number < 1:
             raise ValueError("Tool number must be a positive integer.")
-        if annotate and settings["operationLabels"]:
+        if labels:
             name = result["name"]
             if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]*", name):
                 raise ValueError("Invalid operation name for a G-code comment.")
@@ -188,7 +191,7 @@ def turning_program(results, settings):
                                         offset=number, offset2=f"{number:02d}"))
             if not change_tool and current_tool is not None:
                 raise ValueError("Configure a tool-change command before posting a multi-tool job.")
-            if annotate:
+            if labels:
                 tool_name = tool.get("name")
                 if not isinstance(tool_name, str) or not tool_name.strip():
                     raise ValueError("Tool name must be non-empty text.")
@@ -196,8 +199,8 @@ def turning_program(results, settings):
                 if not comment_name:
                     raise ValueError("Tool name must contain letters or numbers for a G-code comment.")
                 lines.append(render(comment, text=f"Tool T{number}: {comment_name}"))
-                if change_tool:
-                    change_tool[-1] += " " + render(comment, text=f"Change to tool {number}")
+            if annotate and change_tool:
+                change_tool[-1] += " " + render(comment, text=f"Change to tool {number}")
             lines.extend((*change_tool, *spindle))
             current_tool, current_spindle = number, spindle
         elif spindle != current_spindle:

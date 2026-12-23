@@ -27,6 +27,7 @@ export class PostprocessorLibraryPanel {
   #xMode = byId("postprocessor-x-mode");
   #units = byId("postprocessor-units");
   #feedMode = byId("postprocessor-feed-mode");
+  #comments = byId("postprocessor-comments");
   #saveButton = byId("save-postprocessor");
   #tabs = new Tabs(byId("postprocessor-tabs"), () => { this.#form.scrollTop = 0; });
   #commands = new PostprocessorCommandFields(this.#form, () => this.#updateEditor());
@@ -35,7 +36,6 @@ export class PostprocessorLibraryPanel {
     slot.replaceWith(choice.element);
     return { name: slot.dataset.formatToggle, choice };
   });
-  #operationLabelsChoice = this.#formatToggles.find(({ name }) => name === "operationLabels").choice;
   #lineNumbersChoice = this.#formatToggles.find(({ name }) => name === "lineNumbers").choice;
   #formatNumbers = ["lineNumberStart", "lineNumberIncrement", "axisPrecision", "feedPrecision", "spindlePrecision"]
     .map((name) => this.#form.elements.namedItem(name));
@@ -143,7 +143,7 @@ export class PostprocessorLibraryPanel {
     this.#units.value = profile.units;
     this.#feedMode.value = profile.feedMode;
     this.#commands.set(profile.dialect);
-    this.#form.querySelector(`[name="postprocessor-annotate"][value="${profile.annotateGcode}"]`).checked = true;
+    this.#comments.value = profile.comments;
     for (const { name, choice } of this.#formatToggles) choice.checked = profile[name];
     for (const input of this.#formatNumbers) input.value = profile[input.name] ?? "";
     byId("postprocessor-preamble").value = profile.preambleGcode;
@@ -153,10 +153,6 @@ export class PostprocessorLibraryPanel {
     this.#tabs.activate("postprocessor-general-tab");
     this.#updateEditor();
     byId("postprocessor-name").focus();
-  }
-
-  #annotates() {
-    return this.#form.querySelector('[name="postprocessor-annotate"]:checked').value === "true";
   }
 
   #readDraft() {
@@ -171,7 +167,7 @@ export class PostprocessorLibraryPanel {
       units: this.#units.value,
       feedMode: this.#feedMode.value,
       dialect: { ...this.#draft.dialect, ...this.#commands.get() },
-      annotateGcode: this.#annotates(),
+      comments: this.#comments.value,
       preambleGcode: byId("postprocessor-preamble").value,
       ...(changedEnd ? { endGcode } : {}),
       ...Object.fromEntries(this.#formatToggles.map(({ name, choice }) => [name, choice.checked])),
@@ -185,10 +181,9 @@ export class PostprocessorLibraryPanel {
   #updateDependents() {
     const field = (name) => this.#form.elements.namedItem(name);
     const commands = this.#commands.get();
-    const annotates = this.#annotates();
     const numbers = this.#lineNumbersChoice.checked;
-    this.#operationLabelsChoice.element.disabled = !annotates;
-    this.#form.querySelector('[data-command-map="annotations"]').disabled = !annotates;
+    field("comment").disabled = this.#comments.value === "off";
+    this.#form.querySelector('[data-command-map="annotations"]').disabled = this.#comments.value !== "all";
     field("surfaceSpeedUnits").disabled = !commands.css.trim();
     for (const name of ["lineNumberStart", "lineNumberIncrement", "lineNumber", "lineNumberLimit"]) {
       field(name).disabled = !numbers;

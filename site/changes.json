@@ -7,7 +7,8 @@
       "Leave a postprocessor command blank to omit it. A blank surface speed, threading or coolant command means the feature is not available.",
       "Start G-code now holds the program setup. Use {units}, {feedMode} and {xMode} to insert the selected mode commands.",
       "Constant surface speed is no longer cancelled automatically. LinuxCNC and PathPilot include G97 in their default End G-code.",
-      "Annotations can match command lines with placeholders such as G97 S{rpm} M3 and reuse the value in the comment. This replaces the fixed RPM comment."
+      "Annotations can match command lines with placeholders such as G97 S{rpm} M3 and reuse the value in the comment. This replaces the fixed RPM comment.",
+      "One Comments setting replaces the annotation and operation name switches. Off writes no comments, Operations writes operation and tool names, and All also annotates commands."
     ]
   },
   {

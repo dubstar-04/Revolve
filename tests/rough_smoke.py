@@ -158,7 +158,7 @@ else:
     raise AssertionError("End G-code cannot contain an early program end.")
 assert radius_result["moves"] == result["moves"]
 plain_lines = json.loads(turning_preview(json.dumps({
-    **radius_job, "postprocessor": {**radius_postprocessor, "annotateGcode": False},
+    **radius_job, "postprocessor": {**radius_postprocessor, "comments": "off"},
 })))["gcode"].splitlines()
 assert plain_lines == [
     line if line in ("(Custom startup)", "M2 (Program end)") else line.split(" (", 1)[0]
@@ -183,7 +183,7 @@ pathpilot_job = {
     "postprocessor": {
         **linuxcnc, "controller": "pathpilot", "lineNumbers": True, "lineNumberStart": 20,
         "lineNumberIncrement": 5, "axisPrecision": 3, "feedPrecision": 2, "spindlePrecision": 1,
-        "operationLabels": False, "blankLines": True, "preambleGcode": "(Shop setup)\nG40",
+        "blankLines": True, "preambleGcode": "(Shop setup)\nG40",
         "postambleGcode": "M2 (Program end)",
     },
 }
@@ -192,7 +192,9 @@ numbered = [line.split(" ", 1) for line in pathpilot_lines if line.startswith("N
 assert [int(number[1:]) for number, _ in numbered] == list(range(20, 20 + 5 * len(numbered), 5))
 commands = [line for _, line in numbered]
 assert commands[2] == "G40" and commands[-1] == "M2 (Program end)"
-assert [line for line in pathpilot_lines if not line.startswith("N")] == ["(Shop setup)", "(Tool T1: Turning insert)", ""]
+assert [line for line in pathpilot_lines if not line.startswith("N")] == [
+    "(Shop setup)", "(Roughing)", "(Tool T1: Turning insert)", "", "(Roughing)",
+]
 assert "T01 (Change to tool 1)" in commands and all("M6" not in line for line in commands)
 assert "G97 S1200.0 M3 (Start spindle clockwise at a fixed 1200.0 RPM)" in commands
 assert any(re.fullmatch(r"G1 X-?\d+\.\d{3} Z-?\d+\.\d{3} F\d+\.\d{2}", line) for line in commands)
@@ -518,7 +520,7 @@ for controller, units, units_code, feed_mode, tool_call, lead in (
 ):
     posted = preview(
         "threading", thread_stock, thread_tool, **thread_settings,
-        postprocessor={**linuxcnc, "controller": controller, "units": units, "feedPrecision": 2, "annotateGcode": False},
+        postprocessor={**linuxcnc, "controller": controller, "units": units, "feedPrecision": 2, "comments": "off"},
     )
     commands = posted["gcode"].splitlines()
     assert commands[:7] == ["M5", "M9", units_code, "G18", "G90", feed_mode, "G54"]

@@ -270,16 +270,13 @@
           </div>
       </section>
       <section id="postprocessor-format" role="tabpanel" aria-labelledby="postprocessor-format-tab" hidden>
-          <div class="postprocessor-pair">
-            <fieldset class="boolean-choice">
-              <legend>Annotate generated G-code</legend>
-              <div class="boolean-choice-options">
-                <label><input type="radio" name="postprocessor-annotate" value="false"> Off</label>
-                <label><input type="radio" name="postprocessor-annotate" value="true" checked title="Adds generated comments without changing commands."> On</label>
-              </div>
-            </fieldset>
-            <div data-format-toggle="operationLabels" data-label="Include operation names in comments"></div>
-          </div>
+          <label>Comments
+            <select id="postprocessor-comments" title="Off: no comments.&#10;Operations: operation and tool names.&#10;All: also annotate commands.">
+              <option value="off">Off</option>
+              <option value="operations">Operations</option>
+              <option value="all">All</option>
+            </select>
+          </label>
           <div class="postprocessor-pair">
             <div data-format-toggle="blankLines" data-label="Separate operations with a blank line"></div>
             <div data-format-toggle="lineNumbers" data-label="Number command blocks"></div>
