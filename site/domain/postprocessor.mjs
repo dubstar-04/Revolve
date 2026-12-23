@@ -20,8 +20,12 @@ function readCommandBlock(label, value) {
   return value.replace(/\r\n?/g, "\n").trim();
 }
 
+function placeholders(text) {
+  return [...text.matchAll(/\{([A-Za-z0-9]+)\}/g)].map(([, token]) => token);
+}
+
 function checkPlaceholders(label, text, allowed, required) {
-  const tokens = [...text.matchAll(/\{([A-Za-z0-9]+)\}/g)].map(([, token]) => token);
+  const tokens = placeholders(text);
   if (/[{}]/.test(text.replace(/\{[A-Za-z0-9]+\}/g, ""))
       || tokens.some((token) => !allowed.includes(token))
       || required.some((token) => !tokens.includes(token))) {
@@ -59,7 +63,6 @@ export function hasProgramEnd(profile) {
 const TEMPLATE_FIELDS = {
   toolChange: [["tool", "tool2", "offset", "offset2"], []],
   rpm: [["rpm"], ["rpm"]],
-  rpmComment: [["rpm"], []],
   css: [["maxRpm", "surfaceSpeed"], ["maxRpm", "surfaceSpeed"]],
   rapid: [["x", "z"], ["x", "z"]],
   linear: [["x", "z", "feed"], ["x", "z", "feed"]],
@@ -97,6 +100,10 @@ function readDialect(value, explicitEnd) {
           || Object.values(option).some((text) => typeof text !== "string" || /[\r\n]/.test(text))) {
         throw new Error("annotations must map command lines to single-line text.");
       }
+      for (const [line, text] of Object.entries(option)) {
+        checkPlaceholders(`Annotation ${line}`, line, placeholders(line), []);
+        checkPlaceholders(`Annotation ${line}`, text, placeholders(line), []);
+      }
       dialect[key] = Object.freeze({ ...option });
     } else if (key === "surfaceSpeedUnits") {
       if (!["program", "m/min", "ft/min"].includes(option)) throw new Error("Invalid surfaceSpeedUnits.");
@@ -104,7 +111,7 @@ function readDialect(value, explicitEnd) {
     } else {
       const text = readCommandBlock(key, option);
       if (text || !OPTIONAL_COMMANDS.includes(key)) checkPlaceholders(key, text, ...(TEMPLATE_FIELDS[key] ?? [[], []]));
-      if (["comment", "rpmComment", "lineNumber", "rapid", "linear", "thread"].includes(key) && text.includes("\n")) {
+      if (["comment", "lineNumber", "rapid", "linear", "thread"].includes(key) && text.includes("\n")) {
         throw new Error(`${key} must be a single line.`);
       }
       if (["comment", "lineNumber"].includes(key) && text === (key === "comment" ? "{text}" : "{number}{block}")) {

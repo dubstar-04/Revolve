@@ -188,7 +188,6 @@ export class PostprocessorLibraryPanel {
     const annotates = this.#annotates();
     const numbers = this.#lineNumbersChoice.checked;
     this.#operationLabelsChoice.element.disabled = !annotates;
-    field("rpmComment").disabled = !annotates;
     this.#form.querySelector('[data-command-map="annotations"]').disabled = !annotates;
     field("surfaceSpeedUnits").disabled = !commands.css.trim();
     for (const name of ["lineNumberStart", "lineNumberIncrement", "lineNumber", "lineNumberLimit"]) {

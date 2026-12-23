@@ -116,6 +116,15 @@ test("flags settings that contradict each other", () => {
   assert.equal(conflict({ lineNumbers: false, endGcode: "N9 M30" }), "");
 });
 
+test("annotation text can only use placeholders from its command line", () => {
+  const withAnnotations = (annotations) => readPostprocessor({
+    ...DEFAULT_POSTPROCESSOR, dialect: { ...DEFAULT_POSTPROCESSOR.dialect, annotations },
+  });
+  assert.equal(withAnnotations({ "T{tool}": "Tool {tool}" }).dialect.annotations["T{tool}"], "Tool {tool}");
+  assert.throws(() => withAnnotations({ "T{tool}": "Tool {rpm}" }), /Annotation T\{tool\} has invalid placeholders/);
+  assert.throws(() => withAnnotations({ "T{tool": "Tool" }), /invalid placeholders/);
+});
+
 test("prevents duplicate profile names and allows deletion of custom profiles only", () => {
   const saved = savePostprocessor([{ ...DEFAULT_POSTPROCESSOR }], {
     ...DEFAULT_POSTPROCESSOR,

@@ -120,10 +120,7 @@ def spindle_command(tool, settings):
     if "surfaceSpeed" not in tool:
         speed = dimension(tool["spindleSpeed"], "Spindle speed", 1, "RPM")
         rpm = spindle_word(speed, precision)
-        lines = blocks(render(dialect["rpm"], rpm=rpm))
-        if settings["annotateGcode"] and dialect["rpmComment"]:
-            lines[-1] += " " + render(dialect["comment"], text=render(dialect["rpmComment"], rpm=rpm))
-        return lines
+        return blocks(render(dialect["rpm"], rpm=rpm))
     if not dialect["css"]:
         raise ValueError("This postprocessor requires fixed RPM; no constant surface speed command is configured.")
     if settings["feedPerMinute"]:
@@ -216,11 +213,32 @@ def turning_program(results, settings):
     lines.extend(settings["stops"])
     lines.extend(settings["shutdown"])
     if annotate:
-        annotations = dialect["annotations"]
-        lines = [f"{line} {render(comment, text=annotations[line])}" if line in annotations else line for line in lines]
+        annotation = annotator(dialect["annotations"])
+        lines = [f"{line} {render(comment, text=text)}" if (text := annotation(line)) else line for line in lines]
     if settings["lineNumbers"]:
         lines = numbered_lines(lines, settings["lineNumberStart"], settings["lineNumberIncrement"], dialect)
     return "\n".join((*blocks(dialect["header"]), *lines, *blocks(dialect["footer"])))
+
+
+def annotator(annotations):
+    """Return a function giving the annotation for a line; keys may contain {name} placeholders."""
+    templates = []
+    for key, text in annotations.items():
+        names = re.findall(r"\{([A-Za-z0-9]+)\}", key)
+        if names:
+            pattern = "(.+?)".join(map(re.escape, re.split(r"\{[A-Za-z0-9]+\}", key)))
+            templates.append((re.compile(pattern), names, text))
+
+    def annotation(line):
+        if line in annotations:
+            return annotations[line]
+        for pattern, names, text in templates:
+            if match := pattern.fullmatch(line):
+                words = {}
+                if all(words.setdefault(name, value) == value for name, value in zip(names, match.groups())):
+                    return render(text, **words)
+        return None
+    return annotation
 
 
 def post_number(value, precision=None):
