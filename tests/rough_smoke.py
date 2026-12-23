@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "site" / "engine"))
 from turning import turning_preview as engine_preview
-from turning.post import postprocessor_settings
+from turning.post import postprocessor_settings, turning_program
 
 
 presets = json.loads((Path(__file__).resolve().parents[1] / "site/data/postprocessor-presets.json").read_text())
@@ -156,6 +156,13 @@ except ValueError as error:
     assert "final command line in End G-code" in str(error)
 else:
     raise AssertionError("End G-code cannot contain an early program end.")
+annotated_post = postprocessor_settings({**explicit_post, "dialect": {
+    **explicit_post["dialect"],
+    "annotations": {**presets["dialect"]["annotations"], "T{tool} M6": "Load tool {tool}"},
+}})
+annotated_lines = turning_program(
+    [{"toolSpec": insert, "coolantMode": "off", "motionLines": [], "name": "Roughing"}], annotated_post).splitlines()
+assert "T1 M6 (Load tool 1)" in annotated_lines
 assert radius_result["moves"] == result["moves"]
 plain_lines = json.loads(turning_preview(json.dumps({
     **radius_job, "postprocessor": {**radius_postprocessor, "comments": "off"},

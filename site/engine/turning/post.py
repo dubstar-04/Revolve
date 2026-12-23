@@ -162,6 +162,8 @@ def turning_program(results, settings):
     dialect = settings["dialect"]
     labels, annotate = settings["comments"] != "off", settings["comments"] == "all"
     comment = dialect["comment"]
+    annotation = annotator(dialect["annotations"])
+    annotated = set()
     lines = list(settings["startup"])
     current_tool = None
     current_spindle = None
@@ -199,7 +201,9 @@ def turning_program(results, settings):
                     raise ValueError("Tool name must contain letters or numbers for a G-code comment.")
                 lines.append(render(comment, text=f"Tool T{number}: {comment_name}"))
             if annotate and change_tool:
-                change_tool[-1] += " " + render(comment, text=f"Change to tool {number}")
+                text = annotation(change_tool[-1]) or f"Change to tool {number}"
+                change_tool[-1] += " " + render(comment, text=text)
+                annotated.add(len(lines) + len(change_tool) - 1)
             lines.extend((*change_tool, *spindle))
             current_tool, current_spindle = number, spindle
         elif spindle != current_spindle:
@@ -215,8 +219,9 @@ def turning_program(results, settings):
     lines.extend(settings["stops"])
     lines.extend(settings["shutdown"])
     if annotate:
-        annotation = annotator(dialect["annotations"])
-        lines = [f"{line} {render(comment, text=text)}" if (text := annotation(line)) else line for line in lines]
+        lines = [f"{line} {render(comment, text=text)}"
+                 if index not in annotated and (text := annotation(line)) else line
+                 for index, line in enumerate(lines)]
     if settings["lineNumbers"]:
         lines = numbered_lines(lines, settings["lineNumberStart"], settings["lineNumberIncrement"], dialect)
     return "\n".join((*blocks(dialect["header"]), *lines, *blocks(dialect["footer"])))
