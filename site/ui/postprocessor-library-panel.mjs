@@ -180,11 +180,9 @@ export class PostprocessorLibraryPanel {
   // Grey out settings that have no effect.
   #updateDependents() {
     const field = (name) => this.#form.elements.namedItem(name);
-    const commands = this.#commands.get();
     const numbers = this.#lineNumbersChoice.checked;
     field("comment").disabled = this.#comments.value === "off";
     this.#form.querySelector('[data-command-map="annotations"]').disabled = this.#comments.value !== "all";
-    field("surfaceSpeedUnits").disabled = !commands.css.trim();
     for (const name of ["lineNumberStart", "lineNumberIncrement", "lineNumber", "lineNumberLimit"]) {
       field(name).disabled = !numbers;
     }

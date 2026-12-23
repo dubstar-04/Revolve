@@ -131,8 +131,7 @@ def spindle_command(tool, settings):
     if type(maximum) is not int or maximum < 1:
         raise ValueError("Set Maximum spindle speed in Job Properties before posting constant surface speed.")
     speed = dimension(tool["surfaceSpeed"], "Surface speed", 0.1, "m/min")
-    speed_units = dialect["surfaceSpeedUnits"]
-    if speed_units == "ft/min" or (speed_units == "program" and settings["unitScale"] != 1):
+    if settings["unitScale"] != 1:
         speed /= 0.3048
     return blocks(render(dialect["css"], maxRpm=maximum, surfaceSpeed=spindle_word(speed, precision)))
 

@@ -105,9 +105,6 @@ function readDialect(value, explicitEnd) {
         checkPlaceholders(`Annotation ${line}`, text, placeholders(line), []);
       }
       dialect[key] = Object.freeze({ ...option });
-    } else if (key === "surfaceSpeedUnits") {
-      if (!["program", "m/min", "ft/min"].includes(option)) throw new Error("Invalid surfaceSpeedUnits.");
-      dialect[key] = option;
     } else {
       const text = readCommandBlock(key, option);
       if (text || !OPTIONAL_COMMANDS.includes(key)) checkPlaceholders(key, text, ...(TEMPLATE_FIELDS[key] ?? [[], []]));
