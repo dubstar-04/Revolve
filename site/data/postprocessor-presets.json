@@ -1,4 +1,5 @@
 {
+  "startGcode": "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}",
   "dialect": {
     "metricCode": "G21",
     "inchCode": "G20",
@@ -6,17 +7,11 @@
     "feedPerMinuteCode": "G94",
     "diameterCode": "G7",
     "radiusCode": "G8",
-    "setup": "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}",
     "header": "",
     "footer": "",
     "toolChange": "T{tool} M6",
-    "maxToolNumber": null,
-    "toolOffsets": {},
     "rpm": "G97 S{rpm} M3",
-    "rpmComment": "Start spindle clockwise at a fixed {rpm} RPM",
     "css": "G96 D{maxRpm} S{surfaceSpeed} M3",
-    "cssCancel": "G97",
-    "surfaceSpeedUnits": "program",
     "spindleStop": "M5",
     "coolantOff": "M9",
     "mist": "M7",
@@ -41,29 +36,32 @@
       "G8": "Radius mode",
       "M5": "Stop spindle",
       "M9": "Coolant off",
-      "M30": "End program and rewind"
+      "M30": "End program and rewind",
+      "G97": "Cancel constant surface speed",
+      "G97 S{rpm} M3": "Start spindle clockwise at a fixed {rpm} RPM",
+      "G96 D{maxRpm} S{surfaceSpeed} M3": "Start spindle clockwise at surface speed {surfaceSpeed}, max {maxRpm} RPM"
     }
   },
   "profiles": [
-    { "id": "linuxcnc-default", "controller": "linuxcnc", "name": "LinuxCNC", "extension": "ngc", "dialect": {} },
-    { "id": "grblhal-lathe-default", "controller": "grblhal", "name": "grblHAL Lathe", "extension": "nc", "dialect": { "css": null } },
+    { "id": "linuxcnc-default", "name": "LinuxCNC", "extension": "ngc", "endGcode": "G97\nM30", "dialect": {} },
+    { "id": "grblhal-lathe-default", "name": "grblHAL Lathe", "extension": "nc", "dialect": { "css": "" } },
     {
-      "id": "generic-lathe-default", "controller": "generic", "name": "Generic Lathe", "extension": "nc",
-      "dialect": { "diameterCode": "", "radiusCode": "", "css": null, "thread": null }
+      "id": "generic-lathe-default", "name": "Generic Lathe", "extension": "nc",
+      "dialect": { "diameterCode": "", "radiusCode": "", "css": "", "thread": "" }
     },
     {
-      "id": "pathpilot-lathe-default", "controller": "pathpilot", "name": "PathPilot Lathe", "extension": "nc",
-      "dialect": { "diameterCode": "", "radiusCode": null, "toolChange": "T{tool2}", "maxToolNumber": 99 }
+      "id": "pathpilot-lathe-default", "name": "PathPilot Lathe", "extension": "nc", "endGcode": "G97\nM30",
+      "dialect": { "diameterCode": "", "radiusCode": "", "toolChange": "T{tool2}" }
     },
     {
-      "id": "masso-lathe-default", "controller": "masso", "name": "MASSO Lathe", "extension": "nc",
-      "dialect": { "diameterCode": "", "radiusCode": null, "toolChange": "T{tool} M06", "css": null, "thread": "G32 Z{z} F{lead}" }
+      "id": "masso-lathe-default", "name": "MASSO Lathe", "extension": "nc",
+      "dialect": { "diameterCode": "", "radiusCode": "", "toolChange": "T{tool} M06", "css": "", "thread": "G32 Z{z} F{lead}" }
     },
     {
-      "id": "mach4-lathe-default", "controller": "mach4", "name": "Mach4 Lathe", "extension": "tap",
+      "id": "mach4-lathe-default", "name": "Mach4 Lathe", "extension": "tap",
       "dialect": {
         "diameterCode": "", "radiusCode": "", "feedPerRevCode": "G99", "feedPerMinuteCode": "G98",
-        "toolChange": "T{tool2}{offset2}", "maxToolNumber": 99, "css": null, "thread": "G32 Z{z} F{lead}",
+        "toolChange": "T{tool2}{offset2}", "css": "", "thread": "G32 Z{z} F{lead}",
         "annotations": { "G99": "Feed per revolution", "G98": "Feed per minute" }
       }
     }

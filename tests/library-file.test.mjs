@@ -6,7 +6,7 @@ import { DEFAULT_MATERIALS, mergeMaterials, saveMaterial } from "../site/domain/
 test("library files round-trip and still accept older single-library lists", () => {
   const materials = DEFAULT_MATERIALS.slice(0, 1);
   const tools = [{ id: "t", kind: "insert" }];
-  const postprocessors = [{ id: "p", controller: "linuxcnc" }];
+  const postprocessors = [{ id: "p", dialect: {} }];
   assert.deepEqual(readLibraryFile(createLibraryFile({ materials, tools, postprocessors })), { materials, tools, postprocessors });
   assert.deepEqual(readLibraryFile(tools), { tools });
   assert.deepEqual(readLibraryFile(postprocessors), { postprocessors });

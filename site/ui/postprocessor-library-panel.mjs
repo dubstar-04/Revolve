@@ -24,19 +24,18 @@ export class PostprocessorLibraryPanel {
   #editorStatus = byId("postprocessor-status");
   #form = byId("postprocessor-form");
   #endGcode = byId("postprocessor-end-gcode");
-  #controller = byId("postprocessor-controller");
   #xMode = byId("postprocessor-x-mode");
   #units = byId("postprocessor-units");
   #feedMode = byId("postprocessor-feed-mode");
+  #comments = byId("postprocessor-comments");
   #saveButton = byId("save-postprocessor");
   #tabs = new Tabs(byId("postprocessor-tabs"), () => { this.#form.scrollTop = 0; });
   #commands = new PostprocessorCommandFields(this.#form, () => this.#updateEditor());
   #formatToggles = [...this.#form.querySelectorAll("[data-format-toggle]")].map((slot) => {
-    const choice = renderBooleanChoice(slot.dataset.label, slot.dataset.formatToggle);
+    const choice = renderBooleanChoice(slot.dataset.formatToggle, slot.dataset.labelledby);
     slot.replaceWith(choice.element);
     return { name: slot.dataset.formatToggle, choice };
   });
-  #operationLabelsChoice = this.#formatToggles.find(({ name }) => name === "operationLabels").choice;
   #lineNumbersChoice = this.#formatToggles.find(({ name }) => name === "lineNumbers").choice;
   #formatNumbers = ["lineNumberStart", "lineNumberIncrement", "axisPrecision", "feedPrecision", "spindlePrecision"]
     .map((name) => this.#form.elements.namedItem(name));
@@ -118,10 +117,7 @@ export class PostprocessorLibraryPanel {
     this.#updateSelection(profiles.find(({ id }) => id === selectId));
     renderSelectableRows(this.#rowsBody, profiles, {
       group: "postprocessor-selection",
-      columns: [
-        { render: (profile) => profile.name, primary: true },
-        { render: (profile) => profile.controller, className: "library-meta" },
-      ],
+      columns: [{ render: (profile) => profile.name, primary: true }],
       label: (profile) => profile.name,
       isSelected: (profile) => profile === this.#selected,
       onSelect: (profile) => this.#updateSelection(profile),
@@ -143,25 +139,20 @@ export class PostprocessorLibraryPanel {
     byId("postprocessor-heading").textContent = isNew ? "New postprocessor" : `Edit ${profile.name}`;
     byId("postprocessor-name").value = profile.name;
     byId("postprocessor-extension").value = profile.extension;
-    this.#controller.value = profile.controller;
     this.#xMode.value = profile.xMode;
     this.#units.value = profile.units;
     this.#feedMode.value = profile.feedMode;
     this.#commands.set(profile.dialect);
-    this.#form.querySelector(`[name="postprocessor-annotate"][value="${profile.annotateGcode}"]`).checked = true;
+    this.#comments.value = profile.comments;
     for (const { name, choice } of this.#formatToggles) choice.checked = profile[name];
     for (const input of this.#formatNumbers) input.value = profile[input.name] ?? "";
     byId("postprocessor-preamble").value = profile.preambleGcode;
     this.#endGcode.value = endGcodeForProfile(profile);
     this.#editorStatus.textContent = "";
     this.#dialog.showPane(this.#configPane, "postprocessor-heading");
-    this.#tabs.activate("postprocessor-general-tab");
+    this.#tabs.activate("postprocessor-setup-tab");
     this.#updateEditor();
     byId("postprocessor-name").focus();
-  }
-
-  #annotates() {
-    return this.#form.querySelector('[name="postprocessor-annotate"]:checked').value === "true";
   }
 
   #readDraft() {
@@ -172,12 +163,11 @@ export class PostprocessorLibraryPanel {
       ...this.#draft,
       name: byId("postprocessor-name").value,
       extension: byId("postprocessor-extension").value,
-      controller: this.#controller.value,
       xMode: this.#xMode.value,
       units: this.#units.value,
       feedMode: this.#feedMode.value,
       dialect: { ...this.#draft.dialect, ...this.#commands.get() },
-      annotateGcode: this.#annotates(),
+      comments: this.#comments.value,
       preambleGcode: byId("postprocessor-preamble").value,
       ...(changedEnd ? { endGcode } : {}),
       ...Object.fromEntries(this.#formatToggles.map(({ name, choice }) => [name, choice.checked])),
@@ -187,25 +177,14 @@ export class PostprocessorLibraryPanel {
     });
   }
 
-  // Grey out settings that have no effect, and the output modes the commands don't support.
+  // Grey out settings that have no effect.
   #updateDependents() {
     const field = (name) => this.#form.elements.namedItem(name);
-    const commands = this.#commands.get();
-    const annotates = this.#annotates();
     const numbers = this.#lineNumbersChoice.checked;
-    this.#operationLabelsChoice.element.disabled = !annotates;
-    field("rpmComment").disabled = !annotates;
-    this.#form.querySelector('[data-command-map="annotations"]').disabled = !annotates;
-    for (const name of ["surfaceSpeedUnits", "cssCancel"]) field(name).disabled = commands.css === null;
+    field("comment").disabled = this.#comments.value === "off";
+    this.#form.querySelector('[data-command-map="annotations"]').disabled = this.#comments.value !== "all";
     for (const name of ["lineNumberStart", "lineNumberIncrement", "lineNumber", "lineNumberLimit"]) {
       field(name).disabled = !numbers;
-    }
-    for (const [select, codes] of [
-      [this.#units, { mm: "metricCode", inch: "inchCode" }],
-      [this.#feedMode, { "per-revolution": "feedPerRevCode", "per-minute": "feedPerMinuteCode" }],
-      [this.#xMode, { diameter: "diameterCode", radius: "radiusCode" }],
-    ]) {
-      for (const option of select.options) option.disabled = commands[codes[option.value]] === null;
     }
   }
 

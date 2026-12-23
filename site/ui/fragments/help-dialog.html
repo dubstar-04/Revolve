@@ -690,7 +690,7 @@
           <li>Review and download the code.</li>
         </ol>
         <p class="help-caption">Edit profiles in <strong>Libraries → Post processors</strong>.</p>
-        <p>On <strong>Setup</strong>, <strong>Start G-code</strong> runs before automatic setup. <strong>End G-code</strong> runs after shutdown and includes the end command. The program header and footer are separate, unnumbered lines at the start and end of the file.</p>
+        <p>On <strong>Setup</strong>, <strong>Start G-code</strong> runs at the start of the program; <code>{units}</code>, <code>{feedMode}</code> and <code>{xMode}</code> insert the selected mode commands. <strong>End G-code</strong> runs after shutdown and includes the end command. The program header and footer are separate, unnumbered lines at the start and end of the file.</p>
         <p>Greyed-out settings have no effect with the current choices. The editor won't save settings that contradict each other and says why.</p>
       </article>
     </section>

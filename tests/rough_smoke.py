@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "site" / "engine"))
 from turning import turning_preview as engine_preview
-from turning.post import postprocessor_settings
+from turning.post import postprocessor_settings, turning_program
 
 
 presets = json.loads((Path(__file__).resolve().parents[1] / "site/data/postprocessor-presets.json").read_text())
@@ -16,7 +16,7 @@ def turning_preview(payload, on_progress=None, stock_cache=None):
     job = json.loads(payload)
     post = job.get("postprocessor")
     if isinstance(post, dict):
-        preset = next(item for item in presets["profiles"] if item["controller"] == post["controller"])
+        preset = next(item for item in presets["profiles"] if item["id"].split("-")[0] == post["controller"])
         overrides = preset["dialect"]
         dialect = {**presets["dialect"], **overrides}
         dialect["annotations"] = {**presets["dialect"]["annotations"], **overrides.get("annotations", {})}
@@ -37,7 +37,7 @@ drill = {"kind": "drill", "number": 2, "diameter": 5, "length": 50, "name": "Twi
          "pointAngle": 118, "feed": 50, "spindleSpeed": 800}
 grooving_tool = {"kind": "groove", "number": 3, "width": 2, "reach": 12,
                  "nosePosition": "left", "feed": 100, "spindleSpeed": 1200, "name": "Grooving tool"}
-linuxcnc = {"controller": "linuxcnc", "xMode": "diameter", "preambleGcode": "", "postambleGcode": ""}
+linuxcnc = {"controller": "linuxcnc", "xMode": "diameter", "preambleGcode": presets["startGcode"], "postambleGcode": ""}
 job = {"profile": profile, "postprocessor": linuxcnc, "previewOnly": False}
 roughing = {
     "kind": "roughing", "machiningMode": "external", "direction": "-Z", "passOffset": 1.5, "stockToLeave": 0.2,
@@ -100,9 +100,9 @@ for kind in ("roughing", "profiling"):
     assert cuts and max(max(m["start"][0], m["end"][0]) for m in cuts) <= 6 + 1e-6
     assert internal["frames"][-1]["remainingArea"] < internal["frames"][0]["remainingArea"]
 assert result["gcode"].splitlines()[:8] == [
+    "M5 (Stop spindle)", "M9 (Coolant off)",
     "G21 (Units: millimeters)", "G18 (Select XZ plane)", "G90 (Absolute positioning)",
     "G95 (Feed per revolution)", "G54 (Work coordinate system 1)", "G7 (Diameter mode)",
-    "M5 (Stop spindle)", "M9 (Coolant off)",
 ]
 assert result["gcode"].splitlines()[8:12] == [
     "(Roughing)", "(Tool T1: Turning insert)", "T1 M6 (Change to tool 1)",
@@ -124,7 +124,7 @@ assert isclose(
 radius_postprocessor = {
     "controller": "linuxcnc",
     "xMode": "radius",
-    "preambleGcode": "G17 G54 G40 G49 G80 G90\n(Custom startup)",
+    "preambleGcode": "G17 G54 G40 G49 G80 G90\n(Custom startup)\n" + presets["startGcode"],
     "endGcode": "G17 G54 G90 G80 G40\nM2 (Program end)",
 }
 radius_job = {
@@ -134,12 +134,11 @@ radius_job = {
 }
 radius_result = json.loads(turning_preview(json.dumps(radius_job)))
 radius_lines = radius_result["gcode"].splitlines()
-assert radius_lines[:15] == [
+assert radius_lines[:13] == [
     "M5 (Stop spindle)", "M9 (Coolant off)", "G17 G54 G40 G49 G80 G90", "(Custom startup)",
     "G21 (Units: millimeters)", "G18 (Select XZ plane)",
     "G90 (Absolute positioning)", "G95 (Feed per revolution)",
     "G54 (Work coordinate system 1)", "G8 (Radius mode)",
-    "M5 (Stop spindle)", "M9 (Coolant off)",
     "(Roughing)", "(Tool T1: Turning insert)", "T1 M6 (Change to tool 1)",
 ]
 assert radius_lines[-4:] == [
@@ -157,9 +156,16 @@ except ValueError as error:
     assert "final command line in End G-code" in str(error)
 else:
     raise AssertionError("End G-code cannot contain an early program end.")
+annotated_post = postprocessor_settings({**explicit_post, "dialect": {
+    **explicit_post["dialect"],
+    "annotations": {**presets["dialect"]["annotations"], "T{tool} M6": "Load tool {tool}"},
+}})
+annotated_lines = turning_program(
+    [{"toolSpec": insert, "coolantMode": "off", "motionLines": [], "name": "Roughing"}], annotated_post).splitlines()
+assert "T1 M6 (Load tool 1)" in annotated_lines
 assert radius_result["moves"] == result["moves"]
 plain_lines = json.loads(turning_preview(json.dumps({
-    **radius_job, "postprocessor": {**radius_postprocessor, "annotateGcode": False},
+    **radius_job, "postprocessor": {**radius_postprocessor, "comments": "off"},
 })))["gcode"].splitlines()
 assert plain_lines == [
     line if line in ("(Custom startup)", "M2 (Program end)") else line.split(" (", 1)[0]
@@ -184,7 +190,7 @@ pathpilot_job = {
     "postprocessor": {
         **linuxcnc, "controller": "pathpilot", "lineNumbers": True, "lineNumberStart": 20,
         "lineNumberIncrement": 5, "axisPrecision": 3, "feedPrecision": 2, "spindlePrecision": 1,
-        "operationLabels": False, "blankLines": True, "preambleGcode": "(Shop setup)\nG40",
+        "blankLines": True, "preambleGcode": "(Shop setup)\nG40",
         "postambleGcode": "M2 (Program end)",
     },
 }
@@ -193,7 +199,9 @@ numbered = [line.split(" ", 1) for line in pathpilot_lines if line.startswith("N
 assert [int(number[1:]) for number, _ in numbered] == list(range(20, 20 + 5 * len(numbered), 5))
 commands = [line for _, line in numbered]
 assert commands[2] == "G40" and commands[-1] == "M2 (Program end)"
-assert [line for line in pathpilot_lines if not line.startswith("N")] == ["(Shop setup)", "(Tool T1: Turning insert)", ""]
+assert [line for line in pathpilot_lines if not line.startswith("N")] == [
+    "(Shop setup)", "(Roughing)", "(Tool T1: Turning insert)", "", "(Roughing)",
+]
 assert "T01 (Change to tool 1)" in commands and all("M6" not in line for line in commands)
 assert "G97 S1200.0 M3 (Start spindle clockwise at a fixed 1200.0 RPM)" in commands
 assert any(re.fullmatch(r"G1 X-?\d+\.\d{3} Z-?\d+\.\d{3} F\d+\.\d{2}", line) for line in commands)
@@ -207,7 +215,7 @@ custom_job = {
         "axisPrecision": 4, "feedPrecision": 4, "lineNumbers": True,
         "dialect": {
             **presets["dialect"], "header": "%\nO1234", "footer": "%", "feedPerMinuteCode": "G98",
-            "toolChange": "T{tool2}{offset2}", "toolOffsets": {"1": 7}, "comment": "; {text}",
+            "toolChange": "T{tool2}{offset2}", "comment": "; {text}",
             "lineNumber": "N{number} {block}", "rapid": "G00 Z{z} X{x}",
             "linear": "G01 Z{z} X{x} F{feed}", "programEnd": "M2",
         },
@@ -215,9 +223,9 @@ custom_job = {
 }
 custom_result = json.loads(engine_preview(json.dumps(custom_job)))
 custom_lines = custom_result["gcode"].splitlines()
-assert custom_lines[:3] == ["%", "O1234", "N100 G20 ; Units: inches"]
+assert custom_lines[:2] == ["%", "O1234"] and "N120 G20 ; Units: inches" in custom_lines
 assert any(" G98" in line for line in custom_lines)
-assert any(" T0107 ; Change to tool 1" in line for line in custom_lines)
+assert any(" T0101 ; Change to tool 1" in line for line in custom_lines)
 first_rapid = next(line for line in custom_lines if " G00 " in line)
 original_rapid = diameter_moves[0]
 for axis in ("X", "Z"):
@@ -236,9 +244,9 @@ grblhal_job = {
 }
 grblhal_lines = json.loads(turning_preview(json.dumps(grblhal_job)))["gcode"].splitlines()
 assert grblhal_lines[:8] == [
+    "M5 (Stop spindle)", "M9 (Coolant off)",
     "G21 (Units: millimeters)", "G18 (Select XZ plane)", "G90 (Absolute positioning)",
     "G95 (Feed per revolution)", "G54 (Work coordinate system 1)", "G7 (Diameter mode)",
-    "M5 (Stop spindle)", "M9 (Coolant off)",
 ]
 assert grblhal_lines[8:12] == [
     "(Roughing)", "(Tool T1: Turning insert)", "T1 M6 (Change to tool 1)",
@@ -260,7 +268,7 @@ sequence_job = {
     **job,
     "postprocessor": {
         **linuxcnc,
-        "preambleGcode": "(Begin sequence)", "postambleGcode": "(End sequence)",
+        "preambleGcode": "(Begin sequence)\n" + presets["startGcode"], "postambleGcode": "(End sequence)",
     },
     "operations": [
         {"name": "Roughing", "operation": roughing, "tool": insert},
@@ -519,10 +527,10 @@ for controller, units, units_code, feed_mode, tool_call, lead in (
 ):
     posted = preview(
         "threading", thread_stock, thread_tool, **thread_settings,
-        postprocessor={**linuxcnc, "controller": controller, "units": units, "feedPrecision": 2, "annotateGcode": False},
+        postprocessor={**linuxcnc, "controller": controller, "units": units, "feedPrecision": 2, "comments": "off"},
     )
     commands = posted["gcode"].splitlines()
-    assert commands[:7] == [units_code, "G18", "G90", feed_mode, "G54", "M5", "M9"]
+    assert commands[:7] == ["M5", "M9", units_code, "G18", "G90", feed_mode, "G54"]
     assert commands[7:9] == [tool_call, "G97 S500 M3"]
     thread_blocks = [block for block in commands if block.startswith("G32 ")]
     assert len(thread_blocks) == sum(line.startswith("G33 ") for line in thread["gcode"].splitlines())

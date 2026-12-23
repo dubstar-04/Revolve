@@ -22,14 +22,14 @@ test("normalizes the profile name and extension without changing X mode", () => 
   assert.deepEqual(profile, { ...DEFAULT_POSTPROCESSOR, name: "Shop Lathe", extension: "ngc", xMode: "radius" });
 });
 
-test("validates command templates without requiring a known controller", () => {
+test("validates custom command templates", () => {
   const custom = readPostprocessor({
-    ...DEFAULT_POSTPROCESSOR, id: "shop-custom", controller: "Shop control",
+    ...DEFAULT_POSTPROCESSOR, id: "shop-custom",
     units: "inch", feedMode: "per-minute",
-    dialect: { ...DEFAULT_POSTPROCESSOR.dialect, toolChange: "M06 T{tool2}", css: null },
+    dialect: { ...DEFAULT_POSTPROCESSOR.dialect, toolChange: "M06 T{tool2}", css: "" },
   });
-  assert.equal(custom.controller, "Shop control");
   assert.equal(custom.dialect.toolChange, "M06 T{tool2}");
+  assert.throws(() => readPostprocessor({ ...custom, dialect: { ...custom.dialect, css: null } }), /css must be text/);
   assert.throws(
     () => readPostprocessor({ ...custom, dialect: { ...custom.dialect, linear: "G1 X{x} Z{z}" } }),
     /linear has invalid placeholders/,
@@ -59,7 +59,7 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
     id: "shop-lathe",
     name: "Shop Lathe",
     xMode: "radius",
-    annotateGcode: false,
+    comments: "operations",
     lineNumbers: true,
     lineNumberStart: 50,
     preambleGcode: "G40\r\nG80",
@@ -67,22 +67,24 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
   });
   persistPostprocessorLibrary(storage, saved.profiles);
   assert.equal(saved.active.preambleGcode, "G40\nG80");
-  assert.equal(saved.active.annotateGcode, false);
+  assert.equal(DEFAULT_POSTPROCESSOR.endGcode, "G97\nM30");
+  assert.equal(DEFAULT_GRBLHAL_POSTPROCESSOR.endGcode, "M30");
+  assert.equal(DEFAULT_POSTPROCESSOR.preambleGcode, "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}");
+  assert.equal(readPostprocessor({ ...saved.active, preambleGcode: "{xMode}\nG40" }).preambleGcode, "{xMode}\nG40");
+  assert.throws(() => readPostprocessor({ ...saved.active, preambleGcode: "S{rpm}" }), /Start G-code has invalid placeholders/);
+  assert.equal(saved.active.comments, "operations");
+  assert.equal(DEFAULT_POSTPROCESSOR.comments, "all");
+  assert.throws(() => readPostprocessor({ ...saved.active, comments: true }), /Choose Off, Operations or All comments/);
   assert.equal(saved.active.endGcode, "(End of machining)\nM2");
   assert.deepEqual(loadPostprocessorLibrary(storage), saved.profiles);
   persistPostprocessorLibrary(storage, [DEFAULT_POSTPROCESSOR, { ...saved.active, name: "Generic Lathe" }, DEFAULT_GRBLHAL_POSTPROCESSOR]);
   const updated = loadPostprocessorLibrary(storage);
   assert.equal(updated.find(({ id }) => id === "shop-lathe").name, "Generic Lathe");
-  assert.equal(updated.find(({ controller }) => controller === "generic").name, "Generic Lathe 2");
-  const pathpilot = updated.find(({ controller }) => controller === "pathpilot");
-  assert.throws(() => readPostprocessor({ ...pathpilot, xMode: "radius" }), /does not support radius/);
-  const masso = updated.find(({ controller }) => controller === "masso");
-  assert.throws(() => readPostprocessor({ ...masso, xMode: "radius" }), /MASSO Lathe does not support radius/);
-  const mach4 = updated.find(({ controller }) => controller === "mach4");
-  assert.equal(readPostprocessor({ ...mach4, xMode: "radius" }).xMode, "radius");
+  assert.equal(updated.find(({ id }) => id === "generic-lathe-default").name, "Generic Lathe 2");
+  const pathpilot = updated.find(({ id }) => id === "pathpilot-lathe-default");
+  assert.equal(pathpilot.dialect.radiusCode, "");
+  assert.equal(readPostprocessor({ ...pathpilot, xMode: "radius" }).xMode, "radius");
   assert.throws(() => readPostprocessor({ ...pathpilot, lineNumberIncrement: 0 }), /Line number increment/);
-  const { dialect, units, feedMode, ...savedPreset } = pathpilot;
-  assert.deepEqual(readPostprocessor(savedPreset).dialect, dialect);
   persistPostprocessorLibrary(storage, [DEFAULT_POSTPROCESSOR]);
   assert.throws(() => loadPostprocessorLibrary(storage), /Saved postprocessor profiles must include LinuxCNC and grblHAL/);
 });
@@ -112,9 +114,18 @@ test("flags settings that contradict each other", () => {
   assert.equal(postprocessorConflict(profile), "");
   const conflict = (changes, dialect = {}) => postprocessorConflict({ ...profile, ...changes, dialect: { ...profile.dialect, ...dialect } });
   assert.match(conflict({ units: "inch", preambleGcode: "G21" }), /G21/);
-  assert.match(conflict({}, { mist: " " }), /Mist coolant/);
   assert.match(conflict({ lineNumbers: true, endGcode: "N9 M30" }), /line or program numbers/);
   assert.equal(conflict({ lineNumbers: false, endGcode: "N9 M30" }), "");
+});
+
+test("annotation text can only use placeholders from its command line", () => {
+  const withAnnotations = (annotations) => readPostprocessor({
+    ...DEFAULT_POSTPROCESSOR, dialect: { ...DEFAULT_POSTPROCESSOR.dialect, annotations },
+  });
+  assert.equal(withAnnotations({ "T{tool}": "Tool {tool}" }).dialect.annotations["T{tool}"], "Tool {tool}");
+  assert.throws(() => withAnnotations({ "T{tool}": "Tool {rpm}" }), /Annotation T\{tool\} has invalid placeholders/);
+  assert.throws(() => withAnnotations({ "T{tool": "Tool" }), /invalid placeholders/);
+  assert.throws(() => withAnnotations({ "T{tool2}{offset2}": "Tool {tool2}" }), /must separate its placeholders/);
 });
 
 test("prevents duplicate profile names and allows deletion of custom profiles only", () => {
@@ -144,7 +155,7 @@ test("prevents duplicate profile names and allows deletion of custom profiles on
 
 test("library import preserves available IDs without overwriting existing profiles", () => {
   const existing = [DEFAULT_POSTPROCESSOR, DEFAULT_GRBLHAL_POSTPROCESSOR];
-  const edited = { ...DEFAULT_POSTPROCESSOR, annotateGcode: false };
+  const edited = { ...DEFAULT_POSTPROCESSOR, comments: "off" };
   const matchingDefinition = { ...DEFAULT_POSTPROCESSOR, id: "shop-linuxcnc" };
   const incoming = [edited, DEFAULT_GRBLHAL_POSTPROCESSOR, matchingDefinition];
   const merged = mergePostprocessors(existing, incoming, () => "imported-linuxcnc");

@@ -51,12 +51,12 @@ def postprocessor_settings(value):
     units_code = dialect["metricCode" if units == "mm" else "inchCode"]
     feed_mode_code = dialect["feedPerRevCode" if feed_mode == "per-revolution" else "feedPerMinuteCode"]
     x_mode_code = dialect[x_mode + "Code"]
-    if None in (units_code, feed_mode_code, x_mode_code):
-        raise ValueError("The postprocessor does not support the selected units, feed mode or X mode.")
 
     formatting = {}
-    for key, default in (("annotateGcode", True), ("operationLabels", True),
-                         ("blankLines", False), ("lineNumbers", False)):
+    formatting["comments"] = value.get("comments", "all")
+    if formatting["comments"] not in ("off", "operations", "all"):
+        raise ValueError("Comments must be Off, Operations or All.")
+    for key, default in (("blankLines", False), ("lineNumbers", False)):
         setting = value.get(key, default)
         if type(setting) is not bool:
             raise ValueError(f"{key} must be on or off.")
@@ -74,7 +74,10 @@ def postprocessor_settings(value):
         formatting[key] = setting
 
     comment = dialect["comment"]
-    preamble, preamble_commands = command_block(value.get("preambleGcode"), "Start G-code", comment)
+    preamble = value.get("preambleGcode")
+    if isinstance(preamble, str):
+        preamble = render(preamble, units=units_code, feedMode=feed_mode_code, xMode=x_mode_code)
+    preamble, preamble_commands = command_block(preamble, "Start G-code", comment)
     legacy_end = "endGcode" not in value
     end_key = "postambleGcode" if legacy_end else "endGcode"
     shutdown, end_commands = command_block(value.get(end_key), "End G-code", comment)
@@ -91,10 +94,7 @@ def postprocessor_settings(value):
             raise ValueError("The end command must be on its own final command line in End G-code.")
 
     stops = [*blocks(dialect["spindleStop"]), *blocks(dialect["coolantOff"])]
-    startup = [*stops, *preamble] if preamble else []
-    setup = render(dialect["setup"], units=units_code, feedMode=feed_mode_code, xMode=x_mode_code)
-    startup.extend(line for line in blocks(setup) if line.strip())
-    startup.extend(stops)
+    startup = [*stops, *(line for line in preamble if line.strip())]
     if legacy_end and not custom_end:
         shutdown.extend(blocks(dialect["programEnd"]))
     return {
@@ -122,10 +122,7 @@ def spindle_command(tool, settings):
     if "surfaceSpeed" not in tool:
         speed = dimension(tool["spindleSpeed"], "Spindle speed", 1, "RPM")
         rpm = spindle_word(speed, precision)
-        lines = blocks(render(dialect["rpm"], rpm=rpm))
-        if settings["annotateGcode"] and dialect["rpmComment"]:
-            lines[-1] += " " + render(dialect["comment"], text=render(dialect["rpmComment"], rpm=rpm))
-        return lines
+        return blocks(render(dialect["rpm"], rpm=rpm))
     if not dialect["css"]:
         raise ValueError("This postprocessor requires fixed RPM; no constant surface speed command is configured.")
     if settings["feedPerMinute"]:
@@ -134,8 +131,7 @@ def spindle_command(tool, settings):
     if type(maximum) is not int or maximum < 1:
         raise ValueError("Set Maximum spindle speed in Job Properties before posting constant surface speed.")
     speed = dimension(tool["surfaceSpeed"], "Surface speed", 0.1, "m/min")
-    speed_units = dialect["surfaceSpeedUnits"]
-    if speed_units == "ft/min" or (speed_units == "program" and settings["unitScale"] != 1):
+    if settings["unitScale"] != 1:
         speed /= 0.3048
     return blocks(render(dialect["css"], maxRpm=maximum, surfaceSpeed=spindle_word(speed, precision)))
 
@@ -163,12 +159,14 @@ def numbered_lines(lines, start, increment, dialect):
 
 
 def turning_program(results, settings):
-    dialect, annotate = settings["dialect"], settings["annotateGcode"]
+    dialect = settings["dialect"]
+    labels, annotate = settings["comments"] != "off", settings["comments"] == "all"
     comment = dialect["comment"]
+    annotation = annotator(dialect["annotations"])
+    annotated = set()
     lines = list(settings["startup"])
     current_tool = None
     current_spindle = None
-    current_css = False
     current_coolant_mode = "off"
     for index, result in enumerate(results):
         if index and settings["blankLines"]:
@@ -181,11 +179,7 @@ def turning_program(results, settings):
         spindle = spindle_command(tool, settings)
         if type(number) is not int or number < 1:
             raise ValueError("Tool number must be a positive integer.")
-        offset = dialect["toolOffsets"].get(str(number), number)
-        limit = dialect["maxToolNumber"]
-        if limit is not None and (number > limit or offset > limit):
-            raise ValueError(f"Tool and offset numbers must not exceed {limit} for this postprocessor.")
-        if annotate and settings["operationLabels"]:
+        if labels:
             name = result["name"]
             if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]*", name):
                 raise ValueError("Invalid operation name for a G-code comment.")
@@ -195,10 +189,10 @@ def turning_program(results, settings):
                 lines.extend(settings["stops"])
                 current_coolant_mode = "off"
             change_tool = blocks(render(dialect["toolChange"], tool=number, tool2=f"{number:02d}",
-                                        offset=offset, offset2=f"{offset:02d}"))
+                                        offset=number, offset2=f"{number:02d}"))
             if not change_tool and current_tool is not None:
                 raise ValueError("Configure a tool-change command before posting a multi-tool job.")
-            if annotate:
+            if labels:
                 tool_name = tool.get("name")
                 if not isinstance(tool_name, str) or not tool_name.strip():
                     raise ValueError("Tool name must be non-empty text.")
@@ -206,14 +200,15 @@ def turning_program(results, settings):
                 if not comment_name:
                     raise ValueError("Tool name must contain letters or numbers for a G-code comment.")
                 lines.append(render(comment, text=f"Tool T{number}: {comment_name}"))
-                if change_tool:
-                    change_tool[-1] += " " + render(comment, text=f"Change to tool {number}")
+            if annotate and change_tool:
+                text = annotation(change_tool[-1]) or f"Change to tool {number}"
+                change_tool[-1] += " " + render(comment, text=text)
+                annotated.add(len(lines) + len(change_tool) - 1)
             lines.extend((*change_tool, *spindle))
             current_tool, current_spindle = number, spindle
         elif spindle != current_spindle:
             lines.extend((*blocks(dialect["spindleStop"]), *spindle))
             current_spindle = spindle
-        current_css = "surfaceSpeed" in tool
         if operation_coolant_mode != current_coolant_mode:
             if current_coolant_mode != "off":
                 lines.extend(blocks(dialect["coolantOff"]))
@@ -222,15 +217,35 @@ def turning_program(results, settings):
             current_coolant_mode = operation_coolant_mode
         lines.extend(result["motionLines"])
     lines.extend(settings["stops"])
-    if current_css:
-        lines.extend(blocks(dialect["cssCancel"]))
     lines.extend(settings["shutdown"])
     if annotate:
-        annotations = dialect["annotations"]
-        lines = [f"{line} {render(comment, text=annotations[line])}" if line in annotations else line for line in lines]
+        lines = [f"{line} {render(comment, text=text)}"
+                 if index not in annotated and (text := annotation(line)) else line
+                 for index, line in enumerate(lines)]
     if settings["lineNumbers"]:
         lines = numbered_lines(lines, settings["lineNumberStart"], settings["lineNumberIncrement"], dialect)
     return "\n".join((*blocks(dialect["header"]), *lines, *blocks(dialect["footer"])))
+
+
+def annotator(annotations):
+    """Return a function giving the annotation for a line; keys may contain {name} placeholders."""
+    templates = []
+    for key, text in annotations.items():
+        names = re.findall(r"\{([A-Za-z0-9]+)\}", key)
+        if names:
+            pattern = "(.+?)".join(map(re.escape, re.split(r"\{[A-Za-z0-9]+\}", key)))
+            templates.append((re.compile(pattern), names, text))
+
+    def annotation(line):
+        if line in annotations:
+            return annotations[line]
+        for pattern, names, text in templates:
+            if match := pattern.fullmatch(line):
+                words = {}
+                if all(words.setdefault(name, value) == value for name, value in zip(names, match.groups())):
+                    return render(text, **words)
+        return None
+    return annotation
 
 
 def post_number(value, precision=None):
