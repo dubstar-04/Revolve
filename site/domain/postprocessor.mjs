@@ -151,9 +151,6 @@ export function readPostprocessor(value) {
   if (typeof value.id !== "string" || !PROFILE_ID.test(value.id)) {
     throw new Error("Postprocessor profile ID is invalid.");
   }
-  if (typeof value.controller !== "string" || !value.controller.trim() || value.controller.trim().length > PROFILE_NAME_LIMIT) {
-    throw new Error(`Enter a controller label of 1 to ${PROFILE_NAME_LIMIT} characters.`);
-  }
   if (typeof value.name !== "string" || !value.name.trim() || value.name.trim().length > PROFILE_NAME_LIMIT) {
     throw new Error(`Enter a profile name of 1 to ${PROFILE_NAME_LIMIT} characters.`);
   }
@@ -167,8 +164,7 @@ export function readPostprocessor(value) {
   if (!["mm", "inch"].includes(units)) throw new Error("Choose millimetres or inches.");
   if (!["per-revolution", "per-minute"].includes(feedMode)) throw new Error("Choose feed per revolution or per minute.");
   const explicitEnd = value.endGcode !== undefined;
-  const preset = value.dialect === undefined && presets.profiles.find(({ controller }) => controller === value.controller);
-  const dialect = readDialect(preset ? presetDialect(preset) : value.dialect, explicitEnd);
+  const dialect = readDialect(value.dialect, explicitEnd);
   if (dialect[value.xMode + "Code"] === null) throw new Error(`${value.name} does not support ${value.xMode} X coordinates.`);
   if (dialect[units === "mm" ? "metricCode" : "inchCode"] === null) throw new Error(`${value.name} does not support ${units} output.`);
   if (dialect[feedMode === "per-minute" ? "feedPerMinuteCode" : "feedPerRevCode"] === null) {
@@ -184,7 +180,6 @@ export function readPostprocessor(value) {
   }
   return {
     id: value.id,
-    controller: value.controller.trim(),
     name: value.name.trim(),
     extension: value.extension.trim().toLowerCase(),
     xMode: value.xMode,

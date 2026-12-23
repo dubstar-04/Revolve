@@ -16,7 +16,7 @@ def turning_preview(payload, on_progress=None, stock_cache=None):
     job = json.loads(payload)
     post = job.get("postprocessor")
     if isinstance(post, dict):
-        preset = next(item for item in presets["profiles"] if item["controller"] == post["controller"])
+        preset = next(item for item in presets["profiles"] if item["id"].split("-")[0] == post["controller"])
         overrides = preset["dialect"]
         dialect = {**presets["dialect"], **overrides}
         dialect["annotations"] = {**presets["dialect"]["annotations"], **overrides.get("annotations", {})}

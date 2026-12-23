@@ -24,7 +24,6 @@ export class PostprocessorLibraryPanel {
   #editorStatus = byId("postprocessor-status");
   #form = byId("postprocessor-form");
   #endGcode = byId("postprocessor-end-gcode");
-  #controller = byId("postprocessor-controller");
   #xMode = byId("postprocessor-x-mode");
   #units = byId("postprocessor-units");
   #feedMode = byId("postprocessor-feed-mode");
@@ -118,10 +117,7 @@ export class PostprocessorLibraryPanel {
     this.#updateSelection(profiles.find(({ id }) => id === selectId));
     renderSelectableRows(this.#rowsBody, profiles, {
       group: "postprocessor-selection",
-      columns: [
-        { render: (profile) => profile.name, primary: true },
-        { render: (profile) => profile.controller, className: "library-meta" },
-      ],
+      columns: [{ render: (profile) => profile.name, primary: true }],
       label: (profile) => profile.name,
       isSelected: (profile) => profile === this.#selected,
       onSelect: (profile) => this.#updateSelection(profile),
@@ -143,7 +139,6 @@ export class PostprocessorLibraryPanel {
     byId("postprocessor-heading").textContent = isNew ? "New postprocessor" : `Edit ${profile.name}`;
     byId("postprocessor-name").value = profile.name;
     byId("postprocessor-extension").value = profile.extension;
-    this.#controller.value = profile.controller;
     this.#xMode.value = profile.xMode;
     this.#units.value = profile.units;
     this.#feedMode.value = profile.feedMode;
@@ -172,7 +167,6 @@ export class PostprocessorLibraryPanel {
       ...this.#draft,
       name: byId("postprocessor-name").value,
       extension: byId("postprocessor-extension").value,
-      controller: this.#controller.value,
       xMode: this.#xMode.value,
       units: this.#units.value,
       feedMode: this.#feedMode.value,

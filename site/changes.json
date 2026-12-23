@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.4.0",
+    "notes": [
+      "Postprocessors no longer have a separate controller label."
+    ]
+  },
+  {
     "version": "0.3.0",
     "notes": [
       "Open What's new from About Revolve to see all release notes.",

@@ -8,7 +8,7 @@ export function createLibraryFile({ materials, tools, postprocessors }) {
 export function readLibraryFile(data) {
   if (Array.isArray(data)) {
     if (data.every((item) => item && typeof item === "object" && "kind" in item)) return { tools: data };
-    if (data.every((item) => item && typeof item === "object" && "controller" in item)) return { postprocessors: data };
+    if (data.every((item) => item && typeof item === "object" && "dialect" in item)) return { postprocessors: data };
     throw new Error("Unrecognised library list.");
   }
   if (data?.format !== LIBRARY_FILE_FORMAT) throw new Error("Not a Revolve library file.");

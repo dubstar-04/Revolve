@@ -22,13 +22,12 @@ test("normalizes the profile name and extension without changing X mode", () => 
   assert.deepEqual(profile, { ...DEFAULT_POSTPROCESSOR, name: "Shop Lathe", extension: "ngc", xMode: "radius" });
 });
 
-test("validates command templates without requiring a known controller", () => {
+test("validates custom command templates", () => {
   const custom = readPostprocessor({
-    ...DEFAULT_POSTPROCESSOR, id: "shop-custom", controller: "Shop control",
+    ...DEFAULT_POSTPROCESSOR, id: "shop-custom",
     units: "inch", feedMode: "per-minute",
     dialect: { ...DEFAULT_POSTPROCESSOR.dialect, toolChange: "M06 T{tool2}", css: null },
   });
-  assert.equal(custom.controller, "Shop control");
   assert.equal(custom.dialect.toolChange, "M06 T{tool2}");
   assert.throws(
     () => readPostprocessor({ ...custom, dialect: { ...custom.dialect, linear: "G1 X{x} Z{z}" } }),
@@ -73,16 +72,14 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
   persistPostprocessorLibrary(storage, [DEFAULT_POSTPROCESSOR, { ...saved.active, name: "Generic Lathe" }, DEFAULT_GRBLHAL_POSTPROCESSOR]);
   const updated = loadPostprocessorLibrary(storage);
   assert.equal(updated.find(({ id }) => id === "shop-lathe").name, "Generic Lathe");
-  assert.equal(updated.find(({ controller }) => controller === "generic").name, "Generic Lathe 2");
-  const pathpilot = updated.find(({ controller }) => controller === "pathpilot");
+  assert.equal(updated.find(({ id }) => id === "generic-lathe-default").name, "Generic Lathe 2");
+  const pathpilot = updated.find(({ id }) => id === "pathpilot-lathe-default");
   assert.throws(() => readPostprocessor({ ...pathpilot, xMode: "radius" }), /does not support radius/);
-  const masso = updated.find(({ controller }) => controller === "masso");
+  const masso = updated.find(({ id }) => id === "masso-lathe-default");
   assert.throws(() => readPostprocessor({ ...masso, xMode: "radius" }), /MASSO Lathe does not support radius/);
-  const mach4 = updated.find(({ controller }) => controller === "mach4");
+  const mach4 = updated.find(({ id }) => id === "mach4-lathe-default");
   assert.equal(readPostprocessor({ ...mach4, xMode: "radius" }).xMode, "radius");
   assert.throws(() => readPostprocessor({ ...pathpilot, lineNumberIncrement: 0 }), /Line number increment/);
-  const { dialect, units, feedMode, ...savedPreset } = pathpilot;
-  assert.deepEqual(readPostprocessor(savedPreset).dialect, dialect);
   persistPostprocessorLibrary(storage, [DEFAULT_POSTPROCESSOR]);
   assert.throws(() => loadPostprocessorLibrary(storage), /Saved postprocessor profiles must include LinuxCNC and grblHAL/);
 });

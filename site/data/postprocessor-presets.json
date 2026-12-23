@@ -45,22 +45,22 @@
     }
   },
   "profiles": [
-    { "id": "linuxcnc-default", "controller": "linuxcnc", "name": "LinuxCNC", "extension": "ngc", "dialect": {} },
-    { "id": "grblhal-lathe-default", "controller": "grblhal", "name": "grblHAL Lathe", "extension": "nc", "dialect": { "css": null } },
+    { "id": "linuxcnc-default", "name": "LinuxCNC", "extension": "ngc", "dialect": {} },
+    { "id": "grblhal-lathe-default", "name": "grblHAL Lathe", "extension": "nc", "dialect": { "css": null } },
     {
-      "id": "generic-lathe-default", "controller": "generic", "name": "Generic Lathe", "extension": "nc",
+      "id": "generic-lathe-default", "name": "Generic Lathe", "extension": "nc",
       "dialect": { "diameterCode": "", "radiusCode": "", "css": null, "thread": null }
     },
     {
-      "id": "pathpilot-lathe-default", "controller": "pathpilot", "name": "PathPilot Lathe", "extension": "nc",
+      "id": "pathpilot-lathe-default", "name": "PathPilot Lathe", "extension": "nc",
       "dialect": { "diameterCode": "", "radiusCode": null, "toolChange": "T{tool2}", "maxToolNumber": 99 }
     },
     {
-      "id": "masso-lathe-default", "controller": "masso", "name": "MASSO Lathe", "extension": "nc",
+      "id": "masso-lathe-default", "name": "MASSO Lathe", "extension": "nc",
       "dialect": { "diameterCode": "", "radiusCode": null, "toolChange": "T{tool} M06", "css": null, "thread": "G32 Z{z} F{lead}" }
     },
     {
-      "id": "mach4-lathe-default", "controller": "mach4", "name": "Mach4 Lathe", "extension": "tap",
+      "id": "mach4-lathe-default", "name": "Mach4 Lathe", "extension": "tap",
       "dialect": {
         "diameterCode": "", "radiusCode": "", "feedPerRevCode": "G99", "feedPerMinuteCode": "G98",
         "toolChange": "T{tool2}{offset2}", "maxToolNumber": 99, "css": null, "thread": "G32 Z{z} F{lead}",
