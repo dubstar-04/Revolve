@@ -1,3 +1,4 @@
+import { randomUuid } from "../core/random-uuid.mjs";
 import {
   DEFAULT_POSTPROCESSOR, endGcodeForProfile, hasProgramEnd, postprocessorConflict, readPostprocessor,
 } from "../domain/postprocessor.mjs";
@@ -63,7 +64,7 @@ export class PostprocessorLibraryPanel {
       const source = this.#selected ?? postprocessors.active ?? DEFAULT_POSTPROCESSOR;
       this.#configure({
         ...source,
-        id: crypto.randomUUID(),
+        id: randomUuid(),
         name: postprocessors.uniqueName(`${source.name} copy`),
       }, true);
     });

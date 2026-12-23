@@ -8,6 +8,24 @@ function fakeStorage() {
   return { values, getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
 }
 
+test("the tool library reseeds after clearing storage without crypto.randomUUID", (t) => {
+  const storage = fakeStorage();
+  new ToolLibrary(storage).load();
+  storage.values.delete(TOOL_LIBRARY_KEY);
+
+  const getRandomValues = crypto.getRandomValues.bind(crypto);
+  t.mock.method(globalThis, "crypto", () => ({ getRandomValues }), { getter: true });
+  const reloaded = new ToolLibrary(storage);
+  reloaded.load();
+  const ids = reloaded.tools.map(({ id }) => id);
+  assert.equal(ids.length, 5);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) {
+    assert.match(id, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
+  }
+  assert.deepEqual(JSON.parse(storage.values.get(TOOL_LIBRARY_KEY)), reloaded.tools);
+});
+
 test("tool library loads default presets, then persists and reports saves and merges", () => {
   const storage = fakeStorage();
   const library = new ToolLibrary(storage);
