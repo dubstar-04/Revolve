@@ -1,11 +1,15 @@
-<dialog id="welcome-dialog" class="app-dialog welcome-dialog" aria-labelledby="welcome-title">
-  <form method="dialog" class="dialog-header">
+<dialog id="welcome-dialog" class="app-dialog panel-dialog welcome-dialog" aria-labelledby="welcome-title">
+  <header class="dialog-header">
     <h2 id="welcome-title">Welcome to Revolve</h2>
-    <button class="icon-button" type="submit" aria-label="Close welcome guide" title="Close welcome guide" autofocus>
-      <svg aria-hidden="true"><use href="#icon-close"/></svg>
-    </button>
-  </form>
-  <div class="welcome-pages" tabindex="0" role="region" aria-label="Guide page" aria-live="polite" aria-atomic="true">
+    <div class="dialog-header-actions">
+      <form method="dialog">
+        <button class="icon-button" type="submit" aria-label="Close welcome guide" title="Close welcome guide" autofocus>
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </form>
+    </div>
+  </header>
+  <div class="dialog-body welcome-pages" tabindex="0" role="region" aria-label="Guide page" aria-live="polite" aria-atomic="true">
     <section>
       <h3>Welcome to Revolve</h3>
       <p>Revolve plans lathe turning jobs in your browser. Draw a part, add machining operations, preview the toolpaths and post G-code for your controller.</p>

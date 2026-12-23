@@ -10,6 +10,14 @@ Every significant fix or feature must include a change note in [site/changes.jso
 - Keep versions newest first. The first entry sets the Revolve version.
 - Write short, user-facing notes. They appear in the What's new window.
 
+## User interface
+
+All interface elements must use the common base elements and CSS.
+
+- Build windows from the shared dialog classes: `app-dialog`, `panel-dialog`, `dialog-header` and `dialog-body`.
+- Reuse existing controls, panels and styles before adding new ones.
+- Do not add one-off styles that duplicate a shared element.
+
 ## Tests
 
 All changes must include tests.

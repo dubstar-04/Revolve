@@ -342,11 +342,15 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .dialog-header h2 { min-width: 0; overflow-wrap: anywhere; }
 .dialog-header-actions { display: flex; flex: none; align-self: flex-start; gap: .4rem; }
 .dialog-header-actions > button:not(.icon-button) { min-height: var(--control-size); }
+.panel-dialog { width: 42rem; height: min(44rem, calc(100dvh - 1rem)); }
+.panel-dialog[open]:has(> .dialog-body) { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.dialog-body { padding: .75rem; overflow: auto; }
 .compact-dialog, .library-dialog:has(> .library-confirm:not([hidden])) {
   width: min(22rem, calc(100% - 4rem)); height: fit-content; overflow: auto;
 }
 .compact-dialog > .hint { margin: 0; padding: .75rem; overflow-wrap: anywhere; }
-.about-body, .whats-new-body { display: grid; gap: .75rem; padding: .75rem; }
+.about-body { display: grid; gap: .75rem; padding: .75rem; }
+.whats-new-body { display: grid; align-content: start; gap: .75rem; }
 .whats-new-body h3 { margin: 0; }
 .whats-new-body ul { margin: .35rem 0 0; padding-inline-start: 1.25rem; }
 .about-versions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; margin: 0; }
@@ -356,10 +360,8 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
   padding: .35rem .65rem; border-radius: var(--radius); text-decoration: none;
 }
 .about-issues-link:hover { text-decoration: underline; }
-:is(.welcome-dialog, .help-dialog) { width: min(42rem, calc(100% - 2rem)); height: min(40rem, calc(100dvh - 2rem)); }
-.welcome-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .help-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-:is(.welcome-pages, .help-topic-list) { overflow: auto; padding: 1rem; }
+.help-topic-list { overflow: auto; padding: 1rem; }
 .help-content { display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-height: 0; }
 .help-topic-list { border-inline-end: 1px solid var(--edge); }
 .help-topic-list button {
@@ -500,7 +502,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
   .welcome-dots { grid-column: 1 / -1; grid-row: 2; }
   #welcome-next { grid-column: 3; grid-row: 1; }
 }
-.library-dialog { width: 42rem; height: min(44rem, calc(100dvh - 1rem)); }
 .library-pane:not([hidden]) { display: flex; flex-direction: column; height: 100%; }
 .library-pane > .library-body { flex: 1; min-height: 0; }
 .library-confirm:not([hidden]) { height: auto; }
@@ -514,7 +515,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 #tool-cutting-settings:not([hidden]) { flex: 1; min-height: 0; overflow: auto; }
 #library-tool-editor #tool-outline { flex: none; height: auto; max-height: min(17rem, 35.5dvh, 55%); }
 #tool-outline-status { margin-block: .25rem 0; }
-.library-body { padding: .75rem; overflow: auto; }
 .gcode-dialog { width: 48rem; height: min(38rem, calc(100dvh - 1rem)); }
 .gcode-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .gcode-preview-body { display: grid; grid-template-rows: auto minmax(4rem, 1fr) auto; gap: .5rem; }
