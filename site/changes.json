@@ -1,0 +1,15 @@
+[
+  {
+    "version": "0.2.0",
+    "notes": [
+      "The welcome guide opens automatically on your first visit.",
+      "What's new shows release notes when Revolve updates."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "notes": [
+      "Initial release."
+    ]
+  }
+]

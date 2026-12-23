@@ -33,8 +33,10 @@ export function setupWelcomeDialog(dialog, trigger) {
 
   back.addEventListener("click", () => show(current - 1));
   next.addEventListener("click", () => show(current + 1));
-  trigger.addEventListener("click", () => {
+  function open() {
     show(0);
     dialog.showModal();
-  });
+  }
+  trigger.addEventListener("click", open);
+  return open;
 }

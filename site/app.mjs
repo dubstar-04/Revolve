@@ -13,6 +13,7 @@ import { TOOL_LIBRARY_KEY } from "./domain/tool.mjs";
 import { LatheEngine } from "./services/lathe-engine.mjs";
 import { ProjectAutosave } from "./services/project-autosave.mjs";
 import { CURRENT_PROJECT_KEY, downloadProjectFile, projectFilename, readProjectFile } from "./services/project-files.mjs";
+import { APP_VERSION, readStartupRelease, SEEN_VERSION_KEY } from "./services/release-history.mjs";
 import { MaterialLibrary } from "./state/material-library.mjs";
 import { PostprocessorLibrary } from "./state/postprocessor-library.mjs";
 import { ProjectStore } from "./state/project-store.mjs";
@@ -36,10 +37,15 @@ import { ToolLibraryPanel } from "./ui/tool-library-panel.mjs";
 import { ToolpathView } from "./ui/toolpath-view.mjs";
 import { setupHelpDialog } from "./ui/help-dialog.mjs";
 import { setupWelcomeDialog } from "./ui/welcome-dialog.mjs";
+import { showWhatsNewDialog } from "./ui/whats-new-dialog.mjs";
 
 const byId = (id) => document.getElementById(id);
+const previousUseKeys = [
+  CURRENT_PROJECT_KEY, TOOL_LIBRARY_KEY, MATERIAL_LIBRARY_KEY, POSTPROCESSOR_LIBRARY_KEY, THEME_STORAGE_KEY,
+];
+const startup = readStartup();
 new ThemeToggle(byId("toggle-theme"));
-setupWelcomeDialog(byId("welcome-dialog"), byId("open-welcome"));
+const openWelcome = setupWelcomeDialog(byId("welcome-dialog"), byId("open-welcome"));
 setupAboutDialog(byId("about-dialog"), byId("open-about"));
 setupHelpDialog(byId("help-dialog"), byId("open-help"), () => byId("project-menu").querySelector("summary").focus());
 const jobName = byId("job-name");
@@ -641,9 +647,7 @@ byId("clear-local-data").addEventListener("click", () => {
   );
   if (!confirmed) return;
   try {
-    for (const key of [
-      CURRENT_PROJECT_KEY, TOOL_LIBRARY_KEY, MATERIAL_LIBRARY_KEY, POSTPROCESSOR_LIBRARY_KEY, THEME_STORAGE_KEY,
-    ]) localStorage.removeItem(key);
+    for (const key of [...previousUseKeys, SEEN_VERSION_KEY]) localStorage.removeItem(key);
     window.location.reload();
   } catch (error) {
     byId("libraries-status").textContent = `Could not clear local app data: ${error.message}`;
@@ -814,3 +818,27 @@ byId("project-tree").addEventListener("toggle", (event) => {
 }, true);
 resizeDrawing();
 new ResizeObserver(resizeDrawing).observe(drawing);
+
+// Read before the app starts, because startup can save projects and libraries.
+function readStartup() {
+  try {
+    return readStartupRelease(localStorage, previousUseKeys);
+  } catch (error) {
+    console.warn("Could not read the Revolve version from browser storage.", error);
+    return { dialog: null };
+  }
+}
+
+function showStartupDialog() {
+  if (startup.dialog === "welcome") openWelcome();
+  else if (startup.dialog === "whats-new") showWhatsNewDialog(byId("whats-new-dialog"), startup.releases);
+  else return;
+
+  try {
+    localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION);
+  } catch (error) {
+    console.warn("Could not save the Revolve version to browser storage.", error);
+  }
+}
+
+showStartupDialog();

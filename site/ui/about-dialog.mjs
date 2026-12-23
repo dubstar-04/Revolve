@@ -1,6 +1,8 @@
 import { readLibLatheWheel } from "../services/liblathe-wheel.mjs";
+import { APP_VERSION } from "../services/release-history.mjs";
 
 export function setupAboutDialog(dialog, trigger) {
+  dialog.querySelector("#about-revolve-version").textContent = APP_VERSION;
   const liblatheVersion = dialog.querySelector("#about-liblathe-version");
   trigger.addEventListener("click", async () => {
     liblatheVersion.textContent = "Reading version...";

@@ -1,4 +1,4 @@
-<dialog id="library-dialog" class="app-dialog library-dialog" aria-labelledby="library-title">
+<dialog id="library-dialog" class="app-dialog panel-dialog library-dialog" aria-labelledby="library-title">
   <div id="library-browser" class="library-pane">
     <header class="dialog-header">
       <h2 id="library-title">Libraries</h2>
@@ -29,7 +29,7 @@
       <button id="library-postprocessors-tab" type="button" role="tab" aria-controls="library-postprocessors" aria-selected="false" tabindex="-1">Postprocessors</button>
     </div>
     <p id="libraries-status" class="hint" role="status"></p>
-    <div id="library-tools" class="library-body" role="tabpanel" aria-labelledby="library-tools-tab">
+    <div id="library-tools" class="dialog-body library-body" role="tabpanel" aria-labelledby="library-tools-tab">
       <div id="tool-table-actions" class="library-actions" role="group" aria-label="Tool actions">
         <button id="new-library-tool" class="icon-button" type="button" aria-label="Add tool" title="Add tool">
           <svg aria-hidden="true"><use href="#icon-add"/></svg>
@@ -50,7 +50,7 @@
       </table>
       <p id="library-status" class="hint" role="status"></p>
     </div>
-    <div id="library-materials" class="library-body" role="tabpanel" aria-labelledby="library-materials-tab" hidden>
+    <div id="library-materials" class="dialog-body library-body" role="tabpanel" aria-labelledby="library-materials-tab" hidden>
       <div class="library-actions" role="group" aria-label="Material actions">
         <button id="new-material" class="icon-button" type="button" aria-label="Add material" title="Add material">
           <svg aria-hidden="true"><use href="#icon-add"/></svg>
@@ -68,7 +68,7 @@
       </table>
       <p id="material-list-status" class="hint" role="status"></p>
     </div>
-    <div id="library-postprocessors" class="library-body" role="tabpanel" aria-labelledby="library-postprocessors-tab" hidden>
+    <div id="library-postprocessors" class="dialog-body library-body" role="tabpanel" aria-labelledby="library-postprocessors-tab" hidden>
       <div class="library-actions" role="group" aria-label="Postprocessor actions">
         <button id="new-postprocessor" class="icon-button" type="button" aria-label="Add postprocessor" title="Add postprocessor">
           <svg aria-hidden="true"><use href="#icon-add"/></svg>
@@ -109,7 +109,7 @@
       <button id="tool-geometry-tab" type="button" role="tab" aria-controls="tool-geometry" aria-selected="true">Geometry</button>
       <button id="tool-cutting-tab" type="button" role="tab" aria-controls="tool-cutting-settings" aria-selected="false" tabindex="-1">Feeds &amp; speeds</button>
     </div>
-    <div id="library-tool-editor" class="library-body"></div>
+    <div id="library-tool-editor" class="dialog-body library-body"></div>
   </div>
   <div id="library-tool-action" class="library-pane library-confirm" hidden>
     <header class="dialog-header">
@@ -123,7 +123,7 @@
         </button>
       </div>
     </header>
-    <form id="library-action-form" class="library-body">
+    <form id="library-action-form" class="dialog-body library-body">
       <label id="renumber-field">Tool number <input id="tool-number" type="number" min="1" step="1"></label>
       <p id="library-delete-message" class="hint" hidden></p>
       <p id="library-action-status" class="hint" role="status"></p>
@@ -147,7 +147,7 @@
         </button>
       </div>
     </header>
-    <form id="material-form" class="library-body postprocessor-body">
+    <form id="material-form" class="dialog-body library-body postprocessor-body">
       <label>Name <input id="material-name" type="text" maxlength="40" required></label>
       <div id="material-ranges" class="material-grid" role="group" aria-label="Cutting ranges"></div>
     </form>
@@ -165,7 +165,7 @@
         </button>
       </div>
     </header>
-    <div class="library-body">
+    <div class="dialog-body library-body">
       <p id="material-action-message" class="hint"></p>
     </div>
   </div>
@@ -195,7 +195,7 @@
       <button id="postprocessor-spindle-tab" type="button" role="tab" aria-controls="postprocessor-spindle" aria-selected="false" tabindex="-1">Spindle</button>
       <button id="postprocessor-format-tab" type="button" role="tab" aria-controls="postprocessor-format" aria-selected="false" tabindex="-1">Format</button>
     </div>
-    <form id="postprocessor-form" class="library-body postprocessor-body">
+    <form id="postprocessor-form" class="dialog-body library-body postprocessor-body">
       <section id="postprocessor-general" role="tabpanel" aria-labelledby="postprocessor-general-tab">
           <label>Name <input id="postprocessor-name" type="text" maxlength="60" required></label>
           <label>Controller label <input id="postprocessor-controller" type="text" maxlength="60" required title="A label only; commands are configured on the other tabs."></label>
@@ -325,7 +325,7 @@
         </button>
       </div>
     </header>
-    <div class="library-body">
+    <div class="dialog-body library-body">
       <p id="postprocessor-action-message" class="hint"></p>
     </div>
   </div>
