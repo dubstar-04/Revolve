@@ -29,3 +29,10 @@ All changes must include tests.
 ```sh
 node --test tests/*.test.mjs
 ```
+
+## Releasing
+
+1. Add the new version and its notes at the top of [site/changes.json](site/changes.json), then merge to `main`.
+2. Tag the merge commit with the same version, for example `v0.3.0`, and push the tag.
+
+Pushing the tag runs the tests, deploys the site and creates the GitHub release from the change notes. The release fails if the tag does not match the newest version in `changes.json`.
