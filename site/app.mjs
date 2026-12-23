@@ -13,7 +13,7 @@ import { TOOL_LIBRARY_KEY } from "./domain/tool.mjs";
 import { LatheEngine } from "./services/lathe-engine.mjs";
 import { ProjectAutosave } from "./services/project-autosave.mjs";
 import { CURRENT_PROJECT_KEY, downloadProjectFile, projectFilename, readProjectFile } from "./services/project-files.mjs";
-import { APP_VERSION, readStartupRelease, SEEN_VERSION_KEY } from "./services/release-history.mjs";
+import { APP_VERSION, readStartupRelease, RELEASES, SEEN_VERSION_KEY } from "./services/release-history.mjs";
 import { MaterialLibrary } from "./state/material-library.mjs";
 import { PostprocessorLibrary } from "./state/postprocessor-library.mjs";
 import { ProjectStore } from "./state/project-store.mjs";
@@ -37,7 +37,7 @@ import { ToolLibraryPanel } from "./ui/tool-library-panel.mjs";
 import { ToolpathView } from "./ui/toolpath-view.mjs";
 import { setupHelpDialog } from "./ui/help-dialog.mjs";
 import { setupWelcomeDialog } from "./ui/welcome-dialog.mjs";
-import { showWhatsNewDialog } from "./ui/whats-new-dialog.mjs";
+import { setupWhatsNewDialog, showWhatsNewDialog } from "./ui/whats-new-dialog.mjs";
 
 const byId = (id) => document.getElementById(id);
 const previousUseKeys = [
@@ -47,6 +47,7 @@ const startup = readStartup();
 new ThemeToggle(byId("toggle-theme"));
 const openWelcome = setupWelcomeDialog(byId("welcome-dialog"), byId("open-welcome"));
 setupAboutDialog(byId("about-dialog"), byId("open-about"));
+setupWhatsNewDialog(byId("whats-new-dialog"), byId("open-whats-new"), RELEASES);
 setupHelpDialog(byId("help-dialog"), byId("open-help"), () => byId("project-menu").querySelector("summary").focus());
 const jobName = byId("job-name");
 const jobMaxSpindleSpeed = byId("job-max-spindle-speed");

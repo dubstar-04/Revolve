@@ -1,5 +1,6 @@
 import releases from "../changes.json" with { type: "json" };
 
+export const RELEASES = releases;
 export const APP_VERSION = releases[0].version;
 export const SEEN_VERSION_KEY = "revolve-seen-version";
 
