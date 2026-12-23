@@ -166,7 +166,6 @@ def turning_program(results, settings):
     lines = list(settings["startup"])
     current_tool = None
     current_spindle = None
-    current_css = False
     current_coolant_mode = "off"
     for index, result in enumerate(results):
         if index and settings["blankLines"]:
@@ -207,7 +206,6 @@ def turning_program(results, settings):
         elif spindle != current_spindle:
             lines.extend((*blocks(dialect["spindleStop"]), *spindle))
             current_spindle = spindle
-        current_css = "surfaceSpeed" in tool
         if operation_coolant_mode != current_coolant_mode:
             if current_coolant_mode != "off":
                 lines.extend(blocks(dialect["coolantOff"]))
@@ -216,8 +214,6 @@ def turning_program(results, settings):
             current_coolant_mode = operation_coolant_mode
         lines.extend(result["motionLines"])
     lines.extend(settings["stops"])
-    if current_css:
-        lines.extend(blocks(dialect["cssCancel"]))
     lines.extend(settings["shutdown"])
     if annotate:
         annotations = dialect["annotations"]

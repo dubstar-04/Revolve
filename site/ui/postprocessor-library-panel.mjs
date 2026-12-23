@@ -190,7 +190,7 @@ export class PostprocessorLibraryPanel {
     this.#operationLabelsChoice.element.disabled = !annotates;
     field("rpmComment").disabled = !annotates;
     this.#form.querySelector('[data-command-map="annotations"]').disabled = !annotates;
-    for (const name of ["surfaceSpeedUnits", "cssCancel"]) field(name).disabled = !commands.css.trim();
+    field("surfaceSpeedUnits").disabled = !commands.css.trim();
     for (const name of ["lineNumberStart", "lineNumberIncrement", "lineNumber", "lineNumberLimit"]) {
       field(name).disabled = !numbers;
     }

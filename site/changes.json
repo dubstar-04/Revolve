@@ -5,7 +5,8 @@
       "Postprocessors no longer have a separate controller label.",
       "Tool change commands always use the tool number as the offset number.",
       "Leave a postprocessor command blank to omit it. A blank surface speed, threading or coolant command means the feature is not available.",
-      "Start G-code now holds the program setup. Use {units}, {feedMode} and {xMode} to insert the selected mode commands."
+      "Start G-code now holds the program setup. Use {units}, {feedMode} and {xMode} to insert the selected mode commands.",
+      "Constant surface speed is no longer cancelled automatically. LinuxCNC and PathPilot include G97 in their default End G-code."
     ]
   },
   {
