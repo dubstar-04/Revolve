@@ -325,7 +325,7 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 }
 #tool-geometry-fields > [data-tool-kind], .tool-code-field { grid-column: 1 / -1; }
 #tool-geometry .tool-compensation-code { grid-column: 1 / -1; }
-.tool-field-pair, .postprocessor-pair, .gcode-preview-fields, #tool-geometry .tool-compensation-code {
+.tool-field-pair, .gcode-preview-fields, #tool-geometry .tool-compensation-code {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
 }
 #tool-geometry .tool-compensation-code > .tool-code-field { grid-column: auto; min-width: 0; }
@@ -581,8 +581,14 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .postprocessor-body textarea[rows="4"] { --rows: 4; }
 .postprocessor-body :is(input:not([type="radio"]), select, textarea):disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 .postprocessor-body .hint { margin-bottom: .35rem; }
-.postprocessor-map { min-inline-size: 0; margin: .75rem 0 0; padding: 0; border: 0; }
-.postprocessor-map > legend { margin-bottom: .4rem; font-size: var(--font-size-small); }
+.postprocessor-body [role="tabpanel"]:not([hidden]) { display: grid; gap: .6rem; }
+/* A fixed label column keeps every field aligned; labels fill one field height so wrapping never changes row spacing. */
+.postprocessor-body .postprocessor-row {
+  display: grid; grid-template-columns: minmax(7rem, 150px) minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0;
+}
+.postprocessor-row > span { display: flex; align-items: center; min-block-size: var(--choice-row-height); font-size: var(--font-size-small); line-height: 1.15; color: var(--muted); }
+.postprocessor-body .postprocessor-row > :last-child { margin: 0; }
+.postprocessor-map { min-inline-size: 0; padding: 0; border: 0; }
 .postprocessor-map table { margin-block-start: .4rem; }
 .postprocessor-map tbody tr { height: auto; }
 .postprocessor-map .hint:empty { display: none; }
@@ -806,7 +812,7 @@ details { margin-top: 1rem; color: var(--muted); }
     column-gap: .75rem;
   }
   #simulation-position { font-size: var(--font-size-small); }
-  .postprocessor-pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .postprocessor-body .postprocessor-row { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
 }
 @media (min-width: 48.01rem) and (max-width: 68rem) {
   main {

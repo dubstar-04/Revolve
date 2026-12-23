@@ -188,115 +188,84 @@
       </div>
     </header>
     <div id="postprocessor-tabs" class="text-tabs" role="tablist" aria-label="Postprocessor settings">
-      <button id="postprocessor-general-tab" type="button" role="tab" aria-controls="postprocessor-general" aria-selected="true">General</button>
-      <button id="postprocessor-setup-tab" type="button" role="tab" aria-controls="postprocessor-setup" aria-selected="false" tabindex="-1">Setup</button>
-      <button id="postprocessor-motion-tab" type="button" role="tab" aria-controls="postprocessor-motion" aria-selected="false" tabindex="-1">Motion</button>
-      <button id="postprocessor-tools-tab" type="button" role="tab" aria-controls="postprocessor-tools" aria-selected="false" tabindex="-1">Tools</button>
-      <button id="postprocessor-spindle-tab" type="button" role="tab" aria-controls="postprocessor-spindle" aria-selected="false" tabindex="-1">Spindle</button>
-      <button id="postprocessor-format-tab" type="button" role="tab" aria-controls="postprocessor-format" aria-selected="false" tabindex="-1">Format</button>
+      <button id="postprocessor-setup-tab" type="button" role="tab" aria-controls="postprocessor-setup" aria-selected="true">Setup</button>
+      <button id="postprocessor-program-tab" type="button" role="tab" aria-controls="postprocessor-program" aria-selected="false" tabindex="-1">Program</button>
+      <button id="postprocessor-comments-tab" type="button" role="tab" aria-controls="postprocessor-comments-panel" aria-selected="false" tabindex="-1">Comments</button>
+      <button id="postprocessor-commands-tab" type="button" role="tab" aria-controls="postprocessor-commands" aria-selected="false" tabindex="-1">Commands</button>
     </div>
     <form id="postprocessor-form" class="dialog-body library-body postprocessor-body">
-      <section id="postprocessor-general" role="tabpanel" aria-labelledby="postprocessor-general-tab">
-          <label>Name <input id="postprocessor-name" type="text" maxlength="60" required></label>
-          <div class="postprocessor-pair">
-            <label>File extension <input id="postprocessor-extension" type="text" maxlength="8" required title="Enter the extension without a period."></label>
-            <label>X coordinates
-              <select id="postprocessor-x-mode">
-                <option value="diameter">Diameter</option>
-                <option value="radius">Radius</option>
-              </select>
-            </label>
-          </div>
-          <div class="postprocessor-pair">
-            <label>Output units
-              <select id="postprocessor-units">
-                <option value="mm">Millimetres</option>
-                <option value="inch">Inches</option>
-              </select>
-            </label>
-            <label>Output feed mode
-              <select id="postprocessor-feed-mode">
-                <option value="per-revolution">Per revolution</option>
-                <option value="per-minute">Per minute (fixed RPM)</option>
-              </select>
-            </label>
-          </div>
+      <section id="postprocessor-setup" role="tabpanel" aria-labelledby="postprocessor-setup-tab">
+        <label class="postprocessor-row"><span>Name</span><input id="postprocessor-name" type="text" maxlength="60" required></label>
+        <label class="postprocessor-row" title="Without a period."><span>File extension</span><input id="postprocessor-extension" type="text" maxlength="8" required></label>
+        <label class="postprocessor-row"><span>Units</span>
+          <select id="postprocessor-units">
+            <option value="mm">Millimetres</option>
+            <option value="inch">Inches</option>
+          </select>
+        </label>
+        <label class="postprocessor-row"><span>Feed</span>
+          <select id="postprocessor-feed-mode">
+            <option value="per-revolution">Per revolution</option>
+            <option value="per-minute">Per minute (fixed RPM)</option>
+          </select>
+        </label>
+        <label class="postprocessor-row"><span>X mode</span>
+          <select id="postprocessor-x-mode">
+            <option value="diameter">Diameter</option>
+            <option value="radius">Radius</option>
+          </select>
+        </label>
+        <label class="postprocessor-row" title="Runs before the first operation.&#10;{units}, {feedMode} and {xMode} insert the selected modes.&#10;Not simulated."><span>Start G-code</span><textarea id="postprocessor-preamble" rows="1" spellcheck="false"></textarea></label>
+        <label class="postprocessor-row" title="Runs after the last operation.&#10;Not simulated."><span>End G-code</span><textarea id="postprocessor-end-gcode" rows="1" spellcheck="false"></textarea></label>
       </section>
-      <section id="postprocessor-setup" role="tabpanel" aria-labelledby="postprocessor-setup-tab" hidden>
-          <div class="postprocessor-pair">
-            <label>Millimetre command <textarea name="metricCode" data-command rows="1" spellcheck="false"></textarea></label>
-            <label>Inch command <textarea name="inchCode" data-command rows="1" spellcheck="false"></textarea></label>
-            <label>Feed per revolution command <textarea name="feedPerRevCode" data-command rows="1" spellcheck="false"></textarea></label>
-            <label>Feed per minute command <textarea name="feedPerMinuteCode" data-command rows="1" spellcheck="false"></textarea></label>
-            <label>Diameter mode command <textarea name="diameterCode" data-command rows="1" spellcheck="false"></textarea></label>
-            <label>Radius mode command <textarea name="radiusCode" data-command rows="1" spellcheck="false"></textarea></label>
-          </div>
-          <label>Program header <textarea name="header" data-command rows="2" spellcheck="false" title="Unnumbered lines at the start of the file."></textarea></label>
-          <label>Start G-code
-            <textarea id="postprocessor-preamble" rows="4" spellcheck="false" title="Runs at the start of the program. Not simulated.&#10;{units}, {feedMode} and {xMode} insert the mode commands."></textarea>
-          </label>
-          <label>End G-code
-            <textarea id="postprocessor-end-gcode" rows="3" spellcheck="false"></textarea>
-          </label>
-          <label>Program footer <textarea name="footer" data-command rows="2" spellcheck="false" title="Unnumbered lines at the end of the file."></textarea></label>
+      <section id="postprocessor-program" role="tabpanel" aria-labelledby="postprocessor-program-tab" hidden>
+        <label class="postprocessor-row" title="Unnumbered lines at the very start of the file."><span>Program header</span><textarea name="header" data-command rows="1" spellcheck="false"></textarea></label>
+        <label class="postprocessor-row" title="Unnumbered lines at the very end of the file."><span>Program footer</span><textarea name="footer" data-command rows="1" spellcheck="false"></textarea></label>
+        <div class="postprocessor-row" title="Adds a blank line between operations."><span id="postprocessor-blank-lines-label">Blank lines</span><div data-format-toggle="blankLines" data-labelledby="postprocessor-blank-lines-label"></div></div>
+        <div class="postprocessor-row"><span id="postprocessor-line-numbers-label">Line numbers</span><div data-format-toggle="lineNumbers" data-labelledby="postprocessor-line-numbers-label"></div></div>
+        <label class="postprocessor-row"><span>First number</span><input type="number" name="lineNumberStart" min="0" required></label>
+        <label class="postprocessor-row"><span>Number step</span><input type="number" name="lineNumberIncrement" min="1" required></label>
+        <label class="postprocessor-row" title="Use {number} for the line number and {block} for the command."><span>Number format</span><input name="lineNumber" data-command spellcheck="false"></label>
+        <label class="postprocessor-row"><span>Max number</span><input type="number" name="lineNumberLimit" data-command min="1" required></label>
+        <label class="postprocessor-row"><span>Axis decimals</span><input type="number" name="axisPrecision" min="0" max="8" placeholder="Auto"></label>
+        <label class="postprocessor-row"><span>Feed decimals</span><input type="number" name="feedPrecision" min="2" max="8" placeholder="Auto"></label>
+        <label class="postprocessor-row"><span>Spindle decimals</span><input type="number" name="spindlePrecision" min="0" max="8" placeholder="Auto"></label>
       </section>
-      <section id="postprocessor-motion" role="tabpanel" aria-labelledby="postprocessor-motion-tab" hidden>
-          <label>Rapid move command <input name="rapid" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
-          <label>Feed move command <input name="linear" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
-          <label>Threading command <input name="thread" data-command spellcheck="false" aria-describedby="postprocessor-motion-hint"></label>
-          <p id="postprocessor-motion-hint" class="hint">Rapid and feed moves use <code>{x}</code> and <code>{z}</code>. Feed moves also use <code>{feed}</code>. Threading uses <code>{z}</code> and <code>{lead}</code>, with optional <code>{x}</code>.</p>
+      <section id="postprocessor-comments-panel" role="tabpanel" aria-labelledby="postprocessor-comments-tab" hidden>
+        <label class="postprocessor-row" title="Off: no comments.&#10;Operations: operation and tool names.&#10;All: also explain commands."><span>Comments</span>
+          <select id="postprocessor-comments">
+            <option value="off">Off</option>
+            <option value="operations">Operations</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label class="postprocessor-row" title="Use {text} for the comment."><span>Comment format</span><input name="comment" data-command spellcheck="false"></label>
+        <div class="postprocessor-row" title="Match a command line as written.&#10;Use the same {variables} as the command."><span id="postprocessor-annotations-label">Annotation list</span><fieldset class="postprocessor-map" data-command-map="annotations" aria-labelledby="postprocessor-annotations-label"></fieldset></div>
       </section>
-      <section id="postprocessor-tools" role="tabpanel" aria-labelledby="postprocessor-tools-tab" hidden>
-          <label>Tool change command <textarea name="toolChange" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-tool-command-hint"></textarea></label>
-          <p id="postprocessor-tool-command-hint" class="hint">Use <code>{tool}</code> and <code>{offset}</code>, or <code>{tool2}</code> and <code>{offset2}</code> for at least two digits.</p>
-      </section>
-      <section id="postprocessor-spindle" role="tabpanel" aria-labelledby="postprocessor-spindle-tab" hidden>
-          <label>Fixed RPM command <textarea name="rpm" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-rpm-hint"></textarea></label>
-          <p id="postprocessor-rpm-hint" class="hint">The command requires <code>{rpm}</code>.</p>
-          <label>Constant surface speed command <textarea name="css" data-command rows="1" spellcheck="false" aria-describedby="postprocessor-css-hint"></textarea></label>
-          <p id="postprocessor-css-hint" class="hint">Use <code>{surfaceSpeed}</code> and <code>{maxRpm}</code>.</p>
-          <label>Surface speed units
-            <select name="surfaceSpeedUnits" data-command>
-              <option value="program">Match program units</option>
-              <option value="m/min">Metres per minute</option>
-              <option value="ft/min">Feet per minute</option>
-            </select>
-          </label>
-          <label>Spindle stop command <textarea name="spindleStop" data-command rows="1" spellcheck="false"></textarea></label>
-          <label>Coolant off command <textarea name="coolantOff" data-command rows="1" spellcheck="false"></textarea></label>
-          <div class="postprocessor-pair">
-            <label>Mist coolant command <textarea name="mist" data-command rows="1" spellcheck="false"></textarea></label>
-            <label>Flood coolant command <textarea name="flood" data-command rows="1" spellcheck="false"></textarea></label>
-          </div>
-      </section>
-      <section id="postprocessor-format" role="tabpanel" aria-labelledby="postprocessor-format-tab" hidden>
-          <label>Comments
-            <select id="postprocessor-comments" title="Off: no comments.&#10;Operations: operation and tool names.&#10;All: also annotate commands.">
-              <option value="off">Off</option>
-              <option value="operations">Operations</option>
-              <option value="all">All</option>
-            </select>
-          </label>
-          <div class="postprocessor-pair">
-            <div data-format-toggle="blankLines" data-label="Separate operations with a blank line"></div>
-            <div data-format-toggle="lineNumbers" data-label="Number command blocks"></div>
-          </div>
-          <div class="postprocessor-pair">
-            <label>First line number <input type="number" name="lineNumberStart" min="0" required></label>
-            <label>Line number increment <input type="number" name="lineNumberIncrement" min="1" required></label>
-          </div>
-          <div class="postprocessor-pair">
-            <label>Axis decimals <input type="number" name="axisPrecision" min="0" max="8" placeholder="Auto"></label>
-            <label>Feed decimals <input type="number" name="feedPrecision" min="2" max="8" placeholder="Auto"></label>
-          </div>
-          <label>Spindle decimals <input type="number" name="spindlePrecision" min="0" max="8" placeholder="Auto"></label>
-          <label>Comment format <input name="comment" data-command spellcheck="false" aria-describedby="postprocessor-format-hint"></label>
-          <label>Line number format <input name="lineNumber" data-command spellcheck="false" aria-describedby="postprocessor-format-hint"></label>
-          <p id="postprocessor-format-hint" class="hint">Use <code>{text}</code> for the comment and <code>{number}</code> and <code>{block}</code> for a numbered line.</p>
-          <label>Maximum line number <input type="number" name="lineNumberLimit" data-command min="1" required></label>
-          <fieldset class="postprocessor-map" data-command-map="annotations">
-            <legend>Command annotations</legend>
-          </fieldset>
+      <section id="postprocessor-commands" role="tabpanel" aria-labelledby="postprocessor-commands-tab" hidden>
+        <label class="postprocessor-row" title="Leave blank to omit."><span>Millimetres</span><textarea name="metricCode" data-command rows="1" spellcheck="false" placeholder="No command emitted"></textarea></label>
+        <label class="postprocessor-row" title="Leave blank to omit."><span>Inches</span><textarea name="inchCode" data-command rows="1" spellcheck="false" placeholder="No command emitted"></textarea></label>
+        <label class="postprocessor-row" title="Leave blank to omit."><span>Feed per revolution</span><textarea name="feedPerRevCode" data-command rows="1" spellcheck="false" placeholder="No command emitted"></textarea></label>
+        <label class="postprocessor-row" title="Leave blank to omit."><span>Feed per minute</span><textarea name="feedPerMinuteCode" data-command rows="1" spellcheck="false" placeholder="No command emitted"></textarea></label>
+        <label class="postprocessor-row" title="Leave blank to omit."><span>Diameter mode</span><textarea name="diameterCode" data-command rows="1" spellcheck="false" placeholder="No command emitted"></textarea></label>
+        <label class="postprocessor-row" title="Leave blank to omit."><span>Radius mode</span><textarea name="radiusCode" data-command rows="1" spellcheck="false" placeholder="No command emitted"></textarea></label>
+        <label class="postprocessor-row" title="Requires {x} and {z}."><span>Rapid move</span><input name="rapid" data-command spellcheck="false"></label>
+        <label class="postprocessor-row" title="Requires {x}, {z} and {feed}."><span>Feed move</span><input name="linear" data-command spellcheck="false"></label>
+        <label class="postprocessor-row" title="Requires {z} and {lead}; {x} is optional."><span>Threading</span><input name="thread" data-command spellcheck="false" placeholder="Feature unavailable if blank"></label>
+        <label class="postprocessor-row" title="Use {tool} and {offset}, or {tool2} and {offset2} for at least two digits."><span>Tool change</span><textarea name="toolChange" data-command rows="1" spellcheck="false"></textarea></label>
+        <label class="postprocessor-row" title="Requires {rpm}."><span>Fixed RPM</span><textarea name="rpm" data-command rows="1" spellcheck="false"></textarea></label>
+        <label class="postprocessor-row" title="Requires {maxRpm} and {surfaceSpeed}."><span>Surface speed</span><textarea name="css" data-command rows="1" spellcheck="false" placeholder="Feature unavailable if blank"></textarea></label>
+        <label class="postprocessor-row"><span>Surface speed units</span>
+          <select name="surfaceSpeedUnits" data-command>
+            <option value="program">Match program units</option>
+            <option value="m/min">Metres per minute</option>
+            <option value="ft/min">Feet per minute</option>
+          </select>
+        </label>
+        <label class="postprocessor-row"><span>Spindle stop</span><textarea name="spindleStop" data-command rows="1" spellcheck="false"></textarea></label>
+        <label class="postprocessor-row"><span>Coolant off</span><textarea name="coolantOff" data-command rows="1" spellcheck="false"></textarea></label>
+        <label class="postprocessor-row"><span>Mist</span><textarea name="mist" data-command rows="1" spellcheck="false" placeholder="Feature unavailable if blank"></textarea></label>
+        <label class="postprocessor-row"><span>Flood</span><textarea name="flood" data-command rows="1" spellcheck="false" placeholder="Feature unavailable if blank"></textarea></label>
       </section>
     </form>
     <p id="postprocessor-status" class="hint library-form-status" role="status"></p>

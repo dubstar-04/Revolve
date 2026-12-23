@@ -32,7 +32,7 @@ export class PostprocessorLibraryPanel {
   #tabs = new Tabs(byId("postprocessor-tabs"), () => { this.#form.scrollTop = 0; });
   #commands = new PostprocessorCommandFields(this.#form, () => this.#updateEditor());
   #formatToggles = [...this.#form.querySelectorAll("[data-format-toggle]")].map((slot) => {
-    const choice = renderBooleanChoice(slot.dataset.label, slot.dataset.formatToggle);
+    const choice = renderBooleanChoice(slot.dataset.formatToggle, slot.dataset.labelledby);
     slot.replaceWith(choice.element);
     return { name: slot.dataset.formatToggle, choice };
   });
@@ -150,7 +150,7 @@ export class PostprocessorLibraryPanel {
     this.#endGcode.value = endGcodeForProfile(profile);
     this.#editorStatus.textContent = "";
     this.#dialog.showPane(this.#configPane, "postprocessor-heading");
-    this.#tabs.activate("postprocessor-general-tab");
+    this.#tabs.activate("postprocessor-setup-tab");
     this.#updateEditor();
     byId("postprocessor-name").focus();
   }

@@ -6,11 +6,10 @@ function labeledInput(label, input) {
   return field;
 }
 
-export function renderBooleanChoice(legendText, name) {
+export function renderBooleanChoice(name, labelledBy) {
   const fieldset = document.createElement("fieldset");
   fieldset.className = "boolean-choice";
-  const legend = document.createElement("legend");
-  legend.textContent = legendText;
+  fieldset.setAttribute("aria-labelledby", labelledBy);
   const options = document.createElement("div");
   options.className = "boolean-choice-options";
   const inputs = ["false", "true"].map((value) => {
@@ -23,7 +22,7 @@ export function renderBooleanChoice(legendText, name) {
     options.append(label);
     return input;
   });
-  fieldset.append(legend, options);
+  fieldset.append(options);
   return {
     element: fieldset,
     inputs,
@@ -66,7 +65,7 @@ function commandMap(group, onChange) {
   const actions = document.createElement("div");
   actions.className = "library-actions";
   actions.setAttribute("role", "group");
-  actions.setAttribute("aria-label", `${group.querySelector("legend").textContent} actions`);
+  actions.setAttribute("aria-label", "Annotation actions");
   const add = iconButton("add", "Add annotation");
   const edit = iconButton("edit", "Edit annotation");
   const remove = iconButton("delete", "Delete annotation");
