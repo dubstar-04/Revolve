@@ -181,10 +181,6 @@ def turning_program(results, settings):
         spindle = spindle_command(tool, settings)
         if type(number) is not int or number < 1:
             raise ValueError("Tool number must be a positive integer.")
-        offset = dialect["toolOffsets"].get(str(number), number)
-        limit = dialect["maxToolNumber"]
-        if limit is not None and (number > limit or offset > limit):
-            raise ValueError(f"Tool and offset numbers must not exceed {limit} for this postprocessor.")
         if annotate and settings["operationLabels"]:
             name = result["name"]
             if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]*", name):
@@ -195,7 +191,7 @@ def turning_program(results, settings):
                 lines.extend(settings["stops"])
                 current_coolant_mode = "off"
             change_tool = blocks(render(dialect["toolChange"], tool=number, tool2=f"{number:02d}",
-                                        offset=offset, offset2=f"{offset:02d}"))
+                                        offset=number, offset2=f"{number:02d}"))
             if not change_tool and current_tool is not None:
                 raise ValueError("Configure a tool-change command before posting a multi-tool job.")
             if annotate:

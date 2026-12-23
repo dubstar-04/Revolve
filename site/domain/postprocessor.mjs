@@ -71,17 +71,9 @@ function readDialect(value, explicitEnd) {
   for (const key of Object.keys(presets.dialect)) {
     if (explicitEnd && key === "programEnd") continue;
     const option = value[key];
-    if (key === "maxToolNumber" || key === "lineNumberLimit") {
-      if (!(key === "maxToolNumber" && option === null) && (!Number.isSafeInteger(option) || option < 1)) {
-        throw new Error(`${key} must be a positive whole number.`);
-      }
+    if (key === "lineNumberLimit") {
+      if (!Number.isSafeInteger(option) || option < 1) throw new Error(`${key} must be a positive whole number.`);
       dialect[key] = option;
-    } else if (key === "toolOffsets") {
-      if (!option || typeof option !== "object" || Array.isArray(option)
-          || Object.entries(option).some(([tool, offset]) => !/^[1-9]\d*$/.test(tool) || !Number.isSafeInteger(offset) || offset < 0)) {
-        throw new Error("toolOffsets must map tool numbers to non-negative integer offsets.");
-      }
-      dialect[key] = Object.freeze({ ...option });
     } else if (key === "endAliases") {
       if (!Array.isArray(option) || option.some((code) => typeof code !== "string" || !/^[A-Z]\d+$/i.test(code))) {
         throw new Error("endAliases must list single letter-number words, such as M2.");

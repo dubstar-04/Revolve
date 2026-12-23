@@ -75,9 +75,6 @@ function iconButton(icon, label) {
 
 function commandMap(group, onChange) {
   const key = group.dataset.commandMap;
-  const isOffset = key === "toolOffsets";
-  const noun = isOffset ? "tool offset" : "annotation";
-  const [nameHeading, valueHeading] = isOffset ? ["Tool", "Offset"] : ["Command", "Annotation"];
   let entries = [];
   let selected = -1;
   let editing = null;
@@ -86,27 +83,23 @@ function commandMap(group, onChange) {
   actions.className = "library-actions";
   actions.setAttribute("role", "group");
   actions.setAttribute("aria-label", `${group.querySelector("legend").textContent} actions`);
-  const add = iconButton("add", `Add ${noun}`);
-  const edit = iconButton("edit", `Edit ${noun}`);
-  const remove = iconButton("delete", `Delete ${noun}`);
+  const add = iconButton("add", "Add annotation");
+  const edit = iconButton("edit", "Edit annotation");
+  const remove = iconButton("delete", "Delete annotation");
   actions.append(add, edit, remove);
 
   const editor = document.createElement("div");
   editor.className = "postprocessor-map-row";
   editor.hidden = true;
   const nameInput = document.createElement("input");
-  nameInput.type = isOffset ? "number" : "text";
-  nameInput.min = "1";
   nameInput.spellcheck = false;
   const valueInput = document.createElement("input");
-  valueInput.type = isOffset ? "number" : "text";
-  valueInput.min = "0";
-  const apply = iconButton("check", `Apply ${noun}`);
+  const apply = iconButton("check", "Apply annotation");
   apply.classList.add("primary");
   const cancel = iconButton("close", "Cancel");
   editor.append(
-    labeledInput(isOffset ? "Tool number" : "Command line", nameInput),
-    labeledInput(isOffset ? "Offset number" : "Annotation text", valueInput),
+    labeledInput("Command line", nameInput),
+    labeledInput("Annotation text", valueInput),
     apply,
     cancel,
   );
@@ -115,7 +108,7 @@ function commandMap(group, onChange) {
   status.setAttribute("role", "status");
 
   const table = document.createElement("table");
-  table.createTHead().innerHTML = `<tr><th scope="col">${nameHeading}</th><th scope="col">${valueHeading}</th></tr>`;
+  table.createTHead().innerHTML = `<tr><th scope="col">Command</th><th scope="col">Annotation</th></tr>`;
   const body = table.createTBody();
   group.append(actions, editor, status, table);
 
@@ -166,20 +159,16 @@ function commandMap(group, onChange) {
   }
 
   function commit() {
-    const name = isOffset ? String(nameInput.valueAsNumber) : nameInput.value;
-    if (!nameInput.value.trim() || (isOffset && !(nameInput.valueAsNumber >= 1))) {
-      status.textContent = isOffset ? "Enter a tool number of 1 or more." : "Enter the command line.";
-      return;
-    }
-    if (isOffset && !(valueInput.valueAsNumber >= 0)) {
-      status.textContent = "Enter an offset number of 0 or more.";
+    const name = nameInput.value;
+    if (!name.trim()) {
+      status.textContent = "Enter the command line.";
       return;
     }
     if (entries.some(([existing], index) => existing === name && index !== editing)) {
-      status.textContent = `There is already ${isOffset ? "a tool offset" : "an annotation"} for ${name}.`;
+      status.textContent = `There is already an annotation for ${name}.`;
       return;
     }
-    const entry = [name, isOffset ? valueInput.valueAsNumber : valueInput.value];
+    const entry = [name, valueInput.value];
     if (editing < entries.length) entries[editing] = entry;
     else entries.push(entry);
     selected = editing;

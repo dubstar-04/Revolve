@@ -207,7 +207,7 @@ custom_job = {
         "axisPrecision": 4, "feedPrecision": 4, "lineNumbers": True,
         "dialect": {
             **presets["dialect"], "header": "%\nO1234", "footer": "%", "feedPerMinuteCode": "G98",
-            "toolChange": "T{tool2}{offset2}", "toolOffsets": {"1": 7}, "comment": "; {text}",
+            "toolChange": "T{tool2}{offset2}", "comment": "; {text}",
             "lineNumber": "N{number} {block}", "rapid": "G00 Z{z} X{x}",
             "linear": "G01 Z{z} X{x} F{feed}", "programEnd": "M2",
         },
@@ -217,7 +217,7 @@ custom_result = json.loads(engine_preview(json.dumps(custom_job)))
 custom_lines = custom_result["gcode"].splitlines()
 assert custom_lines[:3] == ["%", "O1234", "N100 G20 ; Units: inches"]
 assert any(" G98" in line for line in custom_lines)
-assert any(" T0107 ; Change to tool 1" in line for line in custom_lines)
+assert any(" T0101 ; Change to tool 1" in line for line in custom_lines)
 first_rapid = next(line for line in custom_lines if " G00 " in line)
 original_rapid = diameter_moves[0]
 for axis in ("X", "Z"):
