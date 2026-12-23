@@ -223,8 +223,6 @@
           </div>
       </section>
       <section id="postprocessor-setup" role="tabpanel" aria-labelledby="postprocessor-setup-tab" hidden>
-          <label>Setup commands <textarea name="setup" data-command rows="4" spellcheck="false" aria-describedby="postprocessor-setup-hint"></textarea></label>
-          <p id="postprocessor-setup-hint" class="hint">Use <code>{units}</code>, <code>{feedMode}</code> and <code>{xMode}</code> to insert the selected mode commands below. Leave a command blank if the mode is set on the controller.</p>
           <div class="postprocessor-pair">
             <label>Millimetre command <textarea name="metricCode" data-command rows="1" spellcheck="false"></textarea></label>
             <label>Inch command <textarea name="inchCode" data-command rows="1" spellcheck="false"></textarea></label>
@@ -235,7 +233,7 @@
           </div>
           <label>Program header <textarea name="header" data-command rows="2" spellcheck="false" title="Unnumbered lines at the start of the file."></textarea></label>
           <label>Start G-code
-            <textarea id="postprocessor-preamble" rows="3" spellcheck="false" title="Runs before automatic setup. Not simulated."></textarea>
+            <textarea id="postprocessor-preamble" rows="4" spellcheck="false" title="Runs at the start of the program. Not simulated.&#10;{units}, {feedMode} and {xMode} insert the mode commands."></textarea>
           </label>
           <label>End G-code
             <textarea id="postprocessor-end-gcode" rows="3" spellcheck="false"></textarea>

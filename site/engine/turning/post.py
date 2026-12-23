@@ -72,7 +72,10 @@ def postprocessor_settings(value):
         formatting[key] = setting
 
     comment = dialect["comment"]
-    preamble, preamble_commands = command_block(value.get("preambleGcode"), "Start G-code", comment)
+    preamble = value.get("preambleGcode")
+    if isinstance(preamble, str):
+        preamble = render(preamble, units=units_code, feedMode=feed_mode_code, xMode=x_mode_code)
+    preamble, preamble_commands = command_block(preamble, "Start G-code", comment)
     legacy_end = "endGcode" not in value
     end_key = "postambleGcode" if legacy_end else "endGcode"
     shutdown, end_commands = command_block(value.get(end_key), "End G-code", comment)
@@ -89,10 +92,7 @@ def postprocessor_settings(value):
             raise ValueError("The end command must be on its own final command line in End G-code.")
 
     stops = [*blocks(dialect["spindleStop"]), *blocks(dialect["coolantOff"])]
-    startup = [*stops, *preamble] if preamble else []
-    setup = render(dialect["setup"], units=units_code, feedMode=feed_mode_code, xMode=x_mode_code)
-    startup.extend(line for line in blocks(setup) if line.strip())
-    startup.extend(stops)
+    startup = [*stops, *(line for line in preamble if line.strip())]
     if legacy_end and not custom_end:
         shutdown.extend(blocks(dialect["programEnd"]))
     return {

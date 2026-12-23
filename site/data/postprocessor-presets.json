@@ -1,4 +1,5 @@
 {
+  "startGcode": "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}",
   "dialect": {
     "metricCode": "G21",
     "inchCode": "G20",
@@ -6,7 +7,6 @@
     "feedPerMinuteCode": "G94",
     "diameterCode": "G7",
     "radiusCode": "G8",
-    "setup": "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}",
     "header": "",
     "footer": "",
     "toolChange": "T{tool} M6",

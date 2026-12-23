@@ -67,6 +67,9 @@ test("loads defaults and round-trips the saved postprocessor library", () => {
   });
   persistPostprocessorLibrary(storage, saved.profiles);
   assert.equal(saved.active.preambleGcode, "G40\nG80");
+  assert.equal(DEFAULT_POSTPROCESSOR.preambleGcode, "{units}\nG18\nG90\n{feedMode}\nG54\n{xMode}");
+  assert.equal(readPostprocessor({ ...saved.active, preambleGcode: "{xMode}\nG40" }).preambleGcode, "{xMode}\nG40");
+  assert.throws(() => readPostprocessor({ ...saved.active, preambleGcode: "S{rpm}" }), /Start G-code has invalid placeholders/);
   assert.equal(saved.active.annotateGcode, false);
   assert.equal(saved.active.endGcode, "(End of machining)\nM2");
   assert.deepEqual(loadPostprocessorLibrary(storage), saved.profiles);

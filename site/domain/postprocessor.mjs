@@ -20,6 +20,15 @@ function readCommandBlock(label, value) {
   return value.replace(/\r\n?/g, "\n").trim();
 }
 
+function checkPlaceholders(label, text, allowed, required) {
+  const tokens = [...text.matchAll(/\{([A-Za-z0-9]+)\}/g)].map(([, token]) => token);
+  if (/[{}]/.test(text.replace(/\{[A-Za-z0-9]+\}/g, ""))
+      || tokens.some((token) => !allowed.includes(token))
+      || required.some((token) => !tokens.includes(token))) {
+    throw new Error(`${label} has invalid placeholders. Required: ${required.join(", ") || "none"}. Allowed: ${allowed.join(", ") || "none"}.`);
+  }
+}
+
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -48,7 +57,6 @@ export function hasProgramEnd(profile) {
 }
 
 const TEMPLATE_FIELDS = {
-  setup: [["units", "feedMode", "xMode"], ["units", "feedMode", "xMode"]],
   toolChange: [["tool", "tool2", "offset", "offset2"], []],
   rpm: [["rpm"], ["rpm"]],
   rpmComment: [["rpm"], []],
@@ -59,6 +67,8 @@ const TEMPLATE_FIELDS = {
   comment: [["text"], ["text"]],
   lineNumber: [["number", "block"], ["number", "block"]],
 };
+
+const START_FIELDS = ["units", "feedMode", "xMode"];
 
 // Blank means the controller does not support the feature.
 const OPTIONAL_COMMANDS = ["css", "thread"];
@@ -93,13 +103,7 @@ function readDialect(value, explicitEnd) {
       dialect[key] = option;
     } else {
       const text = readCommandBlock(key, option);
-      const [allowed, required] = TEMPLATE_FIELDS[key] ?? [[], []];
-      const tokens = [...text.matchAll(/\{([A-Za-z0-9]+)\}/g)].map(([, token]) => token);
-      if (!(text === "" && OPTIONAL_COMMANDS.includes(key)) && (/[{}]/.test(text.replace(/\{[A-Za-z0-9]+\}/g, ""))
-          || tokens.some((token) => !allowed.includes(token))
-          || required.some((token) => !tokens.includes(token)))) {
-        throw new Error(`${key} has invalid placeholders. Required: ${required.join(", ") || "none"}. Allowed: ${allowed.join(", ") || "none"}.`);
-      }
+      if (text || !OPTIONAL_COMMANDS.includes(key)) checkPlaceholders(key, text, ...(TEMPLATE_FIELDS[key] ?? [[], []]));
       if (["comment", "rpmComment", "lineNumber", "rapid", "linear", "thread"].includes(key) && text.includes("\n")) {
         throw new Error(`${key} must be a single line.`);
       }
@@ -161,6 +165,8 @@ export function readPostprocessor(value) {
   if (typeof annotateGcode !== "boolean") {
     throw new Error("G-code annotations must be on or off.");
   }
+  const preambleGcode = readCommandBlock("Start G-code", value.preambleGcode);
+  checkPlaceholders("Start G-code", preambleGcode, START_FIELDS, []);
   const format = readFormat(value);
   if (format.lineNumbers && format.lineNumberStart > dialect.lineNumberLimit) {
     throw new Error("The first line number exceeds the configured limit.");
@@ -173,7 +179,7 @@ export function readPostprocessor(value) {
     units,
     feedMode,
     annotateGcode,
-    preambleGcode: readCommandBlock("Start G-code", value.preambleGcode),
+    preambleGcode,
     ...(explicitEnd
       ? { endGcode: readCommandBlock("End G-code", value.endGcode) }
       : { postambleGcode: readCommandBlock("End G-code", value.postambleGcode) }),
@@ -195,8 +201,8 @@ export function postprocessorConflict({ dialect, units, lineNumbers, preambleGco
     }
   }
   const [wrong, wrongName, rightName] = units === "inch" ? ["G21", "millimetres", "inches"] : ["G20", "inches", "millimetres"];
-  if (new RegExp(`\\b${wrong}\\b`, "i").test(`${dialect.setup}\n${preambleGcode}`)) {
-    return `Setup or Start G-code selects ${wrongName} (${wrong}) but output is in ${rightName}.`;
+  if (new RegExp(`\\b${wrong}\\b`, "i").test(preambleGcode)) {
+    return `Start G-code selects ${wrongName} (${wrong}) but output is in ${rightName}.`;
   }
   return "";
 }
@@ -212,7 +218,7 @@ export const DEFAULT_POSTPROCESSORS = Object.freeze(presets.profiles.map((profil
   xMode: "diameter",
   units: "mm",
   feedMode: "per-revolution",
-  preambleGcode: "",
+  preambleGcode: presets.startGcode,
   endGcode: presets.dialect.programEnd,
   ...profile,
   dialect: presetDialect(profile),
