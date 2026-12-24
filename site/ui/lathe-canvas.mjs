@@ -209,7 +209,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const index = Math.min(Math.floor(position), simulation.moves.length - 1);
     const move = simulation.moves[index];
     if (position < simulation.moves.length) {
-      activePath = `<path class="${move.rapid ? "svg-rapid" : "svg-feed"}" d="M${pair(move.start)} L${pair(move.end)}"/>`;
+      activePath = `<path class="${move.rapid ? "svg-rapid" : "svg-feed"} svg-active-move" d="M${pair(move.start)} L${pair(move.end)}"/>`;
     }
     const amount = Math.min(1, position - index);
     const location = position >= simulation.moves.length ? move.end : [

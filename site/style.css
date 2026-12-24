@@ -704,6 +704,7 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .svg-feed, .svg-rapid { fill: none; stroke-width: 1.4; }
 .svg-feed { stroke: var(--feed); }
 .svg-rapid { stroke: var(--rapid); }
+.svg-active-move { stroke-width: 3; stroke-linecap: round; }
 .svg-drag-guide { stroke: var(--stock); opacity: .6; stroke-dasharray: 3 4; }
 .svg-dimension-witness { stroke: var(--feed); opacity: .5; }
 .svg-dimensions { fill: var(--feed); stroke: var(--feed); pointer-events: none; }

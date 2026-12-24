@@ -2,7 +2,8 @@
   {
     "version": "0.5.1",
     "notes": [
-      "Toolpaths are easier to see over the machined stock."
+      "Toolpaths are easier to see over the machined stock.",
+      "The current move is highlighted during simulation."
     ]
   },
   {
