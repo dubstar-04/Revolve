@@ -38,7 +38,9 @@ export class MaterialLibrary {
     return name;
   }
 
+  // Feeds and speeds are calculated from a material, so the library always keeps one.
   delete(name) {
+    if (this.#materials.length <= 1) throw new Error("Keep at least one material.");
     this.#persist(this.#materials.filter((material) => material.name !== name), { [name]: null });
   }
 

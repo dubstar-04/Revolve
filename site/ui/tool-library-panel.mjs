@@ -9,7 +9,7 @@ import { Tabs } from "./tabs.mjs";
 const SVG = "http://www.w3.org/2000/svg";
 const ROTATION_STEP = 45;
 const byId = (id) => document.getElementById(id);
-const insertOptions = (values) => values.map(([code, mm]) => new Option(`${code} - ${mm} mm`, code));
+const insertOptions = (values) => values.map(([code, mm]) => new Option(`${code} - ${mm} mm`, mm));
 
 function drawShape(svg, shape) {
   const polygon = svg.querySelector("polygon");
@@ -48,8 +48,6 @@ export class ToolLibraryPanel {
   #outlinePolygon;
   #outlineStatus;
   #toolRotation;
-  #toolCode;
-  #insertShape;
   #insertSize;
   #insertRadius;
   #toolEditor;
@@ -92,8 +90,6 @@ export class ToolLibraryPanel {
     this.#toolOutline = byId("tool-outline");
     this.#outlineStatus = byId("tool-outline-status");
     this.#toolRotation = byId("tool-rotation");
-    this.#toolCode = byId("tool-code");
-    this.#insertShape = byId("insert-shape");
     this.#insertSize = byId("insert-size");
     this.#insertRadius = byId("insert-radius");
     this.#toolEditor = byId("tool-editor");
@@ -130,17 +126,16 @@ export class ToolLibraryPanel {
     if (this.#edit) this.#showCuttingSettings();
   }
 
-  #showInsertFields(code) {
-    code = code.trim().toUpperCase();
-    this.#insertShape.value = code[0] ?? "";
-    this.#insertSize.replaceChildren(...insertOptions(INSERT_SIZES[code[0]] ?? []));
-    this.#insertSize.value = code.slice(4, 6);
-    this.#insertRadius.value = code.slice(8, 10);
+  // Lists the sizes for the shape, keeping the tool's size when the shape offers it.
+  #showInsertSizes(tool) {
+    const sizes = INSERT_SIZES[tool.shape] ?? [];
+    this.#insertSize.replaceChildren(...insertOptions(sizes));
+    if (!sizes.some(([, size]) => size === tool.edgeLength)) tool.edgeLength = sizes[0]?.[1] ?? Number.NaN;
   }
 
   #toolShape(tool) {
     const { name, number, load, feed, spindleSpeed, surfaceSpeed, materialSettings, ...geometry } = tool;
-    const key = JSON.stringify({ ...geometry, code: geometry.code?.trim().toUpperCase() });
+    const key = JSON.stringify(geometry);
     const svg = document.createElementNS(SVG, "svg");
     svg.classList.add("tool-shape");
     svg.setAttribute("aria-hidden", "true");
@@ -175,7 +170,7 @@ export class ToolLibraryPanel {
     if (!this.#outlinePolygon.hasAttribute("points")) this.#outlineStatus.textContent = "Loading tool outline…";
     this.#outlineTimer = setTimeout(async () => {
       try {
-        const result = await this.#engine.outline({ ...tool, code: tool.code?.trim().toUpperCase() });
+        const result = await this.#engine.outline(tool);
         this.#finishOutline(revision, undefined, result);
       } catch (error) {
         this.#finishOutline(revision, error.message);
@@ -204,6 +199,7 @@ export class ToolLibraryPanel {
   #showToolEditor(tool) {
     this.#toolName.value = tool.name;
     this.#toolStatus.textContent = "";
+    if (tool.kind === "insert") this.#showInsertSizes(tool);
     for (const panel of this.#toolEditor.querySelectorAll("[data-tool-kind]")) {
       panel.hidden = panel.dataset.toolKind !== tool.kind;
       if (!panel.hidden) {
@@ -213,7 +209,6 @@ export class ToolLibraryPanel {
         }
       }
     }
-    if (tool.kind === "insert") this.#showInsertFields(tool.code);
     this.#showCuttingSettings();
     this.#outlinePolygon.removeAttribute("points");
     this.#queueToolOutline(tool);
@@ -351,7 +346,6 @@ export class ToolLibraryPanel {
       const name = this.#toolName.value.trim();
       if (!name || name.length > 60) throw new Error("Enter a tool name of 1 to 60 characters.");
       tool = validateTool({ ...draft, ...settings, name });
-      if (tool.kind === "insert") tool.code = tool.code.trim().toUpperCase();
       tool = readTool(tool, `T${tool.number}`);
       this.#library.save(tool);
     } catch (error) {
@@ -405,28 +399,6 @@ export class ToolLibraryPanel {
     this.#toolRotation.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  #pickInsertCode() {
-    const code = this.#toolCode.value.trim().toUpperCase();
-    const shape = this.#insertShape.value;
-    if (!shape) {
-      this.#toolStatus.textContent = "Choose a supported insert shape first.";
-      return;
-    }
-    const sizes = INSERT_SIZES[shape].map(([value]) => value);
-    const size = sizes.includes(this.#insertSize.value) ? this.#insertSize.value : sizes[0];
-    const style = /^[A-Z]{3}$/.test(code.slice(1, 4)) ? code.slice(1, 4) : "CMT";
-    const savedThickness = code.slice(6, 8);
-    const validThickness = /^[A-Z0-9]{2}$/.test(savedThickness);
-    const thickness = validThickness ? savedThickness : DEFAULT_TOOLS.insert.code.slice(6, 8);
-    const radius = this.#insertRadius.value || "04";
-    const hand = code.slice(10, 11) || DEFAULT_TOOLS.insert.code.slice(10);
-    this.#toolCode.value = `${shape}${style}${size}${thickness}${radius}${hand}`;
-    this.#toolCode.dispatchEvent(new Event("input", { bubbles: true }));
-    if (!validThickness) {
-      this.#toolStatus.textContent = "The saved thickness code was invalid and has been reset to the default.";
-    }
-  }
-
   #listen() {
     const clearStatus = () => { this.#toolStatus.textContent = ""; };
     this.#newToolKind.addEventListener("change", () => {
@@ -463,9 +435,13 @@ export class ToolLibraryPanel {
       const { toolField } = target.dataset;
       if (!toolField || !this.#edit) return;
       const tool = this.#edit.tool;
-      tool[toolField] = target.type === "number" ? target.valueAsNumber : target.value;
-      if (toolField === "code") this.#showInsertFields(tool.code);
-      if (["code", "width", "diameter"].includes(toolField)) this.#showCuttingSettings();
+      tool[toolField] = target.type === "number" ? target.valueAsNumber
+        : "number" in target.dataset ? Number(target.value) : target.value;
+      if (toolField === "shape") {
+        this.#showInsertSizes(tool);
+        this.#insertSize.value = tool.edgeLength;
+      }
+      if (["shape", "edgeLength", "noseRadius", "width", "diameter"].includes(toolField)) this.#showCuttingSettings();
       this.#queueToolOutline(tool);
       clearStatus();
     });
@@ -476,9 +452,6 @@ export class ToolLibraryPanel {
     });
     byId("rotate-less").addEventListener("click", () => this.#stepToolRotation(-1));
     byId("rotate-more").addEventListener("click", () => this.#stepToolRotation(1));
-    for (const input of [this.#insertShape, this.#insertSize, this.#insertRadius]) {
-      input.addEventListener("change", () => this.#pickInsertCode());
-    }
     this.#toolName.addEventListener("input", clearStatus);
     this.#addButton.addEventListener("click", () => this.#configure());
     this.#editButton.addEventListener("click", () => this.#configure(this.#selected));

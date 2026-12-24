@@ -133,7 +133,6 @@ def turning_preview(payload, on_progress=None, stock_cache=None):
         tool, reference = make_tool(spec)
         return json.dumps({
             "outline": outline_at_reference(tool_outline(tool), reference),
-            "edgeLength": tool.edge_length,
             **({"previewRadius": insert_preview_radius(spec)} if spec["kind"] == "insert" else {}),
         }, allow_nan=False)
     if not isinstance(job.get("operations"), list):

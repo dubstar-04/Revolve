@@ -27,4 +27,8 @@ test("material library persists renames, updates the live list and reports the r
   merge.apply();
   assert.equal(library.materials.at(-1).name, first.name);
   assert.deepEqual(renames, [{}, { [first.name]: "Renamed" }, {}]);
+
+  for (const { name } of library.materials.slice(1)) library.delete(name);
+  assert.throws(() => library.delete("Renamed"), /at least one material/);
+  assert.deepEqual(library.materials.map(({ name }) => name), ["Renamed"]);
 });

@@ -31,7 +31,7 @@ profile = {
     "originZ": 0,
 }
 turning_area = {"back": -54, "front": 2, "inner": 10, "outer": 20}
-insert = {"kind": "insert", "number": 1, "code": "DCMT070204R", "rotation": 0,
+insert = {"kind": "insert", "number": 1, "shape": "D", "edgeLength": 6.35, "noseRadius": 0.4, "rotation": 0,
           "compensation": "tipTangent", "feed": 100, "spindleSpeed": 1200, "name": "Turning insert"}
 drill = {"kind": "drill", "number": 2, "diameter": 5, "length": 50, "name": "Twist drill",
          "pointAngle": 118, "feed": 50, "spindleSpeed": 800}
@@ -53,7 +53,7 @@ def outline(tool):
 
 
 assert outline({**insert, "rotation": 90}) != outline(insert)
-for tool in (insert, {**insert, "code": "RCMT060204R"}):
+for tool in (insert, {**insert, "shape": "R", "edgeLength": 6}):
     radii = []
     for angle in (0, 45, 90, 225):
         for mode in ("tipTangent", "tip", "tipCentre", "insertCentre"):
@@ -94,7 +94,7 @@ assert any(not move["rapid"] for move in positive_z_roughing["moves"])
 assert positive_z_roughing["moves"] != result["moves"]
 bored = {**profile, "bore": [[6, 0], [6, -12], [4, -12], [4, -20], [0, -20]]}
 for kind in ("roughing", "profiling"):
-    internal = preview(kind, bored, {**insert, "code": "DCMT040202R", "rotation": 135}, machiningMode="internal",
+    internal = preview(kind, bored, {**insert, "edgeLength": 3.97, "noseRadius": 0.2, "rotation": 135}, machiningMode="internal",
                        containmentArea={"back": -20, "front": 2, "inner": 0, "outer": 6})
     cuts = [move for move in internal["moves"] if not move["rapid"]]
     assert cuts and max(max(m["start"][0], m["end"][0]) for m in cuts) <= 6 + 1e-6
@@ -330,7 +330,7 @@ for mode in ("tipTangent", "tip", "tipCentre", "insertCentre"):
     compensated[mode] = preview("roughing", {**profile, "originZ": 2}, {**insert, "compensation": mode})
 tangent = compensated["tipTangent"]
 centre = compensated["tipCentre"]
-assert len(tangent["tools"][0]) > len(outline({**insert, "code": "DCMT070200R"}))
+assert len(tangent["tools"][0]) > len(outline({**insert, "noseRadius": 0}))
 assert all(data["frames"] == tangent["frames"] for data in compensated.values())
 for before, after in zip(tangent["moves"], centre["moves"], strict=True):
     assert isclose(after["end"][0] - before["end"][0], 0.4, abs_tol=1e-6)
@@ -432,7 +432,7 @@ assert sequence["frames"][0]["remainingArea"] > sequence["frames"][-1]["remainin
 completed_frames = [frame for frame in sequence["frames"] if frame["operationComplete"]]
 assert [frame["operationIndex"] for frame in completed_frames] == [0, 1]
 assert completed_frames[0]["remainingArea"] > completed_frames[1]["remainingArea"]
-round_tool = preview("roughing", tool={**insert, "code": "RCMT060204R"})
+round_tool = preview("roughing", tool={**insert, "shape": "R", "edgeLength": 6})
 assert len(round_tool["tools"][0]) > 4
 configured_rough = preview("roughing", passOffset=2.5, stockToLeave=0.5, clearance=5, feed=75)
 assert configured_rough["moves"] != result["moves"]

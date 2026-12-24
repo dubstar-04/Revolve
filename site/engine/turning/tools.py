@@ -1,11 +1,9 @@
 """Tool construction and outline geometry for LibLathe tools."""
 
 import math
-import re
 
 from liblathe.base.point import Point
 from liblathe.base.segment import Segment
-from liblathe.base.segmentgroup import SegmentGroup
 from liblathe.tool.drill import Drill
 from liblathe.tool.tool import Tool
 
@@ -41,17 +39,34 @@ def round_insert_corners(vertices, radius):
     return edges, corners[0][3]
 
 
-def compensated_insert(tool, compensation, rotation):
-    original = tool.get_segmentgroup().getSegments()
-    vertices = [(segment.start.X, segment.start.Z) for segment in original]
+# Included angle at the cutting corner of each supported ISO insert shape.
+INSERT_TIP_ANGLES = {"C": 80, "D": 55, "S": 90, "T": 60, "V": 35}
+
+
+def insert_vertices(shape, edge_length):
+    """Corners of a polygonal insert, starting at the cutting corner at the origin."""
+    tip = INSERT_TIP_ANGLES[shape]
+    # The direction of each side, measured from +Z towards -X.
+    angle = 270 - tip / 2
+    turns = (0, 2 * tip) if shape == "T" else (0, tip, 180 - tip)
+    vertices = [(0, 0)]
+    for turn in turns:
+        angle += turn
+        x, z = vertices[-1]
+        vertices.append((x - edge_length * math.sin(math.radians(angle)),
+                         z + edge_length * math.cos(math.radians(angle))))
+    return vertices
+
+
+def compensated_insert(shape, edge_length, nose_radius, compensation, rotation):
     tip = (0, 0)
-    if tool.shape == "R":
-        radius = tool.edge_length / 2
+    if shape == "R":
+        radius = edge_length / 2
         nose = centre = (0, radius)
-        edges = [((segment.start.X, segment.start.Z), (segment.end.X, segment.end.Z), segment.bulge)
-                 for segment in original]
+        edges = [((radius, radius), (-radius, radius), 1), ((-radius, radius), (radius, radius), 1)]
     else:
-        radius = tool.nose_radius
+        vertices = insert_vertices(shape, edge_length)
+        radius = nose_radius
         centre = tuple(sum(axis) / len(vertices) for axis in zip(*vertices))
         if radius:
             edges, nose = round_insert_corners(vertices, radius)
@@ -79,7 +94,7 @@ def compensated_insert(tool, compensation, rotation):
         return Point(x - tx, z - tz)
 
     # Plan all four references in the same frame so touch-off never moves the physical cut.
-    tool.segmentGroup = SegmentGroup()
+    tool = Tool()
     tool.set_tool_from_segments([
         Segment(planning_point(start), planning_point(end), bulge) for start, end, bulge in edges
     ])
@@ -133,18 +148,18 @@ def make_tool(spec):
             Segment(Point(sx - lift, sz), Point(ex - lift, ez), bulge) for (sx, sz), (ex, ez), bulge in edges
         ])
         return tool, (0, 0)
-    code = spec["code"]
-    if not re.fullmatch(r"[A-Z]{4}[A-Z0-9]{6}[RLN]", code):
-        raise ValueError("Invalid LibLathe insert code. Check the insert settings.")
-    if code[0] not in "CDRSTV":
+    shape = spec.get("shape")
+    if shape != "R" and shape not in INSERT_TIP_ANGLES:
         raise ValueError("Choose a supported C, D, R, S, T or V insert.")
+    edge_length = dimension(spec.get("edgeLength"), "Insert size", 0.1)
+    nose_radius = dimension(spec.get("noseRadius"), "Nose radius", 0)
     rotation = spec.get("rotation")
     if type(rotation) not in (int, float) or not 0 <= rotation <= 360:
         raise ValueError("Tool rotation must be between 0 and 360 degrees.")
     compensation = spec.get("compensation")
     if compensation not in ("tipTangent", "tip", "tipCentre", "insertCentre"):
         raise ValueError("Choose Tip Tangent, Tip, Tip centre, or Insert centre compensation.")
-    return compensated_insert(Tool(code), compensation, rotation)
+    return compensated_insert(shape, edge_length, nose_radius, compensation, rotation)
 
 
 def tool_outline(tool):
@@ -187,7 +202,7 @@ def insert_preview_radius(spec):
         outline = outline_at_reference(tool_outline(tool), reference)
         extent = max(math.hypot(x, z) for x, z in outline)
         if mode == "tipCentre":
-            nose_radius = tool.edge_length / 2 if tool.shape == "R" else tool.nose_radius
+            nose_radius = spec["edgeLength"] / 2 if spec["shape"] == "R" else spec["noseRadius"]
             # The tangent reference is at most sqrt(2) nose radii from the nose centre.
             extent += math.sqrt(2) * nose_radius
         radii.append(extent)

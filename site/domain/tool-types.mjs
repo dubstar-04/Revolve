@@ -18,7 +18,7 @@ export const INSERT_COMPENSATIONS = {
 };
 
 export const DEFAULT_TOOLS = {
-  insert: { kind: "insert", code: "DCMT070204R", rotation: 0, compensation: "tipTangent", load: 50 },
+  insert: { kind: "insert", shape: "D", edgeLength: 6.35, noseRadius: 0.4, rotation: 0, compensation: "tipTangent", load: 50 },
   groove: { kind: "groove", width: 2, reach: 12, nosePosition: "left", load: 50 },
   drill: { kind: "drill", diameter: 5, length: 50, pointAngle: 118, load: 50 },
   thread: { kind: "thread", profileAngle: 60, width: 8, tipRadius: 0.05, feed: 0.1, spindleSpeed: 500 },
