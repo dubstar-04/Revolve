@@ -570,8 +570,10 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 #library-status:empty, #library-action-status:empty, #tool-status:empty, #postprocessor-list-status:empty, #material-list-status:empty { display: none; }
 #tool-editor .tool-inline-choice:not([hidden]) { display: flex; align-items: center; gap: .4rem; }
 .tool-inline-choice input { width: auto; }
-#tool-load .hint { margin: .25rem 0 0; }
-#tool-load .hint:empty { display: none; }
+#tool-load { padding: 0; border: 0; background: none; accent-color: var(--part); }
+.range-scale { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--muted); }
+#tool-load-hint { margin: .25rem 0 0; }
+#tool-load-hint:empty { display: none; }
 .postprocessor-body :is(input:not([type="checkbox"], [type="radio"], [hidden]), textarea):where(:not(.boolean-choice-options input)) { display: block; }
 /* Every G-code field shares one look: monospace, one line high by default, growing with its content instead of a resize grip. */
 .postprocessor-body :is(textarea, input[data-command]:not([type="number"])) { font-family: var(--font-mono); line-height: 1.4; }

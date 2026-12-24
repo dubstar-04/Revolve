@@ -4,6 +4,7 @@
     "notes": [
       "Materials are now set by a group and a machinability percentage instead of cutting ranges.",
       "Feeds are calculated from the insert nose radius, insert width or drill diameter.",
+      "A Machine load slider fills in feed and speed as you drag from Light to Heavy.",
       "Postprocessors no longer have a separate controller label.",
       "Tool change commands always use the tool number as the offset number.",
       "Leave a postprocessor command blank to omit it. A blank surface speed, threading or coolant command means the feature is not available.",

@@ -241,7 +241,7 @@ export class ToolLibraryPanel {
     speedMode.disabled = inherited || fixedRpm;
     const { reason } = calculateCutting(tool, material, 0);
     this.#load.disabled = !!reason;
-    for (const option of this.#load.elements) option.checked = false;
+    this.#load.value = 50;
     byId("tool-load-hint").textContent = reason ?? "";
   }
 
@@ -420,14 +420,15 @@ export class ToolLibraryPanel {
       this.#setDraft({ ...DEFAULT_TOOLS[this.#newToolKind.value], id, number, name });
     });
     this.#toolMaterial.addEventListener("change", () => this.#showCuttingSettings());
-    this.#load.addEventListener("change", ({ target }) => {
+    this.#load.addEventListener("input", () => {
       const material = this.#toolMaterial.value;
-      const { settings } = calculateCutting(this.#edit.tool, material, Number(target.value));
+      const load = this.#load.valueAsNumber;
+      const { settings } = calculateCutting(this.#edit.tool, material, load / 100);
       if (!settings) return;
       this.#edit.cutting[material] = settings;
       delete this.#edit.previousSpeeds[material];
       this.#showCuttingSettings();
-      target.checked = true;
+      this.#load.value = load;
       clearStatus();
     });
     this.#useDefault.addEventListener("change", () => {
@@ -455,6 +456,7 @@ export class ToolLibraryPanel {
       input.addEventListener("input", () => {
         const field = input === this.#feed ? "feed" : this.#speedMode.value;
         this.#edit.cutting[this.#toolMaterial.value][field] = input.valueAsNumber;
+        this.#load.value = 50;
         clearStatus();
       });
     }

@@ -131,15 +131,11 @@
         <label id="tool-use-default-label" class="tool-inline-choice" hidden>
           <input id="tool-use-default" type="checkbox"> Use default settings
         </label>
-        <fieldset id="tool-load" class="boolean-choice" aria-describedby="tool-load-hint">
-          <legend>Calculate for machine load</legend>
-          <div class="boolean-choice-options">
-            <label><input type="radio" name="tool-load" value="0"> Light</label>
-            <label><input type="radio" name="tool-load" value="0.5"> Medium</label>
-            <label><input type="radio" name="tool-load" value="1"> Heavy</label>
-          </div>
-          <p id="tool-load-hint" class="hint"></p>
-        </fieldset>
+        <label title="Drag to fill in feed and speed for the material.&#10;Light: gentle cuts.&#10;Heavy: aggressive cuts.">Machine load
+          <input id="tool-load" type="range" min="0" max="100" step="10" value="50" aria-describedby="tool-load-hint">
+        </label>
+        <div class="range-scale" aria-hidden="true"><span>Light</span><span>Heavy</span></div>
+        <p id="tool-load-hint" class="hint"></p>
         <label>Speed mode <select id="tool-speed-mode">
           <option value="spindleSpeed">Fixed RPM</option>
           <option value="surfaceSpeed">Constant surface speed</option>
