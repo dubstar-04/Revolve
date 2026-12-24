@@ -22,8 +22,9 @@ const atLoad = ([light, medium, heavy], load) => (load < 0.5
 // The tool dimension that sets the feed, or an explanation when it is missing.
 function feedSize(tool) {
   if (tool.kind === "insert") {
-    const radius = tool.noseRadius;
-    if (!Number.isFinite(radius)) return { reason: "Choose a nose radius to calculate feeds and speeds." };
+    // A round insert cuts with its whole edge, so its radius is half its size.
+    const radius = tool.shape === "R" ? tool.edgeLength / 2 : tool.noseRadius;
+    if (!Number.isFinite(radius)) return { reason: "Choose an insert size and nose radius to calculate feeds and speeds." };
     // Small and very large nose radii would give unusable feeds.
     const size = Math.min(Math.max(radius, 0.2), 0.8);
     // Rounded down so the rounded feed stays within the limit.

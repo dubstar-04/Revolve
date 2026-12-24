@@ -65,5 +65,6 @@ test("feeds and speeds come from machinability, load and tool size", () => {
   assert.ok(calculateCutting(insert, "", 0.5).reason);
   assert.equal(calculateCutting({ ...insert, noseRadius: 0.03 }, "Steel", 1).settings.feed, 0.01);
   assert.match(calculateCutting({ ...insert, noseRadius: 0 }, "Steel", 0.5).reason, /too sharp/);
+  assert.equal(calculateCutting({ ...insert, shape: "R", edgeLength: 6, noseRadius: 0 }, "Aluminium", 1).settings.feed, 0.4);
   assert.match(calculateCutting({ kind: "insert", shape: "D" }, "Steel", 0.5).reason, /nose radius/);
 });

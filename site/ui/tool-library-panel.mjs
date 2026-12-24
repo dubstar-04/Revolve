@@ -441,7 +441,7 @@ export class ToolLibraryPanel {
         this.#showInsertSizes(tool);
         this.#insertSize.value = tool.edgeLength;
       }
-      if (["noseRadius", "width", "diameter"].includes(toolField)) this.#showCuttingSettings();
+      if (["shape", "edgeLength", "noseRadius", "width", "diameter"].includes(toolField)) this.#showCuttingSettings();
       this.#queueToolOutline(tool);
       clearStatus();
     });
