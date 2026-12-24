@@ -25,8 +25,12 @@ function feedSize(tool) {
   if (tool.kind === "insert") {
     const radius = insertNoseRadius(tool.code);
     if (radius === undefined) return { reason: "Enter a valid insert code to calculate feeds and speeds." };
-    // Sharp and very large nose radii would give unusable feeds.
-    return { size: Math.min(Math.max(radius, 0.2), 0.8) };
+    // Small and very large nose radii would give unusable feeds.
+    const size = Math.min(Math.max(radius, 0.2), 0.8);
+    // Rounded down so the rounded feed stays within the limit.
+    const maximumFeed = Math.floor(MAX_FEED_PER_NOSE_RADIUS * Math.min(radius, size) * 100 + 1e-9) / 100;
+    if (maximumFeed < 0.01) return { reason: "This insert is too sharp to calculate a feed. Enter feed and speed." };
+    return { size, maximumFeed };
   }
   const [field, label] = tool.kind === "groove" ? ["width", "an insert width"] : ["diameter", "a drill diameter"];
   return tool[field] >= 0.1 ? { size: tool[field] } : { reason: `Enter ${label} to calculate feeds and speeds.` };
@@ -40,16 +44,15 @@ export function calculateCutting(tool, material, load) {
   if (tool.kind === "thread") return { reason: "Threading speed depends on the thread diameter. Set the RPM by hand." };
   const data = MATERIALS.find(({ name }) => name === material);
   if (!data) return { reason: "Choose a material to calculate feeds and speeds." };
-  const { size, reason } = feedSize(tool);
+  const { size, maximumFeed = Infinity, reason } = feedSize(tool);
   if (reason) return { reason };
   const { reference, maximum } = SPEED[tool.kind];
   // The cap applies at heavy load so lighter loads still run slower.
   const speed = Math.min(reference * data.machinability / 100, maximum / SPEED_LOAD[2]) * atLoad(SPEED_LOAD, load);
-  let feed = atLoad(FEED_PER_MM[tool.kind], load) * size * GROUP_FEED[data.group];
-  if (tool.kind === "insert") feed = Math.min(feed, MAX_FEED_PER_NOSE_RADIUS * size);
-  if (tool.kind !== "drill") return { settings: { feed: feedPerRev(feed), surfaceSpeed: Math.round(speed) } };
+  const feed = Math.min(feedPerRev(atLoad(FEED_PER_MM[tool.kind], load) * size * GROUP_FEED[data.group]), maximumFeed);
+  if (tool.kind !== "drill") return { settings: { feed, surfaceSpeed: Math.round(speed) } };
   const rpm = (1000 * speed) / (Math.PI * tool.diameter);
-  return { settings: { feed: feedPerRev(feed), spindleSpeed: Math.max(10, Math.round(rpm / 10) * 10) } };
+  return { settings: { feed, spindleSpeed: Math.max(10, Math.round(rpm / 10) * 10) } };
 }
 
 // The feed and speed a tool runs at for a material. Typed values replace the calculated ones.
