@@ -63,5 +63,7 @@ test("feeds and speeds come from machinability, load and tool size", () => {
   assert.deepEqual(calculateCutting({ kind: "drill", diameter: 10 }, "Steel", 0.5).settings, { feed: 0.1, spindleSpeed: 670 });
   assert.ok(calculateCutting({ kind: "thread" }, "Steel", 0.5).reason);
   assert.ok(calculateCutting(insert, "", 0.5).reason);
+  assert.deepEqual(calculateCutting({ ...insert, code: " dcmt070204r " }, "Steel", 0.5).settings,
+    calculateCutting(insert, "Steel", 0.5).settings);
   assert.match(calculateCutting({ kind: "insert", code: "DCMT" }, "Steel", 0.5).reason, /insert code/);
 });

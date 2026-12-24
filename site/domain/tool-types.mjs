@@ -46,3 +46,9 @@ export const NOSE_RADII = [
   ["00", 0], ["V3", 0.03], ["V5", 0.05],
   ..."01 02 04 08 12 16 20 24 28 32".split(" ").map((code) => [code, Number(code) / 10]),
 ];
+
+// The nose radius (mm) set by an ISO insert code, or undefined when the code does not give one.
+export const insertNoseRadius = (code) => {
+  const radius = code?.trim().toUpperCase().slice(8, 10);
+  return NOSE_RADII.find(([value]) => value === radius)?.[1];
+};

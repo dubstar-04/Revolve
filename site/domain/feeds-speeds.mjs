@@ -1,5 +1,5 @@
 import { MATERIALS } from "./material.mjs";
-import { NOSE_RADII } from "./tool-types.mjs";
+import { insertNoseRadius } from "./tool-types.mjs";
 
 // Medium load gives a safe starting point; heavy load reaches the middle of typical catalogue ranges.
 // Cutting speed (m/min) at 100% machinability, and the most each tool type should run at under heavy load.
@@ -23,7 +23,7 @@ const atLoad = ([light, medium, heavy], load) => (load < 0.5
 // The tool dimension that sets the feed, or an explanation when it is missing.
 function feedSize(tool) {
   if (tool.kind === "insert") {
-    const radius = NOSE_RADII.find(([code]) => code === tool.code?.slice(8, 10))?.[1];
+    const radius = insertNoseRadius(tool.code);
     if (radius === undefined) return { reason: "Enter a valid insert code to calculate feeds and speeds." };
     // Sharp and very large nose radii would give unusable feeds.
     return { size: Math.min(Math.max(radius, 0.2), 0.8) };
