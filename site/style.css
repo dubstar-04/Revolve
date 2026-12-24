@@ -662,7 +662,6 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
-.machining-toolpaths { opacity: .2; }
 .svg-part-interior { fill: color-mix(in srgb, var(--part) 30%, var(--canvas)); pointer-events: none; }
 .svg-bore-edge { stroke: var(--part); stroke-width: 1; stroke-dasharray: 4 4; opacity: .4; pointer-events: none; }
 .svg-part-edge { fill: none; stroke: var(--part); stroke-width: 2; }
