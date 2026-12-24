@@ -56,7 +56,8 @@ export class MaterialLibraryPanel {
 
   #updateSelection(material) {
     this.#selected = material;
-    this.#editButton.disabled = this.#deleteButton.disabled = !material;
+    this.#editButton.disabled = !material;
+    this.#deleteButton.disabled = !material || this.#library.materials.length <= 1;
   }
 
   #showTable(selectName = this.#selected?.name, message = "") {
