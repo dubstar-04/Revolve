@@ -61,16 +61,15 @@ export class MaterialLibraryPanel {
 
   #showTable(selectName = this.#selected?.name, message = "") {
     const { materials } = this.#library;
-    const inUse = (material) => material.name === this.#getStockMaterial();
     this.#updateSelection(materials.find(({ name }) => name === selectName));
     renderSelectableRows(this.#body, materials, {
       group: "material-selection",
       columns: [
-        { render: (material) => material.name, detail: (material) => inUse(material) ? "In use" : "", primary: true },
+        { render: (material) => material.name, primary: true },
         { render: (material) => MATERIAL_GROUPS[material.group], className: "library-meta" },
         { render: (material) => `${material.machinability}%`, className: "library-meta" },
       ],
-      label: (material) => `${material.name}${inUse(material) ? " (in use)" : ""}`,
+      label: (material) => material.name,
       isSelected: (material) => material === this.#selected,
       onSelect: (material) => this.#updateSelection(material),
       onOpen: (material) => this.#configure(material, false),
