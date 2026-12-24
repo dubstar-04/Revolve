@@ -32,6 +32,9 @@ function feedSize(tool) {
   return tool[field] >= 0.1 ? { size: tool[field] } : { reason: `Enter ${label} to calculate feeds and speeds.` };
 }
 
+// The speed field calculated for a tool: drills always run at a fixed RPM.
+export const calculatedSpeedField = (kind) => (kind === "drill" ? "spindleSpeed" : "surfaceSpeed");
+
 // Returns cutting settings for a load from 0 (light) to 1 (heavy), or an explanation when none can be calculated.
 export function calculateCutting(tool, material, load) {
   if (tool.kind === "thread") return { reason: "Threading speed depends on the thread diameter. Set the RPM by hand." };
@@ -47,4 +50,18 @@ export function calculateCutting(tool, material, load) {
   if (tool.kind !== "drill") return { settings: { feed: feedPerRev(feed), surfaceSpeed: Math.round(speed) } };
   const rpm = (1000 * speed) / (Math.PI * tool.diameter);
   return { settings: { feed: feedPerRev(feed), spindleSpeed: Math.max(10, Math.round(rpm / 10) * 10) } };
+}
+
+// The feed and speed a tool runs at for a material. Typed values replace the calculated ones.
+export function cuttingSettings(tool, material) {
+  if (tool.kind === "thread") return { feed: tool.feed, spindleSpeed: tool.spindleSpeed };
+  const typed = tool.materialSettings?.[material] ?? {};
+  const { settings: calculated = {}, reason } = calculateCutting(tool, material, tool.load / 100);
+  const speed = ["spindleSpeed", "surfaceSpeed"].find((field) => Object.hasOwn(typed, field))
+    ?? calculatedSpeedField(tool.kind);
+  const settings = { feed: typed.feed ?? calculated.feed, [speed]: typed[speed] ?? calculated[speed] };
+  if (!Number.isFinite(settings.feed) || !Number.isFinite(settings[speed])) {
+    throw new Error(reason ?? `Enter a spindle speed for ${material}.`);
+  }
+  return settings;
 }

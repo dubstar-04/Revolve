@@ -5,7 +5,7 @@ import { applyJobSetup } from "../site/domain/job.mjs";
 
 test("job setup applies one clearance and caps generated spindle speed", () => {
   const operation = { kind: "roughing", clearance: 8 };
-  const tool = { spindleSpeed: 1200 };
+  const tool = { kind: "thread", feed: 0.1, spindleSpeed: 1200 };
   const result = applyJobSetup(operation, tool, {
     clearance: "2.5", maxSpindleSpeed: "900",
   });
@@ -21,7 +21,7 @@ test("job setup applies one clearance and caps generated spindle speed", () => {
 
 test("job setup rejects missing clearance and invalid spindle limits", () => {
   const operation = { kind: "roughing", clearance: 3 };
-  const tool = { spindleSpeed: 1200 };
+  const tool = { kind: "thread", feed: 0.1, spindleSpeed: 1200 };
 
   assert.throws(() => applyJobSetup(operation, tool, {
     clearance: "", maxSpindleSpeed: "",
@@ -34,19 +34,21 @@ test("job setup rejects missing clearance and invalid spindle limits", () => {
   }), /at least 0.1 mm/);
 });
 
-test("stock material selects its cutting preset without mixing speed modes", () => {
+test("typed feeds and speeds replace calculated values for their material", () => {
   const operation = { kind: "roughing" };
   const job = { clearance: "3", maxSpindleSpeed: "1800" };
   const tool = {
-    kind: "insert", feed: 100, spindleSpeed: 1200,
-    materialSettings: { Aluminium: { feed: 180, surfaceSpeed: 200 }, Steel: { feed: 80, spindleSpeed: 2000 } },
+    kind: "insert", code: "DCMT070204R", load: 50,
+    materialSettings: { Aluminium: { surfaceSpeed: 200 }, Steel: { feed: 0.1, spindleSpeed: 2000 }, Brass: { spindleSpeed: Number.NaN } },
   };
   assert.deepEqual(applyJobSetup(operation, tool, job, "Aluminium").tool,
-    { kind: "insert", feed: 180, surfaceSpeed: 200, maxSpindleSpeed: 1800 });
+    { kind: "insert", code: "DCMT070204R", feed: 0.16, surfaceSpeed: 200, maxSpindleSpeed: 1800 });
   assert.deepEqual(applyJobSetup(operation, tool, job, "Steel").tool,
-    { kind: "insert", feed: 80, spindleSpeed: 1800 });
-  assert.deepEqual(applyJobSetup(operation, tool, job, "PTFE").tool,
-    { kind: "insert", feed: 100, spindleSpeed: 1200 });
+    { kind: "insert", code: "DCMT070204R", feed: 0.1, spindleSpeed: 1800 });
+  assert.deepEqual(applyJobSetup(operation, tool, job, "Stainless steel").tool,
+    { kind: "insert", code: "DCMT070204R", ...calculateCutting(tool, "Stainless steel", 0.5).settings, maxSpindleSpeed: 1800 });
+  assert.throws(() => applyJobSetup(operation, tool, job, "Brass"), /Enter a spindle speed/);
+  assert.throws(() => applyJobSetup(operation, tool, job, ""), /Choose a material/);
 });
 
 test("feeds and speeds come from machinability, load and tool size", () => {

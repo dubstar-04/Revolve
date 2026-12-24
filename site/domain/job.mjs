@@ -1,3 +1,5 @@
+import { cuttingSettings } from "./feeds-speeds.mjs";
+
 export function applyJobSetup(operation, tool, jobDetails, material = "") {
   const clearanceText = jobDetails.clearance.trim();
   const clearance = clearanceText === "" ? Number.NaN : Number(clearanceText);
@@ -6,13 +8,13 @@ export function applyJobSetup(operation, tool, jobDetails, material = "") {
     throw new Error(`Job clearance must be at least ${minimumClearance} mm for ${operation.kind}.`);
   }
 
-  const { materialSettings, feed, spindleSpeed, surfaceSpeed, ...geometry } = tool;
-  const settings = materialSettings?.[material] ?? { feed, spindleSpeed, surfaceSpeed };
+  const { materialSettings, load, feed, spindleSpeed, surfaceSpeed, ...geometry } = tool;
   const maximumText = jobDetails.maxSpindleSpeed.trim();
   const maximum = maximumText === "" ? undefined : Number(maximumText);
   if (maximum !== undefined && (!Number.isSafeInteger(maximum) || maximum < 1)) {
     throw new Error("Maximum spindle speed must be a positive whole number of RPM.");
   }
+  const settings = cuttingSettings(tool, material);
 
   return {
     operation: { ...operation, clearance },

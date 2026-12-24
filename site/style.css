@@ -568,8 +568,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 #libraries-status { margin: .5rem .75rem 0; }
 #libraries-status:empty { display: none; }
 #library-status:empty, #library-action-status:empty, #tool-status:empty, #postprocessor-list-status:empty, #material-list-status:empty { display: none; }
-#tool-editor .tool-inline-choice:not([hidden]) { display: flex; align-items: center; gap: .4rem; }
-.tool-inline-choice input { width: auto; }
 #tool-load { padding: 0; border: 0; background: none; accent-color: var(--part); }
 .range-scale { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--muted); }
 #tool-load-hint { margin: .25rem 0 0; }

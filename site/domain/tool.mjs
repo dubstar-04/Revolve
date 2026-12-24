@@ -49,6 +49,15 @@ function projectNumber(value, label) {
   return value;
 }
 
+// Values typed for one material; any that are left out are calculated.
+function readTypedSettings(value, label) {
+  if (Object.hasOwn(value, "spindleSpeed") && Object.hasOwn(value, "surfaceSpeed")) {
+    throw new Error(`${label} must specify either spindle speed or surface speed, not both.`);
+  }
+  return Object.fromEntries(["feed", "spindleSpeed", "surfaceSpeed"].filter((field) => Object.hasOwn(value, field))
+    .map((field) => [field, projectNumber(value[field], `${label} ${field}`)]));
+}
+
 function readCuttingSettings(value, label) {
   const speed = Object.hasOwn(value, "surfaceSpeed") ? "surfaceSpeed" : "spindleSpeed";
   if (speed === "surfaceSpeed" && Object.hasOwn(value, "spindleSpeed")) {
@@ -60,14 +69,20 @@ function readCuttingSettings(value, label) {
   };
 }
 
+const CUTTING_LIMITS = [
+  ["feed", 0.01, "Feed (mm/rev)"], ["surfaceSpeed", 0.1, "Surface speed (m/min)"], ["spindleSpeed", 1, "Spindle speed (RPM)"],
+];
+
+// Checks the values present in `settings`.
 function validateCuttingSettings(settings, kind, prefix = "") {
-  const css = Object.hasOwn(settings, "surfaceSpeed");
-  if (css && FIXED_RPM_TOOLS.includes(kind)) throw new Error(`${prefix}${TOOL_TYPES[kind]} tools require fixed RPM.`);
-  for (const [value, minimum, label] of [
-    [settings.feed, 0.01, "Feed (mm/rev)"],
-    css ? [settings.surfaceSpeed, 0.1, "Surface speed (m/min)"] : [settings.spindleSpeed, 1, "Spindle speed (RPM)"],
-  ]) {
-    if (!Number.isFinite(value) || value < minimum) throw new Error(`${prefix}${label} must be at least ${minimum}.`);
+  if (Object.hasOwn(settings, "surfaceSpeed") && FIXED_RPM_TOOLS.includes(kind)) {
+    throw new Error(`${prefix}${TOOL_TYPES[kind]} tools require fixed RPM.`);
+  }
+  for (const [field, minimum, label] of CUTTING_LIMITS) {
+    const value = settings[field];
+    if (Object.hasOwn(settings, field) && !(value >= minimum)) {
+      throw new Error(`${prefix}${label} must be at least ${minimum}.`);
+    }
   }
 }
 
@@ -89,14 +104,15 @@ export function readTool(value, label) {
   if (tool.kind === "insert" && (typeof compensation !== "string" || !Object.hasOwn(INSERT_COMPENSATIONS, compensation))) {
     throw new Error(`${label} compensation must be Tip Tangent, Tip, Tip centre, or Insert centre.`);
   }
-  const settings = readCuttingSettings(tool, label);
+  const thread = tool.kind === "thread";
+  const settings = thread ? readCuttingSettings(tool, label) : {};
   if (Object.hasOwn(settings, "surfaceSpeed")) validateCuttingSettings(settings, tool.kind, `${label}: `);
-  const materialSettings = tool.materialSettings === undefined ? [] : Object.entries(
+  const materialSettings = thread || tool.materialSettings === undefined ? [] : Object.entries(
     projectRecord(tool.materialSettings, `${label} material settings`),
-  ).map(([material, value]) => {
-    const cutting = readCuttingSettings(projectRecord(value, material), `${label} for ${material}`);
-    validateCuttingSettings(cutting, tool.kind, `${material}: `);
-    return [material, cutting];
+  ).flatMap(([material, value]) => {
+    const typed = readTypedSettings(projectRecord(value, material), `${label} for ${material}`);
+    validateCuttingSettings(typed, tool.kind, `${material}: `);
+    return Object.keys(typed).length ? [[material, typed]] : [];
   });
   return {
     ...(id === undefined ? {} : { id }),
@@ -108,13 +124,17 @@ export function readTool(value, label) {
     ...Object.fromEntries(fields.map((field) => [
       field, projectNumber(tool[field], `${label} ${field}`),
     ])),
-    ...settings,
+    ...(thread ? settings : { load: tool.load === undefined ? 50 : projectNumber(tool.load, `${label} machine load`) }),
     ...(materialSettings.length ? { materialSettings: Object.fromEntries(materialSettings) } : {}),
   };
 }
 
 export function validateTool(tool) {
-  validateCuttingSettings(tool, tool.kind, "Default: ");
+  if (tool.kind === "thread") {
+    validateCuttingSettings({ feed: tool.feed, spindleSpeed: tool.spindleSpeed }, tool.kind);
+  } else if (!Number.isInteger(tool.load) || tool.load < 0 || tool.load > 100) {
+    throw new Error("Machine load must be a whole number from 0 to 100.");
+  }
   for (const [material, settings] of Object.entries(tool.materialSettings ?? {})) {
     validateCuttingSettings(settings, tool.kind, `${material}: `);
   }
