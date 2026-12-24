@@ -141,7 +141,7 @@ export class MaterialLibraryPanel {
   #confirmDelete() {
     if (!this.#selected) return;
     const { name } = this.#selected;
-    const stock = name === this.#getStockMaterial() ? " The current project's stock material will be cleared." : "";
+    const stock = name === this.#getStockMaterial() ? " The current project will use the first material instead." : "";
     this.#showAction(`Delete ${name}?`, `Tool presets for ${name} will also be removed.${stock}`, () => {
       try {
         this.#library.delete(name);

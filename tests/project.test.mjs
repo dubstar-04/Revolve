@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { STOCK_MATERIALS } from "../site/domain/material.mjs";
 import { OPERATION_TYPES } from "../site/domain/operation-types.mjs";
 import { DEFAULT_GRBLHAL_POSTPROCESSOR } from "../site/domain/postprocessor.mjs";
 import { createProject, DEFAULT_JOB_DETAILS, PROJECT_FORMAT, readProject } from "../site/domain/project.mjs";
@@ -118,7 +119,7 @@ test("current projects round-trip through the pure project boundary", () => {
   assert.throws(() => readProject({ ...project, jobDetails: { ...jobDetails, name: [] } }),
     /Job name must be text/);
   const missing = readProject({ ...project, stock: { ...project.stock, material: "Cast iron" } });
-  assert.equal(missing.stock.material, "");
+  assert.equal(missing.stock.material, STOCK_MATERIALS[0]);
   assert.equal(missing.missingMaterial, "Cast iron");
   assert.throws(() => readProject({
     ...project, stock: { ...project.stock, material: null },
@@ -158,7 +159,7 @@ test("projects validate and preserve Chamfer, Thread, and Part-off settings", ()
     postprocessorId: DEFAULT_GRBLHAL_POSTPROCESSOR.id,
     branches: { job: true, part: true, operations: true },
     selected: { node: "operation", index: 0 },
-    stock: { diameter: "40", length: "80", material: "" },
+    stock: { diameter: "40", length: "80", material: "Steel" },
     originMode: "stock",
     originOffset: "0",
     part: { frontZ: 0, sections: [{ length: "40", start: "26", end: "" }] },

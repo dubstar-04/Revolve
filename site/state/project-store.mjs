@@ -1,8 +1,9 @@
+import { STOCK_MATERIALS } from "../domain/material.mjs";
 import { DEFAULT_JOB_DETAILS } from "../domain/project.mjs";
 import { Store } from "./store.mjs";
 
 function initialProjectState() {
-  const stock = { diameter: "25", length: "50", material: "" };
+  const stock = { diameter: "25", length: "50", material: STOCK_MATERIALS[0] ?? "" };
   const part = { sections: [{ length: "40", start: "20", end: "" }], frontZ: -10 };
   return {
     selection: undefined,

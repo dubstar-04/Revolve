@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { STOCK_MATERIALS } from "../site/domain/material.mjs";
 import { Store } from "../site/state/store.mjs";
 import { ProjectStore } from "../site/state/project-store.mjs";
 
@@ -24,7 +25,7 @@ test("project store applies edits immutably and resets to a fresh project", () =
   store.reset();
   const original = store.getState();
 
-  assert.deepEqual(original.stock, { diameter: "25", length: "50", material: "" });
+  assert.deepEqual(original.stock, { diameter: "25", length: "50", material: STOCK_MATERIALS[0] });
   assert.deepEqual(original.part, { sections: [{ length: "40", start: "20", end: "" }], frontZ: -10 });
   assert.deepEqual(original.operations, []);
 
