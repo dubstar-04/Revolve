@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.5.1",
+    "notes": [
+      "Toolpaths are easier to see over the machined stock.",
+      "The current move is highlighted during simulation."
+    ]
+  },
+  {
     "version": "0.5.0",
     "notes": [
       "Set insert tools by shape, size and nose radius."

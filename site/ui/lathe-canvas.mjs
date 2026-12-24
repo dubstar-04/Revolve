@@ -209,7 +209,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const index = Math.min(Math.floor(position), simulation.moves.length - 1);
     const move = simulation.moves[index];
     if (position < simulation.moves.length) {
-      activePath = `<path class="${move.rapid ? "svg-rapid" : "svg-feed"}" d="M${pair(move.start)} L${pair(move.end)}"/>`;
+      activePath = `<path class="${move.rapid ? "svg-rapid" : "svg-feed"} svg-active-move" d="M${pair(move.start)} L${pair(move.end)}"/>`;
     }
     const amount = Math.min(1, position - index);
     const location = position >= simulation.moves.length ? move.end : [
@@ -494,10 +494,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <g clip-path="url(#section-profile-clip)">${sectionTargets}</g>
     <line class="svg-axis-line svg-axis-z" x1="20" y1="${y(0)}" x2="${width - 20}" y2="${y(0)}"/>
     <line class="svg-axis-line svg-axis-x" x1="${x(originZ)}" y1="18" x2="${x(originZ)}" y2="${height - 18}"/>
-    ${editingPart ? "" : `<g${showMachinedProfile ? ' class="machining-toolpaths"' : ""}>
-      <path class="svg-rapid" d="${motion(true)}"/>
-      <path class="svg-feed" d="${motion(false)}"/>
-    </g>${activePath}`}
+    ${editingPart ? "" : `<path class="svg-rapid" d="${motion(true)}"/>
+    <path class="svg-feed" d="${motion(false)}"/>${activePath}`}
     ${toolGraphic}
     <g class="svg-datum" transform="translate(${x(originZ)} ${y(0)})" aria-label="Origin datum">
       <circle r="10" fill="var(--canvas)" stroke="var(--text)" stroke-width="2.5"/>
