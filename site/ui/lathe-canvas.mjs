@@ -467,6 +467,17 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       </g>
     </g>`;
   }).join("") : "";
+  const partFront = x(spans[0].start[1]), partBack = x(spans.at(-1).end[1]);
+  const partWidest = Math.max(...spans.flatMap(({ start, end }) => [start[0], end[0]]));
+  const flipControl = partEditing ? `<g class="section-control section-control-flip" data-section-action="flip"
+      tabindex="0" role="button" aria-label="Flip part" aria-disabled="false">
+    <title>Flip part end for end.&#10;The part front stays in place.</title>
+    <g transform="translate(${(partFront + partBack) / 2} ${Math.min(height - 20, y(partWidest) + 28)})">
+      <circle class="section-control-circle" r="13"/>
+      <path class="section-control-mark" d="M0 -7V7" stroke-dasharray="2 2"/>
+      <path class="section-control-fill" d="M-3 -5L-8 0L-3 5ZM3 -5L8 0L3 5Z"/>
+    </g>
+  </g>` : "";
 
   drawingLayer.innerHTML = `
     <defs>
@@ -510,7 +521,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <g class="diameter-alignment" aria-hidden="true">${guides}</g>
     <g class="svg-dimensions" aria-hidden="true">${dimensions}</g>
     <g>${handles}${primaryZHandle}</g>
-    <g class="section-controls">${sectionControls}</g>
+    <g class="section-controls">${sectionControls}${flipControl}</g>
     <g clip-path="url(#section-profile-clip)">${joints}</g>
     ${partEditing ? '<g class="section-split-preview" aria-hidden="true"></g>' : ""}
     ${containment}`;

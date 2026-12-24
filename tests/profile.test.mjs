@@ -6,7 +6,7 @@ import {
 import { createProfile } from "../site/domain/profile.mjs";
 import {
   dragDiameter, dragFront, dragInternalDiameter, dragLength, dragPart, dragStockDiameter, dragStockLength,
-  insertPrimitive, sectionTaperAngle, snapToBoundary, splitSection,
+  flipSections, insertPrimitive, sectionTaperAngle, snapToBoundary, splitSection,
 } from "../site/domain/section.mjs";
 
 const sections = [
@@ -311,4 +311,18 @@ test("splitting a tapered section preserves its outer and bore slopes and its en
   deepEqual(after.points.filter(([, z]) => z !== -7), before.points);
   deepEqual(after.internalContours[0].filter(([, z]) => z !== -7), before.internalContours[0]);
   throws(() => splitSection(parts, 0, 19.95), /at least 0.1 mm on each side/);
+});
+
+test("flipping the part mirrors its outline, bore and corners about its middle", () => {
+  const chamfer = { type: "chamfer", size: "1" };
+  const parts = [
+    { length: "10", start: "30", end: "", startCorner: chamfer, innerStart: "", innerEnd: "8" },
+    { length: "15", start: "20", end: "26", innerStart: "8", innerEndCorner: chamfer },
+    { length: "5", start: "36", end: "" },
+  ];
+  const mirror = (points) => points.map(([radius, z]) => [radius, -30 - z]).reverse();
+  const before = createProfile(parts, "40", "50");
+  const after = createProfile(flipSections(parts), "40", "50");
+  deepEqual(after.points, mirror(before.points));
+  deepEqual(after.internalContours, before.internalContours.map(mirror));
 });

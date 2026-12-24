@@ -245,3 +245,23 @@ export function deleteSection(sections, index) {
   }
   return updated;
 }
+
+// Turns the part end for end: the back section becomes the front and each section's start and end swap.
+export function flipSections(sections) {
+  return sections.toReversed().map((section) => {
+    const { length, start, end, innerStart, innerEnd } = section;
+    const flipped = end.trim() ? { length, start: end, end: start } : { length, start, end };
+    if (innerEnd?.trim()) {
+      // A blank internal start is a closed end, so it stays closed as the new internal end.
+      flipped.innerStart = innerEnd;
+      flipped.innerEnd = innerStart?.trim() || "0";
+    } else {
+      if (innerStart !== undefined) flipped.innerStart = innerStart;
+      if (innerEnd !== undefined) flipped.innerEnd = innerEnd;
+    }
+    for (const [from, to] of [["start", "end"], ["end", "start"], ["innerStart", "innerEnd"], ["innerEnd", "innerStart"]]) {
+      if (section[`${from}Corner`]) flipped[`${to}Corner`] = section[`${from}Corner`];
+    }
+    return flipped;
+  });
+}

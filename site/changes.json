@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.6.0",
+    "notes": [
+      "Flip the part end for end in part edit mode."
+    ]
+  },
+  {
     "version": "0.5.1",
     "notes": [
       "Toolpaths are easier to see over the machined stock.",
