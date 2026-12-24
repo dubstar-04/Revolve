@@ -677,8 +677,20 @@
         <h3>Materials</h3>
         <ol>
           <li>Choose <strong>Project menu → Libraries → Materials</strong>.</li>
-          <li>Add, edit or delete materials and cutting ranges.</li>
+          <li>Add, edit or delete materials.</li>
+          <li>Choose a group and enter a machinability.</li>
         </ol>
+        <p>Machinability compares how fast a material can be cut with free-cutting steel (AISI 1212), rated 100%.</p>
+        <ul>
+          <li>Measured by turning tests: the speed that gives the same tool life, divided by the steel's speed.</li>
+          <li>Find values in machining handbooks or supplier datasheets.</li>
+          <li>Higher values cut faster, up to the limit for the tool type.</li>
+        </ul>
+        <p>Feeds and speeds are calculated from the material and tool:</p>
+        <ul>
+          <li>Speed: machinability, limited to what the tool type can run at.</li>
+          <li>Feed: insert nose radius, insert width or drill diameter, reduced for harder groups.</li>
+        </ul>
         <p class="help-caption">Changes update the stock and tool presets.</p>
       </article>
       <article data-help-article="postprocessor" hidden>

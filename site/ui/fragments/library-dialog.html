@@ -63,7 +63,7 @@
         </button>
       </div>
       <table>
-        <thead><tr><th scope="col">Material</th><th scope="col">Turning</th><th scope="col">Grooving</th><th scope="col">Drilling</th></tr></thead>
+        <thead><tr><th scope="col">Material</th><th scope="col">Group</th><th scope="col">Machinability</th></tr></thead>
         <tbody id="material-rows"></tbody>
       </table>
       <p id="material-list-status" class="hint" role="status"></p>
@@ -149,7 +149,8 @@
     </header>
     <form id="material-form" class="dialog-body library-body postprocessor-body">
       <label>Name <input id="material-name" type="text" maxlength="40" required></label>
-      <div id="material-ranges" class="material-grid" role="group" aria-label="Cutting ranges"></div>
+      <label title="Sets how feeds are reduced for harder materials.">Group <select id="material-group" required></select></label>
+      <label title="Cutting speed as a percentage of free-cutting steel.&#10;Higher values cut faster.">Machinability (%) <input id="material-machinability" type="number" min="1" max="500" step="any" required></label>
     </form>
     <p id="material-status" class="hint library-form-status" role="status"></p>
   </div>

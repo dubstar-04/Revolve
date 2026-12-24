@@ -1,14 +1,7 @@
-import { MATERIAL_KINDS } from "../domain/material.mjs";
+import { MATERIAL_GROUPS } from "../domain/material.mjs";
 import { renderSelectableRows } from "./selectable-rows.mjs";
 
-const FEED_UNITS = { insert: "mm/rev", groove: "mm/rev", drill: "mm/rev/mm" };
-const RANGES = [
-  ["surfaceSpeed", "Surface speed", () => "m/min", 0.1],
-  ["feed", "Feed", (kind) => FEED_UNITS[kind], 0.001],
-];
-const range = ([light, heavy], unit) => `${light}–${heavy} ${unit}`;
 const byId = (id) => document.getElementById(id);
-const gridText = (text, className) => Object.assign(document.createElement("span"), { textContent: text, className });
 
 // The Materials tab of the Libraries dialog.
 export class MaterialLibraryPanel {
@@ -24,6 +17,8 @@ export class MaterialLibraryPanel {
   #actionPane = byId("material-action");
   #form = byId("material-form");
   #nameInput = byId("material-name");
+  #groupInput = byId("material-group");
+  #machinabilityInput = byId("material-machinability");
   #editorStatus = byId("material-status");
   #saveButton = byId("save-material");
   #selected;
@@ -34,7 +29,7 @@ export class MaterialLibraryPanel {
     this.#dialog = dialog;
     this.#library = materials;
     this.#getStockMaterial = getStockMaterial;
-    this.#renderRangeInputs();
+    this.#groupInput.replaceChildren(...Object.entries(MATERIAL_GROUPS).map(([value, label]) => new Option(label, value)));
     materials.subscribe(() => {
       if (dialog.isBrowsing) this.#showTable();
     });
@@ -59,32 +54,6 @@ export class MaterialLibraryPanel {
     dialog.onShowTab("library-materials-tab", () => this.#showTable());
   }
 
-  #renderRangeInputs() {
-    byId("material-ranges").replaceChildren(
-      gridText(""), gridText("Surface speed (m/min)", "material-grid-group"),
-      gridText("Feed (mm/rev)", "material-grid-group"),
-      gridText(""), ...["Light", "Heavy", "Light", "Heavy"].map((text) => gridText(text)),
-      ...Object.entries(MATERIAL_KINDS).flatMap(([kind, title]) => [
-        Object.assign(
-          gridText(title, "material-grid-kind"),
-          kind === "drill" ? { title: "Drill feed is per mm of drill diameter" } : {},
-        ),
-        ...RANGES.flatMap(([field, label, unit, minimum]) => ["light", "heavy"].map((load, index) => {
-          const input = document.createElement("input");
-          Object.assign(input, {
-            type: "number", name: `${kind}-${field}-${index}`, min: minimum, step: "any", required: true,
-          });
-          input.setAttribute("aria-label", `${title} ${label.toLowerCase()}, ${load} (${unit(kind)})`);
-          return input;
-        })),
-      ]),
-    );
-  }
-
-  #rangeInput(kind, field, index) {
-    return this.#form.elements.namedItem(`${kind}-${field}-${index}`);
-  }
-
   #updateSelection(material) {
     this.#selected = material;
     this.#editButton.disabled = this.#deleteButton.disabled = !material;
@@ -98,9 +67,8 @@ export class MaterialLibraryPanel {
       group: "material-selection",
       columns: [
         { render: (material) => material.name, detail: (material) => inUse(material) ? "In use" : "", primary: true },
-        ...Object.keys(MATERIAL_KINDS).map((kind) => ({
-          render: (material) => range(material[kind].surfaceSpeed, "m/min"), className: "library-meta",
-        })),
+        { render: (material) => MATERIAL_GROUPS[material.group], className: "library-meta" },
+        { render: (material) => `${material.machinability}%`, className: "library-meta" },
       ],
       label: (material) => `${material.name}${inUse(material) ? " (in use)" : ""}`,
       isSelected: (material) => material === this.#selected,
@@ -122,11 +90,8 @@ export class MaterialLibraryPanel {
     this.#draft = { material, isNew };
     byId("material-heading").textContent = isNew ? "New material" : `Edit ${material.name}`;
     this.#nameInput.value = material.name;
-    for (const kind of Object.keys(MATERIAL_KINDS)) {
-      for (const [field] of RANGES) {
-        material[kind][field].forEach((value, index) => { this.#rangeInput(kind, field, index).value = value; });
-      }
-    }
+    this.#groupInput.value = material.group;
+    this.#machinabilityInput.value = material.machinability;
     this.#dialog.showPane(this.#configPane, "material-heading");
     this.#form.scrollTop = 0;
     this.#updateEditor();
@@ -136,9 +101,8 @@ export class MaterialLibraryPanel {
   #readForm() {
     return {
       name: this.#nameInput.value.trim(),
-      ...Object.fromEntries(Object.keys(MATERIAL_KINDS).map((kind) => [kind, Object.fromEntries(
-        RANGES.map(([field]) => [field, [0, 1].map((index) => this.#rangeInput(kind, field, index).valueAsNumber)]),
-      )])),
+      group: this.#groupInput.value,
+      machinability: this.#machinabilityInput.valueAsNumber,
     };
   }
 

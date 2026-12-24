@@ -464,7 +464,7 @@ export class ToolLibraryPanel {
       const tool = this.#edit.tool;
       tool[toolField] = target.type === "number" ? target.valueAsNumber : target.value;
       if (toolField === "code") this.#showInsertFields(tool.code);
-      if (toolField === "diameter") this.#showCuttingSettings();
+      if (["code", "width", "diameter"].includes(toolField)) this.#showCuttingSettings();
       this.#queueToolOutline(tool);
       clearStatus();
     });
