@@ -51,13 +51,14 @@ test("stock material selects its cutting preset without mixing speed modes", () 
 
 test("feeds and speeds come from machinability, load and tool size", () => {
   const insert = { kind: "insert", code: "DCMT070204R" };
-  assert.deepEqual(calculateCutting(insert, "Steel", 0).settings, { feed: 0.1, surfaceSpeed: 118 });
-  assert.deepEqual(calculateCutting(insert, "Steel", 1).settings, { feed: 0.29, surfaceSpeed: 246 });
-  assert.deepEqual(calculateCutting({ ...insert, code: "DCMT070208R" }, "Steel", 0.5).settings.feed, 0.38);
-  assert.equal(calculateCutting(insert, "Aluminium", 0.5).settings.surfaceSpeed, 300);
+  assert.deepEqual(calculateCutting(insert, "Steel", 0).settings, { feed: 0.08, surfaceSpeed: 105 });
+  assert.deepEqual(calculateCutting(insert, "Steel", 0.5).settings, { feed: 0.13, surfaceSpeed: 140 });
+  assert.deepEqual(calculateCutting(insert, "Steel", 1).settings, { feed: 0.18, surfaceSpeed: 175 });
+  assert.equal(calculateCutting({ ...insert, code: "DCMT070216R" }, "Aluminium", 1).settings.feed, 0.4);
+  assert.deepEqual([0, 1].map((load) => calculateCutting(insert, "Aluminium", load).settings.surfaceSpeed), [180, 300]);
   assert.deepEqual(calculateCutting({ kind: "groove", width: 3 }, "Stainless steel", 0.5).settings,
-    { feed: 0.06, surfaceSpeed: 81 });
-  assert.deepEqual(calculateCutting({ kind: "drill", diameter: 10 }, "Steel", 0).settings, { feed: 0.09, spindleSpeed: 510 });
+    { feed: 0.03, surfaceSpeed: 63 });
+  assert.deepEqual(calculateCutting({ kind: "drill", diameter: 10 }, "Steel", 0.5).settings, { feed: 0.1, spindleSpeed: 670 });
   assert.ok(calculateCutting({ kind: "thread" }, "Steel", 0.5).reason);
   assert.ok(calculateCutting(insert, "", 0.5).reason);
   assert.match(calculateCutting({ kind: "insert", code: "DCMT" }, "Steel", 0.5).reason, /insert code/);

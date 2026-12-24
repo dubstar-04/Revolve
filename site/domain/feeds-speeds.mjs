@@ -1,20 +1,24 @@
 import { MATERIALS } from "./material.mjs";
 import { NOSE_RADII } from "./tool-types.mjs";
 
-// Cutting speed (m/min) at 100% machinability, and the most each tool type should run at.
+// Medium load gives a safe starting point; heavy load reaches the middle of typical catalogue ranges.
+// Cutting speed (m/min) at 100% machinability, and the most each tool type should run at under heavy load.
 const SPEED = {
-  insert: { reference: 260, maximum: 300 },
-  groove: { reference: 180, maximum: 210 },
-  drill: { reference: 35, maximum: 80 },
+  insert: { reference: 200, maximum: 300 },
+  groove: { reference: 140, maximum: 210 },
+  drill: { reference: 30, maximum: 60 },
 };
-// Feed (mm/rev) per mm of insert nose radius, grooving insert width or drill diameter.
-const FEED_PER_MM = { insert: 0.6, groove: 0.03, drill: 0.022 };
+// Feed (mm/rev) per mm of insert nose radius, grooving insert width or drill diameter, for light, medium and heavy load.
+const FEED_PER_MM = { insert: [0.25, 0.4, 0.55], groove: [0.012, 0.017, 0.022], drill: [0.008, 0.012, 0.016] };
 const GROUP_FEED = { steel: 0.8, stainless: 0.65, castIron: 0.9, nonFerrous: 1, hardened: 0.5, plastic: 1 };
-// Light to heavy load spreads speed by ±35% and feed by ±50% around the medium value.
-const SPEED_SPREAD = 0.35;
-const FEED_SPREAD = 0.5;
+const SPEED_LOAD = [0.75, 1, 1.25];
+// Larger feeds leave a poor finish and risk breaking the insert nose.
+const MAX_FEED_PER_NOSE_RADIUS = 0.5;
 
 const feedPerRev = (value) => Math.max(0.01, Math.round(value * 100) / 100);
+const atLoad = ([light, medium, heavy], load) => (load < 0.5
+  ? light + (medium - light) * load * 2
+  : medium + (heavy - medium) * (load - 0.5) * 2);
 
 // The tool dimension that sets the feed, or an explanation when it is missing.
 function feedSize(tool) {
@@ -36,10 +40,11 @@ export function calculateCutting(tool, material, load) {
   const { size, reason } = feedSize(tool);
   if (reason) return { reason };
   const { reference, maximum } = SPEED[tool.kind];
-  const spread = 2 * load - 1;
-  const speed = Math.min(reference * data.machinability / 100, maximum) * (1 + SPEED_SPREAD * spread);
-  const feed = feedPerRev(FEED_PER_MM[tool.kind] * size * GROUP_FEED[data.group] * (1 + FEED_SPREAD * spread));
-  if (tool.kind !== "drill") return { settings: { feed, surfaceSpeed: Math.round(speed) } };
+  // The cap applies at heavy load so lighter loads still run slower.
+  const speed = Math.min(reference * data.machinability / 100, maximum / SPEED_LOAD[2]) * atLoad(SPEED_LOAD, load);
+  let feed = atLoad(FEED_PER_MM[tool.kind], load) * size * GROUP_FEED[data.group];
+  if (tool.kind === "insert") feed = Math.min(feed, MAX_FEED_PER_NOSE_RADIUS * size);
+  if (tool.kind !== "drill") return { settings: { feed: feedPerRev(feed), surfaceSpeed: Math.round(speed) } };
   const rpm = (1000 * speed) / (Math.PI * tool.diameter);
-  return { settings: { feed, spindleSpeed: Math.max(10, Math.round(rpm / 10) * 10) } };
+  return { settings: { feed: feedPerRev(feed), spindleSpeed: Math.max(10, Math.round(rpm / 10) * 10) } };
 }
