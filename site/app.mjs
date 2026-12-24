@@ -7,7 +7,7 @@ import {
 import { ORIGIN_REFERENCE_LABELS, resolveOriginZ } from "./domain/origin.mjs";
 import { createProfile } from "./domain/profile.mjs";
 import { createProject, readProject } from "./domain/project.mjs";
-import { deleteSection, splitSection } from "./domain/section.mjs";
+import { deleteSection, flipSections, splitSection } from "./domain/section.mjs";
 import { POSTPROCESSOR_LIBRARY_KEY } from "./domain/postprocessor.mjs";
 import { TOOL_LIBRARY_KEY } from "./domain/tool.mjs";
 import { LatheEngine } from "./services/lathe-engine.mjs";
@@ -259,7 +259,7 @@ function selectNode(node, index) {
   for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.dataset.panel !== node;
   const propertiesHint = byId("properties-hint");
   propertiesHint.textContent = node === "part"
-    ? "Hover over a section and click to split it. Use the centreline × to remove it. Select a section in the tree to edit its dimensions."
+    ? "Hover over a section and click to split it. Use the centreline × to remove it. Use the flip control below the part to turn it end for end. Select a section in the tree to edit its dimensions."
     : "Select an item to see its properties.";
   propertiesHint.hidden = !!node && node !== "none" && node !== "part";
   byId("properties-title").textContent = projectTree.showSelection(node, index);
@@ -292,6 +292,12 @@ function changePartSections(edit, action) {
 
 function activateSectionAction(control) {
   if (selectedItem().node !== "part" || control.getAttribute("aria-disabled") === "true") return;
+  if (control.dataset.sectionAction === "flip") {
+    if (changePartSections(flipSections, "flip")) {
+      drawingLayer.querySelector('[data-section-action="flip"]')?.focus({ preventScroll: true });
+    }
+    return;
+  }
   const index = Number(control.dataset.index);
   if (!changePartSections((sections) => deleteSection(sections, index), "remove")) return;
   const next = Math.min(index, currentPart().sections.length - 1);

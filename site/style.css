@@ -669,16 +669,19 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .section-face.selected, .section-face:hover { fill: var(--part-hover); }
 .section-face[data-split]:focus-visible { fill: var(--selected); stroke: var(--highlight); stroke-width: 2; }
 .section-controls, .section-split-preview { pointer-events: none; }
-.section-control { cursor: pointer; }
-.section-control-circle { fill: var(--canvas); stroke: var(--control-remove); stroke-width: 2; pointer-events: all; }
-.section-control-mark { fill: none; stroke: var(--control-remove); stroke-width: 2; stroke-linecap: round; }
-.section-remove-preview { fill: var(--control-remove); opacity: 0; }
+.section-control { --control-colour: var(--control-remove); cursor: pointer; }
+.section-control-circle { fill: var(--canvas); stroke: var(--control-colour); stroke-width: 2; pointer-events: all; }
+.section-control-mark { fill: none; stroke: var(--control-colour); stroke-width: 2; stroke-linecap: round; }
+.section-remove-preview { fill: var(--control-colour); opacity: 0; }
 .section-control[aria-disabled="true"] { opacity: var(--disabled-opacity); cursor: not-allowed; }
 .section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-remove-preview { opacity: .3; }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-circle { fill: var(--control-remove); }
+.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-circle { fill: var(--control-colour); }
 .section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-mark { stroke: var(--canvas); }
 .section-control:focus-visible .section-control-circle { stroke: var(--highlight); stroke-width: 3; }
 .section-control:focus-visible, .section-face[data-split]:focus-visible { outline: none; }
+.section-control-flip { --control-colour: var(--part); }
+.section-control-fill { fill: var(--control-colour); stroke: none; }
+.section-control-flip:is(:hover, :focus-visible) .section-control-fill { fill: var(--canvas); }
 .section-split-preview:not([data-active]) { display: none; }
 #drawing:has(.section-split-preview[data-active]) .section-face[data-split] { cursor: none; }
 .split-guides, .split-icon, .split-icon-outline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
