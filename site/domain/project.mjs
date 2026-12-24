@@ -65,9 +65,8 @@ export function readProject(value) {
     throw new Error("Stock dimensions must be saved as text values.");
   }
   if (typeof stockData.material !== "string") throw new Error("Stock material is not supported.");
-  const missingMaterial = stockData.material !== "" && !STOCK_MATERIALS.includes(stockData.material)
-    ? stockData.material : undefined;
-  const stockMaterial = missingMaterial ? "" : stockData.material;
+  const missingMaterial = STOCK_MATERIALS.includes(stockData.material) ? undefined : stockData.material;
+  const stockMaterial = missingMaterial === undefined ? stockData.material : STOCK_MATERIALS[0] ?? "";
   if (!Object.hasOwn(ORIGIN_REFERENCE_LABELS, originMode)) {
     throw new Error("Z0 reference must be Part front, Stock front, or Chuck face.");
   }

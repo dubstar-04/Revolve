@@ -127,19 +127,12 @@
       <p id="tool-outline-status" class="hint" role="status"></p>
       </div>
       <div id="tool-cutting-settings" role="tabpanel" aria-labelledby="tool-cutting-tab" hidden>
-        <label>Material <select id="tool-material"></select></label>
-        <label id="tool-use-default-label" class="tool-inline-choice" hidden>
-          <input id="tool-use-default" type="checkbox"> Use default settings
+        <label title="Feed and speed are calculated for the material.&#10;Type a value to replace a calculated one.&#10;Clear it to use the calculated value again.">Material <select id="tool-material"></select></label>
+        <label title="Sets the calculated feed and speed.&#10;Light: gentle cuts.&#10;Heavy: aggressive cuts.">Machine load
+          <input id="tool-load" type="range" min="0" max="100" step="10" value="50" aria-describedby="tool-load-hint">
         </label>
-        <fieldset id="tool-load" class="boolean-choice" aria-describedby="tool-load-hint">
-          <legend>Calculate for machine load</legend>
-          <div class="boolean-choice-options">
-            <label><input type="radio" name="tool-load" value="0"> Light</label>
-            <label><input type="radio" name="tool-load" value="0.5"> Medium</label>
-            <label><input type="radio" name="tool-load" value="1"> Heavy</label>
-          </div>
-          <p id="tool-load-hint" class="hint"></p>
-        </fieldset>
+        <div class="range-scale" aria-hidden="true"><span>Light</span><span>Heavy</span></div>
+        <p id="tool-load-hint" class="hint"></p>
         <label>Speed mode <select id="tool-speed-mode">
           <option value="spindleSpeed">Fixed RPM</option>
           <option value="surfaceSpeed">Constant surface speed</option>

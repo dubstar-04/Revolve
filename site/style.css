@@ -568,10 +568,10 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 #libraries-status { margin: .5rem .75rem 0; }
 #libraries-status:empty { display: none; }
 #library-status:empty, #library-action-status:empty, #tool-status:empty, #postprocessor-list-status:empty, #material-list-status:empty { display: none; }
-#tool-editor .tool-inline-choice:not([hidden]) { display: flex; align-items: center; gap: .4rem; }
-.tool-inline-choice input { width: auto; }
-#tool-load .hint { margin: .25rem 0 0; }
-#tool-load .hint:empty { display: none; }
+#tool-load { padding: 0; border: 0; background: none; accent-color: var(--part); }
+.range-scale { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--muted); }
+#tool-load-hint { margin: .25rem 0 0; }
+#tool-load-hint:empty { display: none; }
 .postprocessor-body :is(input:not([type="checkbox"], [type="radio"], [hidden]), textarea):where(:not(.boolean-choice-options input)) { display: block; }
 /* Every G-code field shares one look: monospace, one line high by default, growing with its content instead of a resize grip. */
 .postprocessor-body :is(textarea, input[data-command]:not([type="number"])) { font-family: var(--font-mono); line-height: 1.4; }
@@ -593,10 +593,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .postprocessor-map tbody tr { height: auto; }
 .postprocessor-map .hint:empty { display: none; }
 .postprocessor-map-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; align-items: end; gap: .4rem; }
-.material-grid { display: grid; grid-template-columns: 6rem repeat(4, 5rem); justify-content: start; gap: .4rem .5rem; align-items: center; margin-top: .75rem; }
-.material-grid > span { color: var(--muted); font-size: var(--font-size-small); }
-.material-grid > .material-grid-group { grid-column: span 2; }
-.material-grid > .material-grid-kind { color: var(--text); font-size: inherit; }
 .library-form-status { margin: 0; padding: .5rem .75rem; border-block-start: 1px solid var(--edge); }
 .library-form-status:empty { display: none; }
 .rotation-stepper {

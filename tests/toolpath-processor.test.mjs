@@ -14,9 +14,9 @@ test("toolpath processor ignores stale replies and retains stock from earlier op
     engine,
     getProfile: () => ({ points: [], stockRadius: 10, stockLength: 20, originZ: 0, frontZ: 0 }),
     getOperations: () => operations,
-    getTool: () => ({ id: "t1", kind: "groove", feed: 0.1, spindleSpeed: 1000 }),
+    getTool: () => ({ id: "t1", kind: "groove", width: 2, load: 50 }),
     getJobDetails: () => ({ clearance: "2", maxSpindleSpeed: "" }),
-    getStockMaterial: () => "",
+    getStockMaterial: () => "Steel",
     getPostprocessor: () => ({ id: "fanuc" }),
     areaError: () => "",
   });
@@ -81,9 +81,9 @@ test("toolpath processor reports the active operation and engine details on fail
     engine,
     getProfile: () => ({ points: [], stockRadius: 10, stockLength: 20, originZ: 0, frontZ: 0 }),
     getOperations: () => [operation],
-    getTool: () => ({ id: "t1", kind: "groove", feed: 0.1, spindleSpeed: 1000 }),
+    getTool: () => ({ id: "t1", kind: "groove", width: 2, load: 50 }),
     getJobDetails: () => ({ clearance: "2", maxSpindleSpeed: "" }),
-    getStockMaterial: () => "",
+    getStockMaterial: () => "Steel",
     getPostprocessor: () => ({ id: "fanuc" }),
     areaError: () => "",
   });

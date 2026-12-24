@@ -1,4 +1,4 @@
-import { calculateCutting } from "../domain/feeds-speeds.mjs";
+import { calculateCutting, calculatedSpeedField } from "../domain/feeds-speeds.mjs";
 import {
   DEFAULT_TOOLS, FIXED_RPM_TOOLS, GROOVE_NOSE_POSITIONS, INSERT_COMPENSATIONS, INSERT_SIZES, NOSE_RADII, TOOL_TYPES,
 } from "../domain/tool-types.mjs";
@@ -39,7 +39,6 @@ export class ToolLibraryPanel {
   #toolName;
   #newToolKind;
   #toolMaterial;
-  #useDefault;
   #speedMode;
   #feed;
   #speed;
@@ -85,7 +84,6 @@ export class ToolLibraryPanel {
     this.#toolName = byId("tool-name");
     this.#newToolKind = byId("new-tool-kind");
     this.#toolMaterial = byId("tool-material");
-    this.#useDefault = byId("tool-use-default");
     this.#speedMode = byId("tool-speed-mode");
     this.#feed = byId("tool-feed");
     this.#speed = byId("tool-speed");
@@ -125,10 +123,11 @@ export class ToolLibraryPanel {
   }
 
   #renderMaterialOptions() {
-    this.#toolMaterial.replaceChildren(
-      new Option("Default", ""),
-      ...this.#materials.materials.map(({ name }) => new Option(name, name)),
-    );
+    const material = this.#toolMaterial.value;
+    this.#toolMaterial.replaceChildren(...this.#materials.materials.map(({ name }) => new Option(name, name)));
+    this.#toolMaterial.value = material;
+    if (this.#toolMaterial.selectedIndex < 0) this.#toolMaterial.selectedIndex = 0;
+    if (this.#edit) this.#showCuttingSettings();
   }
 
   #showInsertFields(code) {
@@ -140,7 +139,7 @@ export class ToolLibraryPanel {
   }
 
   #toolShape(tool) {
-    const { name, number, feed, spindleSpeed, surfaceSpeed, materialSettings, ...geometry } = tool;
+    const { name, number, load, feed, spindleSpeed, surfaceSpeed, materialSettings, ...geometry } = tool;
     const key = JSON.stringify({ ...geometry, code: geometry.code?.trim().toUpperCase() });
     const svg = document.createElementNS(SVG, "svg");
     svg.classList.add("tool-shape");
@@ -220,39 +219,55 @@ export class ToolLibraryPanel {
     this.#queueToolOutline(tool);
   }
 
+  // Thread tools have one feed and RPM. Other tools have values typed for each material.
+  #cuttingKey() {
+    return this.#edit.tool.kind === "thread" ? "" : this.#toolMaterial.value;
+  }
+
+  // Shows typed values, with the calculated values as placeholders.
   #showCuttingSettings() {
-    const { tool, cutting } = this.#edit;
+    const { tool, load, cutting } = this.#edit;
     const speedMode = this.#speedMode;
-    const material = this.#toolMaterial.value;
-    const inherited = !!material && !cutting[material];
-    const settings = cutting[material] ?? cutting[""];
-    byId("tool-use-default-label").hidden = !material;
-    this.#useDefault.checked = inherited;
+    const typed = cutting[this.#cuttingKey()] ?? {};
+    const { settings: calculated = {}, reason } = calculateCutting(tool, this.#toolMaterial.value, load / 100);
     const fixedRpm = FIXED_RPM_TOOLS.includes(tool.kind);
     speedMode.querySelector('[value="surfaceSpeed"]').disabled = fixedRpm;
-    speedMode.value = Object.hasOwn(settings, "surfaceSpeed") ? "surfaceSpeed" : "spindleSpeed";
+    speedMode.disabled = fixedRpm;
+    speedMode.value = ["spindleSpeed", "surfaceSpeed"].find((field) => Object.hasOwn(typed, field))
+      ?? calculatedSpeedField(tool.kind);
     byId("tool-speed-label").textContent = speedMode.value === "surfaceSpeed"
       ? "Surface speed (m/min)"
       : "Spindle speed (RPM)";
     this.#speed.min = speedMode.value === "surfaceSpeed" ? "0.1" : "1";
-    this.#feed.value = Number.isFinite(settings.feed) ? settings.feed : "";
-    this.#speed.value = Number.isFinite(settings[speedMode.value]) ? settings[speedMode.value] : "";
-    this.#feed.disabled = this.#speed.disabled = inherited;
-    speedMode.disabled = inherited || fixedRpm;
-    const { reason } = calculateCutting(tool, material, 0);
+    for (const [input, field] of [[this.#feed, "feed"], [this.#speed, speedMode.value]]) {
+      input.value = Number.isFinite(typed[field]) ? typed[field] : "";
+      input.placeholder = calculated[field] ?? "";
+    }
+    this.#toolMaterial.disabled = tool.kind === "thread";
     this.#load.disabled = !!reason;
-    for (const option of this.#load.elements) option.checked = false;
+    this.#load.value = load;
     byId("tool-load-hint").textContent = reason ?? "";
   }
 
-  #setDraft({ feed, spindleSpeed, surfaceSpeed, materialSettings, ...geometry }) {
+  // Stores a typed value. An empty field goes back to the calculated value, where there is one.
+  #setTyped(field, value) {
+    const key = this.#cuttingKey();
+    const typed = this.#edit.cutting[key] ??= {};
+    const { kind } = this.#edit.tool;
+    const calculated = kind !== "thread" && (field === "feed" || field === calculatedSpeedField(kind));
+    if (Number.isFinite(value) || !calculated) typed[field] = value;
+    else delete typed[field];
+    this.#dropEmpty(key);
+  }
+
+  #dropEmpty(key) {
+    if (!Object.keys(this.#edit.cutting[key] ?? {}).length) delete this.#edit.cutting[key];
+  }
+
+  #setDraft({ load = 50, feed, spindleSpeed, materialSettings, ...geometry }) {
     this.#edit.tool = geometry;
-    this.#edit.previousSpeeds = {};
-    this.#edit.cutting = structuredClone({
-      "": { feed, ...(surfaceSpeed === undefined ? { spindleSpeed } : { surfaceSpeed }) },
-      ...materialSettings,
-    });
-    this.#toolMaterial.value = "";
+    this.#edit.load = load;
+    this.#edit.cutting = structuredClone(geometry.kind === "thread" ? { "": { feed, spindleSpeed } } : materialSettings ?? {});
     this.#showToolEditor(geometry);
   }
 
@@ -329,12 +344,13 @@ export class ToolLibraryPanel {
   }
 
   #save() {
-    const { tool: draft, cutting: { "": defaults, ...materialSettings } } = this.#edit;
+    const { tool: draft, load, cutting } = this.#edit;
+    const settings = draft.kind === "thread" ? cutting[""] : { load, materialSettings: cutting };
     let tool;
     try {
       const name = this.#toolName.value.trim();
       if (!name || name.length > 60) throw new Error("Enter a tool name of 1 to 60 characters.");
-      tool = validateTool({ ...draft, ...defaults, name, materialSettings });
+      tool = validateTool({ ...draft, ...settings, name });
       if (tool.kind === "insert") tool.code = tool.code.trim().toUpperCase();
       tool = readTool(tool, `T${tool.number}`);
       this.#library.save(tool);
@@ -420,41 +436,26 @@ export class ToolLibraryPanel {
       this.#setDraft({ ...DEFAULT_TOOLS[this.#newToolKind.value], id, number, name });
     });
     this.#toolMaterial.addEventListener("change", () => this.#showCuttingSettings());
-    this.#load.addEventListener("change", ({ target }) => {
-      const material = this.#toolMaterial.value;
-      const { settings } = calculateCutting(this.#edit.tool, material, Number(target.value));
-      if (!settings) return;
-      this.#edit.cutting[material] = settings;
-      delete this.#edit.previousSpeeds[material];
-      this.#showCuttingSettings();
-      target.checked = true;
-      clearStatus();
-    });
-    this.#useDefault.addEventListener("change", () => {
-      const material = this.#toolMaterial.value;
-      const { cutting, previousSpeeds } = this.#edit;
-      if (this.#useDefault.checked) delete cutting[material];
-      else cutting[material] = { ...cutting[""] };
-      delete previousSpeeds[material];
+    this.#load.addEventListener("input", () => {
+      this.#edit.load = this.#load.valueAsNumber;
       this.#showCuttingSettings();
       clearStatus();
     });
     this.#speedMode.addEventListener("change", () => {
-      const material = this.#toolMaterial.value;
-      const { cutting, previousSpeeds } = this.#edit;
+      // Only the speed that is not calculated needs a typed value.
+      const key = this.#cuttingKey();
+      const typed = this.#edit.cutting[key] ??= {};
+      delete typed.spindleSpeed;
+      delete typed.surfaceSpeed;
       const field = this.#speedMode.value;
-      const settings = cutting[material];
-      const otherField = field === "surfaceSpeed" ? "spindleSpeed" : "surfaceSpeed";
-      const remembered = previousSpeeds[material] ??= {};
-      remembered[otherField] = settings[otherField];
-      cutting[material] = { feed: settings.feed, [field]: remembered[field] ?? NaN };
+      if (field !== calculatedSpeedField(this.#edit.tool.kind)) typed[field] = Number.NaN;
+      this.#dropEmpty(key);
       this.#showCuttingSettings();
       clearStatus();
     });
     for (const input of [this.#feed, this.#speed]) {
       input.addEventListener("input", () => {
-        const field = input === this.#feed ? "feed" : this.#speedMode.value;
-        this.#edit.cutting[this.#toolMaterial.value][field] = input.valueAsNumber;
+        this.#setTyped(input === this.#feed ? "feed" : this.#speedMode.value, input.valueAsNumber);
         clearStatus();
       });
     }
@@ -464,7 +465,7 @@ export class ToolLibraryPanel {
       const tool = this.#edit.tool;
       tool[toolField] = target.type === "number" ? target.valueAsNumber : target.value;
       if (toolField === "code") this.#showInsertFields(tool.code);
-      if (toolField === "diameter") this.#showCuttingSettings();
+      if (["code", "width", "diameter"].includes(toolField)) this.#showCuttingSettings();
       this.#queueToolOutline(tool);
       clearStatus();
     });

@@ -76,7 +76,6 @@ const drawingLayer = byId("drawing-layer");
 const store = new ProjectStore();
 function renderStockMaterials() {
   stockMaterial.replaceChildren(
-    new Option("Not specified", ""),
     ...STOCK_MATERIALS.map((material) => new Option(material, material)),
   );
   stockMaterial.value = currentStock().material;
@@ -374,7 +373,7 @@ function restoreProject(value) {
   showProject(project.selected.node, project.selected.index);
   projectTree.restoreBranches(project.branches);
   return project.missingMaterial
-    ? ` Material "${project.missingMaterial}" isn't available; using each tool's Default settings.`
+    ? ` Material "${project.missingMaterial}" isn't available; using ${currentStock().material || "no material"}.`
     : "";
 }
 
@@ -802,7 +801,7 @@ autosave.markSaved();
 materials.subscribe((renamed) => {
   tools.remapMaterials(renamed);
   const { material } = currentStock();
-  if (Object.hasOwn(renamed, material)) setStock({ ...currentStock(), material: renamed[material] ?? "" });
+  if (Object.hasOwn(renamed, material)) setStock({ ...currentStock(), material: renamed[material] ?? STOCK_MATERIALS[0] ?? "" });
   renderStockMaterials();
   refresh();
   queueProjectAutosave();

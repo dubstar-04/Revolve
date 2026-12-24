@@ -670,15 +670,35 @@
         <ol>
           <li>Choose <strong>Project menu → Libraries → Tools</strong>.</li>
           <li>Add or edit tools and their cutting settings.</li>
+          <li>Choose a material to see the calculated feed and speed.</li>
+          <li>Drag <strong>Machine load</strong> to adjust them.</li>
         </ol>
+        <ul>
+          <li>Type a feed or speed to replace the calculated value for that material.</li>
+          <li>Clear it to use the calculated value again.</li>
+          <li>Threading tools use the feed and speed you enter.</li>
+        </ul>
       </article>
       <article data-help-article="materials" hidden>
         <p class="help-breadcrumb">Libraries</p>
         <h3>Materials</h3>
         <ol>
           <li>Choose <strong>Project menu → Libraries → Materials</strong>.</li>
-          <li>Add, edit or delete materials and cutting ranges.</li>
+          <li>Add, edit or delete materials.</li>
+          <li>Choose a group and enter a machinability.</li>
         </ol>
+        <p>Machinability compares how fast a material can be cut with free-cutting steel (AISI 1212), rated 100%.</p>
+        <ul>
+          <li>Measured by turning tests: the speed that gives the same tool life, divided by the steel's speed.</li>
+          <li>Find values in machining handbooks or supplier datasheets.</li>
+          <li>Higher values cut faster, up to the limit for the tool type.</li>
+        </ul>
+        <p>Feeds and speeds are calculated from the material and tool:</p>
+        <ul>
+          <li>Speed: machinability, limited to what the tool type can run at.</li>
+          <li>Feed: insert nose radius, insert width or drill diameter, reduced for harder groups.</li>
+          <li>Medium machine load is a safe starting point. Heavy suits rigid machines.</li>
+        </ul>
         <p class="help-caption">Changes update the stock and tool presets.</p>
       </article>
       <article data-help-article="postprocessor" hidden>

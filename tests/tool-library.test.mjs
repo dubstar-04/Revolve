@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TOOL_LIBRARY_KEY } from "../site/domain/tool.mjs";
+import { readTool, TOOL_LIBRARY_KEY, validateTool } from "../site/domain/tool.mjs";
 import { ToolLibrary } from "../site/state/tool-library.mjs";
 
 function fakeStorage() {
@@ -24,6 +24,22 @@ test("the tool library reseeds after clearing storage without crypto.randomUUID"
     assert.match(id, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
   }
   assert.deepEqual(JSON.parse(storage.values.get(TOOL_LIBRARY_KEY)), reloaded.tools);
+});
+
+test("tools keep a machine load and only the values typed for each material", () => {
+  const insert = { id: "a", number: 1, name: "Turn", kind: "insert", code: "DCMT070204R", rotation: 0, compensation: "tip" };
+  const tool = readTool({
+    ...insert, load: 70, feed: 0.2, spindleSpeed: 900, materialSettings: { Steel: { feed: 0.1 }, Brass: {} },
+  }, "T1");
+  assert.deepEqual([tool.load, tool.feed, tool.spindleSpeed, tool.materialSettings], [70, undefined, undefined, { Steel: { feed: 0.1 } }]);
+  assert.equal(readTool(insert, "T1").load, 50);
+  assert.throws(() => validateTool({ ...tool, load: 120 }), /Machine load/);
+  assert.throws(() => validateTool({ ...tool, materialSettings: { Steel: { spindleSpeed: Number.NaN } } }), /Steel: Spindle speed/);
+  const thread = readTool({
+    id: "b", number: 2, name: "Thread", kind: "thread", profileAngle: 60, width: 8, tipRadius: 0.05,
+    feed: 0.1, spindleSpeed: 500, load: 50, materialSettings: { Steel: { feed: 0.2 } },
+  }, "T2");
+  assert.deepEqual([thread.feed, thread.spindleSpeed, thread.load, thread.materialSettings], [0.1, 500, undefined, undefined]);
 });
 
 test("tool library loads default presets, then persists and reports saves and merges", () => {

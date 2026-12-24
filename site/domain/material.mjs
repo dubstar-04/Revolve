@@ -11,36 +11,27 @@ export function setMaterials(materials) {
 }
 
 export const MATERIAL_LIBRARY_KEY = "revolve-material-library";
-export const MATERIAL_KINDS = { insert: "Turning", groove: "Grooving", drill: "Drilling" };
+export const MATERIAL_GROUPS = {
+  steel: "Steel", stainless: "Stainless steel", castIron: "Cast iron",
+  nonFerrous: "Non-ferrous", hardened: "Hardened steel", plastic: "Plastic",
+};
+export const MACHINABILITY_RANGE = [1, 500];
 const MAX_NAME = 40;
 
 const nameKey = (name) => name.trim().toLocaleLowerCase();
-
-function readRange(value, label, minimum) {
-  if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isFinite)) {
-    throw new Error(`${label} needs light and heavy values.`);
-  }
-  const [light, heavy] = value;
-  if (light < minimum) throw new Error(`${label} must be at least ${minimum}.`);
-  if (heavy < light) throw new Error(`${label} heavy value must be at least the light value.`);
-  return [light, heavy];
-}
 
 export function readMaterial(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Material must be an object.");
   const name = typeof value.name === "string" ? value.name.trim() : "";
   if (!name || name.length > MAX_NAME) throw new Error(`Material needs a name of 1 to ${MAX_NAME} characters.`);
-  return {
-    name,
-    ...Object.fromEntries(Object.entries(MATERIAL_KINDS).map(([kind, title]) => {
-      const data = value[kind];
-      if (!data || typeof data !== "object") throw new Error(`${title} settings are missing.`);
-      return [kind, {
-        surfaceSpeed: readRange(data.surfaceSpeed, `${title} surface speed`, 0.1),
-        feed: readRange(data.feed, `${title} feed`, 0.001),
-      }];
-    })),
-  };
+  if (typeof value.group !== "string" || !Object.hasOwn(MATERIAL_GROUPS, value.group)) {
+    throw new Error("Choose a material group.");
+  }
+  const [minimum, maximum] = MACHINABILITY_RANGE;
+  if (!Number.isFinite(value.machinability) || value.machinability < minimum || value.machinability > maximum) {
+    throw new Error(`Machinability must be from ${minimum} to ${maximum}%.`);
+  }
+  return { name, group: value.group, machinability: value.machinability };
 }
 
 function readMaterialTable(list, tableLabel, rowLabel) {

@@ -16,8 +16,9 @@ test("library files round-trip and still accept older single-library lists", () 
 test("materials keep unique names when saved or imported", () => {
   const [aluminium, brass] = DEFAULT_MATERIALS;
   assert.throws(() => saveMaterial([aluminium, brass], "Brass", { ...brass, name: "aluminium" }), /already exists/);
-  const faster = { ...aluminium, insert: { ...aluminium.insert, surfaceSpeed: [300, 500] } };
+  const faster = { ...aluminium, machinability: 400 };
   assert.equal(mergeMaterials([aluminium], [aluminium]).length, 1);
   assert.deepEqual(mergeMaterials([aluminium], [faster]).map(({ name }) => name), ["Aluminium", "Aluminium (2)"]);
-  assert.throws(() => saveMaterial([], undefined, { ...brass, drill: { ...brass.drill, feed: [0.03, 0.01] } }), /heavy value/);
+  assert.throws(() => saveMaterial([], undefined, { ...brass, group: "wood" }), /Choose a material group/);
+  assert.throws(() => saveMaterial([], undefined, { ...brass, machinability: 0 }), /Machinability must be/);
 });
