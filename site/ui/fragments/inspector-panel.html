@@ -73,7 +73,7 @@
       </label>
       <label>Tool name <input id="tool-name" type="text" maxlength="60" required></label>
       <div data-tool-kind="insert">
-        <label>Insert shape <select id="insert-shape">
+        <label>Insert shape <select id="insert-shape" data-tool-field="shape">
           <option value="C">C — 80° diamond</option>
           <option value="D">D — 55° diamond</option>
           <option value="R">R — Round</option>
@@ -81,8 +81,8 @@
           <option value="T">T — Triangle</option>
           <option value="V">V — 35° diamond</option>
         </select></label>
-        <label>Insert size code <select id="insert-size"></select></label>
-        <label>Nose radius <select id="insert-radius"></select></label>
+        <label>Insert size <select id="insert-size" data-tool-field="edgeLength" data-number></select></label>
+        <label>Nose radius <select id="insert-radius" data-tool-field="noseRadius" data-number></select></label>
         <div class="insert-rotation">
           <label for="tool-rotation">Rotation (°)</label>
           <div class="rotation-stepper">
@@ -95,12 +95,9 @@
             </button>
           </div>
         </div>
-        <div class="tool-compensation-code">
-          <label>Compensation
-            <select id="insert-compensation" data-tool-field="compensation" title="Match the X/Z touch-off point on the machine"></select>
-          </label>
-          <label class="tool-code-field">Tool code <input id="tool-code" data-tool-field="code" type="text" readonly></label>
-        </div>
+        <label>Compensation
+          <select id="insert-compensation" data-tool-field="compensation" title="Match the X/Z touch-off point on the machine"></select>
+        </label>
       </div>
       <div data-tool-kind="groove" hidden>
         <label>Insert width (mm) <input data-tool-field="width" type="number" step="any" min="0.1" required></label>

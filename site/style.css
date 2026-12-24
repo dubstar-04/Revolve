@@ -323,12 +323,10 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 #tool-geometry-fields, #tool-geometry [data-tool-kind]:not([hidden]) {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .5rem;
 }
-#tool-geometry-fields > [data-tool-kind], .tool-code-field { grid-column: 1 / -1; }
-#tool-geometry .tool-compensation-code { grid-column: 1 / -1; }
-.tool-field-pair, .gcode-preview-fields, #tool-geometry .tool-compensation-code {
+#tool-geometry-fields > [data-tool-kind] { grid-column: 1 / -1; }
+.tool-field-pair, .gcode-preview-fields {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
 }
-#tool-geometry .tool-compensation-code > .tool-code-field { grid-column: auto; min-width: 0; }
 #tool-geometry label { margin-top: .35rem; }
 #tool-outline-status:empty { display: none; }
 .app-dialog {

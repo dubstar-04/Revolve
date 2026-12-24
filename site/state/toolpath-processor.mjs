@@ -215,9 +215,6 @@ export class ToolpathProcessor {
       this.#setStatus(error.message, { severity: "error", operationIndex: index });
       return undefined;
     }
-    if (configured.tool.kind === "insert") {
-      configured.tool.code = configured.tool.code.trim().toUpperCase();
-    }
     return { name, operation: configured.operation, tool: configured.tool };
   }
 

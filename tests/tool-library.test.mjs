@@ -27,7 +27,7 @@ test("the tool library reseeds after clearing storage without crypto.randomUUID"
 });
 
 test("tools keep a machine load and only the values typed for each material", () => {
-  const insert = { id: "a", number: 1, name: "Turn", kind: "insert", code: "DCMT070204R", rotation: 0, compensation: "tip" };
+  const insert = { id: "a", number: 1, name: "Turn", kind: "insert", shape: "D", edgeLength: 6.35, noseRadius: 0.4, rotation: 0, compensation: "tip" };
   const tool = readTool({
     ...insert, load: 70, feed: 0.2, spindleSpeed: 900, materialSettings: { Steel: { feed: 0.1 }, Brass: {} },
   }, "T1");
@@ -57,9 +57,9 @@ test("tool library loads default presets, then persists and reports saves and me
     [4, "External Threading"],
     [5, "5mm Drill"],
   ]);
-  assert.equal(external.code, "CCMT040202R");
+  assert.deepEqual([external.shape, external.edgeLength, external.noseRadius], ["C", 4.76, 0.2]);
   assert.equal(external.rotation, 45);
-  assert.equal(internal.code, "CCMT040202R");
+  assert.deepEqual([internal.shape, internal.edgeLength, internal.noseRadius], ["C", 4.76, 0.2]);
   assert.equal(internal.rotation, 135);
   assert.equal(groove.width, 2);
   assert.equal(groove.nosePosition, "right");

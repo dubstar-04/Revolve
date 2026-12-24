@@ -18,7 +18,7 @@ export const INSERT_COMPENSATIONS = {
 };
 
 export const DEFAULT_TOOLS = {
-  insert: { kind: "insert", code: "DCMT070204R", rotation: 0, compensation: "tipTangent", load: 50 },
+  insert: { kind: "insert", shape: "D", edgeLength: 6.35, noseRadius: 0.4, rotation: 0, compensation: "tipTangent", load: 50 },
   groove: { kind: "groove", width: 2, reach: 12, nosePosition: "left", load: 50 },
   drill: { kind: "drill", diameter: 5, length: 50, pointAngle: 118, load: 50 },
   thread: { kind: "thread", profileAngle: 60, width: 8, tipRadius: 0.05, feed: 0.1, spindleSpeed: 500 },
@@ -46,9 +46,3 @@ export const NOSE_RADII = [
   ["00", 0], ["V3", 0.03], ["V5", 0.05],
   ..."01 02 04 08 12 16 20 24 28 32".split(" ").map((code) => [code, Number(code) / 10]),
 ];
-
-// The nose radius (mm) set by an ISO insert code, or undefined when the code does not give one.
-export const insertNoseRadius = (code) => {
-  const radius = code?.trim().toUpperCase().slice(8, 10);
-  return NOSE_RADII.find(([value]) => value === radius)?.[1];
-};

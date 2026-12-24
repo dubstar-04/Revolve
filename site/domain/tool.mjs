@@ -6,8 +6,8 @@ import {
 export const TOOL_LIBRARY_KEY = "revolve-tool-library";
 
 const DEFAULT_TOOL_LIBRARY = [
-  { ...DEFAULT_TOOLS.insert, code: "CCMT040202R", rotation: 45, number: 1, name: "External Turning" },
-  { ...DEFAULT_TOOLS.insert, code: "CCMT040202R", rotation: 135, number: 2, name: "Internal Turning" },
+  { ...DEFAULT_TOOLS.insert, shape: "C", edgeLength: 4.76, noseRadius: 0.2, rotation: 45, number: 1, name: "External Turning" },
+  { ...DEFAULT_TOOLS.insert, shape: "C", edgeLength: 4.76, noseRadius: 0.2, rotation: 135, number: 2, name: "Internal Turning" },
   { ...DEFAULT_TOOLS.groove, nosePosition: "right", width: 2, number: 3, name: "Grooving/Parting" },
   { ...DEFAULT_TOOLS.thread, width: 2, number: 4, name: "External Threading" },
   { ...DEFAULT_TOOLS.drill, diameter: 5, number: 5, name: "5mm Drill" },
@@ -98,9 +98,9 @@ export function readTool(value, label) {
   if (tool.kind === "groove" && (typeof nosePosition !== "string" || !Object.hasOwn(GROOVE_NOSE_POSITIONS, nosePosition))) {
     throw new Error(`${label} nose position must be Left, Neutral, or Right.`);
   }
-  const fields = { insert: ["rotation"], groove: ["width", "reach"], drill: ["diameter", "length", "pointAngle"],
+  const fields = { insert: ["edgeLength", "noseRadius", "rotation"], groove: ["width", "reach"], drill: ["diameter", "length", "pointAngle"],
     thread: ["profileAngle", "width", "tipRadius"] }[tool.kind];
-  if (tool.kind === "insert" && typeof tool.code !== "string") throw new Error(`${label} code must be text.`);
+  if (tool.kind === "insert" && typeof tool.shape !== "string") throw new Error(`${label} shape must be text.`);
   if (tool.kind === "insert" && (typeof compensation !== "string" || !Object.hasOwn(INSERT_COMPENSATIONS, compensation))) {
     throw new Error(`${label} compensation must be Tip Tangent, Tip, Tip centre, or Insert centre.`);
   }
@@ -119,7 +119,7 @@ export function readTool(value, label) {
     kind: tool.kind,
     number,
     name: name.trim(),
-    ...(tool.kind === "insert" ? { code: tool.code, compensation } : {}),
+    ...(tool.kind === "insert" ? { shape: tool.shape, compensation } : {}),
     ...(tool.kind === "groove" ? { nosePosition } : {}),
     ...Object.fromEntries(fields.map((field) => [
       field, projectNumber(tool[field], `${label} ${field}`),
@@ -150,12 +150,11 @@ export function validateTool(tool) {
     }
   }
   if (tool.kind === "insert") {
-    const code = tool.code.trim().toUpperCase();
-    if (!/^[A-Z]{4}[A-Z0-9]{6}[RLN]$/.test(code)
-        || !INSERT_SIZES[code[0]]?.some(([size]) => size === code.slice(4, 6))
-        || !NOSE_RADII.some(([radius]) => radius === code.slice(8, 10))) {
-      throw new Error("Unsupported LibLathe insert code. Check the insert settings.");
+    if (!Object.hasOwn(INSERT_SIZES, tool.shape)
+        || !INSERT_SIZES[tool.shape].some(([, size]) => size === tool.edgeLength)) {
+      throw new Error("Choose a supported insert shape and size.");
     }
+    if (!NOSE_RADII.some(([, radius]) => radius === tool.noseRadius)) throw new Error("Choose a supported nose radius.");
     if (!(tool.rotation >= 0 && tool.rotation <= 360)) throw new Error("Rotation must be between 0 and 360°.");
   } else if (tool.kind === "drill" && (!(tool.pointAngle > 0 && tool.pointAngle < 180)
       || tool.diameter / (2 * Math.tan(tool.pointAngle * Math.PI / 360)) >= tool.length)) {
