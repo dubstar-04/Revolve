@@ -27,8 +27,17 @@ export function sectionTaperAngle(length, startDiameter, endDiameter) {
 
 const ADDED_SECTION_LENGTH = "5";
 
+// A neighbour's diameters at the end facing the added section and at its other end.
+function facingDiameters(section, facesStart, inner) {
+  const [start, end] = inner ? [section.innerStart, section.innerEnd] : [section.start, section.end];
+  const first = Number(start?.trim() || 0);
+  const last = end?.trim() ? Number(end) : first;
+  return facesStart ? [first, last] : [last, first];
+}
+
 // Adds a plain section at one end of a section, continuing its diameters there.
-// The new section takes over that end's corner treatments; sections behind it move toward the chuck.
+// That end's corner treatments move to the far side of the new section, unless the joint there is
+// straight; then they stay where they are. Sections behind it move toward the chuck.
 export function addSection(sections, index, side) {
   const section = sections[index];
   if (!section) throw new RangeError("Choose a section to add beside.");
@@ -39,13 +48,29 @@ export function addSection(sections, index, side) {
   const added = { length: ADDED_SECTION_LENGTH, start: outer, end: "" };
   if (Number(inner) > 0) added.innerStart = inner;
   const edge = atStart ? "Start" : "End";
+  const facing = atStart ? "End" : "Start";
+  const neighbourIndex = atStart ? index - 1 : index + 1;
+  const neighbour = sections[neighbourIndex] && { ...sections[neighbourIndex] };
   const remaining = { ...section };
-  for (const key of [`${edge.toLowerCase()}Corner`, `inner${edge}Corner`]) {
-    if (!section[key]) continue;
-    added[key] = section[key];
-    delete remaining[key];
+  for (const [key, alias, diameter, isInner] of [
+    [`${edge.toLowerCase()}Corner`, `${facing.toLowerCase()}Corner`, outer, false],
+    [`inner${edge}Corner`, `inner${facing}Corner`, inner, true],
+  ]) {
+    const straight = neighbour
+      && facingDiameters(neighbour, !atStart, isInner).every((value) => value === Number(diameter || 0));
+    if (straight) {
+      // The neighbour's matching corner shares this point; keep one copy where it is.
+      const treatment = section[key] ?? neighbour[alias];
+      if (treatment) remaining[key] = treatment;
+      delete neighbour[alias];
+    } else if (section[key]) {
+      added[key] = section[key];
+      delete remaining[key];
+    }
   }
-  return sections.toSpliced(index, 1, ...(atStart ? [added, remaining] : [remaining, added]));
+  const result = sections.toSpliced(index, 1, ...(atStart ? [added, remaining] : [remaining, added]));
+  if (neighbour) result[atStart ? neighbourIndex : neighbourIndex + 1] = neighbour;
+  return result;
 }
 
 export function dragFront(sections, delta, { frontZ, spans }) {

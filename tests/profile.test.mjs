@@ -299,6 +299,14 @@ test("added sections continue the diameters and corners at the chosen end of a s
   const before = createProfile(parts, "40", "40");
   const after = createProfile(addSection(parts, 0, "end"), "40", "40");
   deepEqual([after.frontZ, after.length], [before.frontZ, before.length + 5]);
+  // Behind a taper, the new section meets an equal cylinder in a straight line, so the corner stays put.
+  const tapered = [
+    { length: "10", start: "30", end: "20", endCorner: chamfer },
+    { length: "10", start: "20", end: "", startCorner: chamfer },
+  ];
+  const added = addSection(tapered, 0, "end");
+  deepEqual(added, [tapered[0], { length: "5", start: "20", end: "" }, { length: "10", start: "20", end: "" }]);
+  createProfile(added, "40", "40");
 });
 
 test("flipping the part mirrors its outline, bore and corners about its middle", () => {
