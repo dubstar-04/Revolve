@@ -35,7 +35,8 @@ test("canvas highlights the whole part and scopes Z dimensions to the selection"
   deepEqual(draw(part), [
     "Part length: 40 mm", "Part rear to chuck face: 15 mm", "Part front to stock front: 5 mm",
   ]);
-  strictEqual((drawingLayer.innerHTML.match(/class="section-face selected"/g) ?? []).length, 2);
+  strictEqual((drawingLayer.innerHTML.match(/class="section-face selected"/g) ?? []).length, 0);
+  match(drawingLayer.innerHTML, /class="svg-part-edge selected"/);
   profile = createProfile(sections, "40", "60", 0);
   deepEqual(draw(part, { field: "part" }), ["Part length: 40 mm", "Part rear to chuck face: 20 mm"]);
 });
@@ -108,7 +109,7 @@ test("editing a part or section hides simulated cuts and toolpaths", () => {
 
     doesNotMatch(drawingLayer.innerHTML, /svg-part-cut|part-cut-mask|svg-stock-remaining/);
     doesNotMatch(drawingLayer.innerHTML, /class="svg-feed"|class="svg-rapid"|class="svg-tool"/);
-    match(drawingLayer.innerHTML, /class="svg-part"/);
+    match(drawingLayer.innerHTML, /class="svg-part[ "]/);
     match(drawingLayer.innerHTML, /class="drag-handle/);
   }
 });

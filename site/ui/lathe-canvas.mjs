@@ -128,6 +128,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <polygon class="svg-stock-remaining" points="${polygon.map(pair).join(" ")}"/>`).join("");
   const editingPart = selection.node === "part" || selection.node === "section";
   const machining = Boolean(simulation || frame) && !editingPart;
+  // The part fades to a faint outline while the stock or a single section is edited.
+  const partInactive = selection.node === "stock" || selection.node === "section" ? " svg-inactive" : "";
   const stockClass = `${machining ? "svg-stock-outline" : "svg-stock"}${selection.node === "stock" ? " selected" : ""}`;
   const showMachinedProfile = machining && Array.isArray(frame?.polygons);
   // Combine the stock polygons and boost their coverage to hide subpixel seams.
@@ -174,8 +176,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
   }
   const sectionFaces = spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
-    const selected = selection.node === "part"
-      || (selection.node === "section" && selection.index === index);
+    const selected = selection.node === "section" && selection.index === index;
     const tip = selection.node === "part" ? "" : "<title>Click to select this section.&#10;Double-click to activate part mode.</title>";
     return `<rect class="section-face${selected ? " selected" : ""}" data-index="${index}"
       x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="Section ${index + 1}">${tip}</rect>`;
@@ -198,7 +199,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     return `<line x1="${cx}" x2="${cx}" y1="${y(-radius)}" y2="${y(radius)}"/>`;
   }).join("");
   // The bore shows the part's far inner wall rather than the stock behind it.
-  const interior = cavities ? `<path class="svg-part-interior" d="${cavities}"/>
+  const interior = cavities ? `<path class="svg-part-interior${partInactive}" d="${cavities}"/>
     <g class="svg-bore-edge">${boreJoints}</g>` : "";
 
   const alignment = drag?.alignment;
@@ -417,6 +418,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
   drawingLayer.innerHTML = `
     <defs>
       <clipPath id="section-profile-clip"><path d="${partShape}" clip-rule="evenodd"/></clipPath>
+      ${selectedSpan ? `<clipPath id="selected-section-clip"><rect x="${x(selectedSpan.end[1])}" y="0"
+        width="${x(selectedSpan.start[1]) - x(selectedSpan.end[1])}" height="${height}"/></clipPath>` : ""}
       ${machinedProfile}
       ${cutMask}
     </defs>
@@ -429,7 +432,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     ${machining ? "" : interior}
     <rect class="svg-chuck" x="${x(-stockLength - stockRadius * 0.6)}" y="${chuckTop}"
       width="${stockRadius * 0.6 * scale}" height="${2.7 * stockRadius * scale}" rx="2"><title>Chuck (schematic)</title></rect>
-    <path class="svg-part" d="${partShape}" fill-rule="evenodd"/>
+    <path class="svg-part${partInactive}" d="${partShape}" fill-rule="evenodd"/>
     ${partCut}
     ${showMachinedProfile ? `
       <path class="svg-original-edge" d="${partEdges}" mask="url(#part-cut-mask)"/>
@@ -437,8 +440,9 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <g clip-path="url(#section-profile-clip)">
           <path class="svg-machined-surface" d="${maskStock}" filter="url(#stock-mask-coverage)"/>
         </g>
-      </g>` : ""}` : `<path class="svg-part-edge" d="${partEdges}"/>`}
+      </g>` : ""}` : `<path class="svg-part-edge${selection.node === "part" ? " selected" : partInactive}" d="${partEdges}"/>`}
     <g clip-path="url(#section-profile-clip)">${sectionFaces}</g>
+    ${selectedSpan ? `<path class="svg-part-edge selected" d="${partEdges}" clip-path="url(#selected-section-clip)"/>` : ""}
     <line class="svg-axis-line svg-axis-z" x1="20" y1="${y(0)}" x2="${width - 20}" y2="${y(0)}"/>
     <line class="svg-axis-line svg-axis-x" x1="${x(originZ)}" y1="${xAxisInset}" x2="${x(originZ)}" y2="${xAxisBottom}"/>
     ${editingPart ? "" : `<path class="svg-rapid" d="${motion(true)}"/>

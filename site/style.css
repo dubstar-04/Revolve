@@ -674,8 +674,11 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .svg-part-interior { fill: color-mix(in srgb, var(--part) 30%, var(--canvas)); pointer-events: none; }
 .svg-bore-edge { stroke: var(--part); stroke-width: 1; stroke-dasharray: 4 4; opacity: .4; pointer-events: none; }
 .svg-part-edge { fill: none; stroke: var(--part); stroke-width: 2; }
+.svg-part-edge.selected { stroke: var(--highlight); }
+.svg-inactive { fill: transparent; stroke-opacity: .5; }
 .section-face { fill: transparent; cursor: pointer; }
-.section-face.selected, .section-face:hover { fill: var(--part-hover); }
+.section-face:hover { fill: var(--part-hover); }
+.section-face.selected { fill: color-mix(in srgb, var(--part) 35%, var(--part-fill)); stroke: var(--highlight); stroke-width: 2; }
 .section-controls { pointer-events: none; }
 .section-control { --control-colour: var(--control-remove); cursor: pointer; }
 .section-control[data-section-action="add"] { --control-colour: var(--part); }
