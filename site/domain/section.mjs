@@ -1,6 +1,6 @@
 import { clamp, clean } from "./number.mjs";
 import {
-  createProfile, MAX_DIMENSION, MAX_LENGTH, MAX_SECTIONS, MIN_DIMENSION, overlapSamples, ProfileConstraintError,
+  createProfile, MAX_DIMENSION, MAX_LENGTH, MIN_DIMENSION, overlapSamples, ProfileConstraintError,
 } from "./profile.mjs";
 
 export const snapHalfMillimetre = (before, delta) => delta ? Math.round((before + delta) * 2) / 2 : before;
@@ -46,29 +46,6 @@ export function addSection(sections, index, side) {
     delete remaining[key];
   }
   return sections.toSpliced(index, 1, ...(atStart ? [added, remaining] : [remaining, added]));
-}
-
-export function splitSection(sections, index, offset) {
-  const section = sections[index];
-  if (!section) throw new RangeError("Choose a section to split.");
-  if (sections.length >= MAX_SECTIONS) throw new RangeError(`Use no more than ${MAX_SECTIONS} sections.`);
-  const length = Number(section.length);
-  const remaining = clean(length - offset);
-  if (!Number.isFinite(offset) || offset < MIN_DIMENSION || remaining < MIN_DIMENSION) {
-    throw new RangeError(`A split must leave at least ${MIN_DIMENSION} mm on each side.`);
-  }
-  const { endCorner, innerEndCorner, cornerRadius, ...front } = section;
-  const { startCorner, innerStartCorner, ...back } = section;
-  const atSplit = (start, end) => String(clean(Number(start) + (Number(end) - Number(start)) * offset / length));
-  front.length = String(offset);
-  back.length = String(remaining);
-  if (section.end.trim()) {
-    front.end = back.start = atSplit(section.start, section.end);
-  }
-  if (section.innerEnd?.trim()) {
-    front.innerEnd = back.innerStart = atSplit(section.innerStart || "0", section.innerEnd);
-  }
-  return sections.toSpliced(index, 1, front, back);
 }
 
 export function dragFront(sections, delta, { frontZ, spans }) {

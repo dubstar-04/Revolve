@@ -1,7 +1,7 @@
 import { deepEqual, doesNotMatch, match, ok, strictEqual } from "node:assert/strict";
 import { test } from "node:test";
 import { createProfile } from "../site/domain/profile.mjs";
-import { renderLatheCanvas, sectionSplitPreview } from "../site/ui/lathe-canvas.mjs";
+import { renderLatheCanvas } from "../site/ui/lathe-canvas.mjs";
 
 test("canvas highlights the whole part and scopes Z dimensions to the selection", () => {
   const sections = [
@@ -153,7 +153,7 @@ test("canvas taper angles appear only while resizing their length or an end diam
   ok(angle < 0);
 });
 
-test("the Delete tool puts one target per section on the centreline and split guides follow the taper", () => {
+test("section tools put a − mid-section or a + at each section end on the centreline", () => {
   const sections = [
     { length: "20", start: "30", end: "20", innerStart: "2" },
     { length: "10", start: "20", end: "" },
@@ -179,13 +179,13 @@ test("the Delete tool puts one target per section on the centreline and split gu
 
   doesNotMatch(draw({ node: "part" }), /data-section-action/);
   const partMode = draw({ node: "part" }, undefined, "remove");
-  const buttons = [...partMode.matchAll(/data-section-action="remove"[\s\S]*?translate\(([^ ]+) ([^)]+)\)/g)];
-  deepEqual(buttons.map(([, x, y]) => [Number(x), Number(y)]), [[300, 170], [150, 170]]);
+  const targets = (html, action) => [...html.matchAll(new RegExp(`data-section-action="${action}"[\\s\\S]*?translate\\(([^ ]+) ([^)]+)\\)`, "g"))]
+    .map(([, x, y]) => [Number(x), Number(y)]);
+  deepEqual(targets(partMode, "remove"), [[300, 170], [150, 170]]);
+  deepEqual(targets(draw({ node: "part" }, undefined, "add"), "add"), [[400, 170], [200, 170], [200, 170], [100, 170]]);
   doesNotMatch(partMode, /data-field="innerBoth"/);
   const sectionMode = draw({ node: "section", index: 0 }, undefined, "remove");
-  doesNotMatch(sectionMode, /data-section-action|data-split/);
+  doesNotMatch(sectionMode, /data-section-action/);
   match(sectionMode, /data-field="innerBoth"/);
-  doesNotMatch(draw({ node: "part" }, { field: "part" }, "remove"), /data-section-action|data-split/);
-  const { offset, x, top, bottom } = sectionSplitPreview(profile, 0, { x: 341, y: 120 }, size, view);
-  deepEqual([offset, x, top, bottom], [6, 340, 35, 305]);
+  doesNotMatch(draw({ node: "part" }, { field: "part" }, "remove"), /data-section-action/);
 });

@@ -674,9 +674,9 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .svg-part-edge { fill: none; stroke: var(--part); stroke-width: 2; }
 .section-face { fill: transparent; cursor: pointer; }
 .section-face.selected, .section-face:hover { fill: var(--part-hover); }
-.section-face[data-split]:focus-visible { fill: var(--selected); stroke: var(--highlight); stroke-width: 2; }
-.section-controls, .section-split-preview { pointer-events: none; }
+.section-controls { pointer-events: none; }
 .section-control { --control-colour: var(--control-remove); cursor: pointer; }
+.section-control[data-section-action="add"] { --control-colour: var(--part); }
 .section-control:not([data-active], :focus-visible) { opacity: 0; }
 .section-control-circle { fill: var(--canvas); stroke: var(--control-colour); stroke-width: 2; }
 .section-control[data-active] .section-control-circle { pointer-events: all; }
@@ -685,17 +685,7 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .section-control:is(:hover, :focus-visible) .section-control-circle { fill: var(--control-colour); }
 .section-control:is(:hover, :focus-visible) .section-control-mark { stroke: var(--canvas); }
 .section-control:focus-visible .section-control-circle { stroke: var(--highlight); stroke-width: 3; }
-.section-control:focus-visible, .section-face[data-split]:focus-visible { outline: none; }
-.section-split-preview:not([data-active]) { display: none; }
-#drawing:has(.section-split-preview[data-active]) .section-face[data-split] { cursor: none; }
-.split-guides, .split-icon, .split-icon-outline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.split-guides { stroke: var(--highlight); stroke-width: 2; stroke-dasharray: 0 5; }
-.split-icon { stroke: var(--highlight); stroke-width: 2.5; }
-.split-icon-outline { stroke: var(--canvas); stroke-width: 5.5; }
-.section-split-preview text {
-  text-anchor: middle; fill: var(--highlight); stroke: var(--canvas); stroke-width: 3;
-  paint-order: stroke; stroke-linejoin: round; font-size: var(--font-size-small); font-weight: 700;
-}
+.section-control:focus-visible { outline: none; }
 .svg-axis-line, .svg-datum, .svg-axis-labels, .svg-feed, .svg-rapid, .svg-drag-guide { pointer-events: none; }
 .svg-grid { pointer-events: none; fill: none; stroke: var(--muted); }
 .svg-grid-minor { stroke-width: .5; opacity: .25; }

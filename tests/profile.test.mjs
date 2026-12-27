@@ -6,7 +6,7 @@ import {
 import { createProfile } from "../site/domain/profile.mjs";
 import {
   addSection, dragDiameter, dragFront, dragInternalDiameter, dragLength, dragPart, dragStockDiameter, dragStockLength,
-  flipSections, sectionTaperAngle, snapToBoundary, splitSection,
+  flipSections, sectionTaperAngle, snapToBoundary,
 } from "../site/domain/section.mjs";
 
 const sections = [
@@ -299,27 +299,6 @@ test("added sections continue the diameters and corners at the chosen end of a s
   const before = createProfile(parts, "40", "40");
   const after = createProfile(addSection(parts, 0, "end"), "40", "40");
   deepEqual([after.frontZ, after.length], [before.frontZ, before.length + 5]);
-});
-
-test("splitting a tapered section preserves its outer and bore slopes and its end treatments", () => {
-  const chamfer = { type: "chamfer", size: "1" };
-  const parts = [{
-    length: "20", start: "30", end: "20", innerStart: "6", innerEnd: "10",
-    startCorner: chamfer, innerEndCorner: chamfer,
-  }];
-  const split = splitSection(parts, 0, 7);
-  const before = createProfile(parts, "40", "30");
-  const after = createProfile(split, "40", "30");
-  deepEqual(after.length, before.length);
-  deepEqual(after.spans.map(({ start, end }) => [start, end]), [
-    [[15, 0], [13.25, -7]], [[13.25, -7], [10, -20]],
-  ]);
-  deepEqual(after.internalSpans.map(({ start, end }) => [start, end]), [
-    [[3, 0], [3.7, -7]], [[3.7, -7], [5, -20]],
-  ]);
-  deepEqual(after.points.filter(([, z]) => z !== -7), before.points);
-  deepEqual(after.internalContours[0].filter(([, z]) => z !== -7), before.internalContours[0]);
-  throws(() => splitSection(parts, 0, 19.95), /at least 0.1 mm on each side/);
 });
 
 test("flipping the part mirrors its outline, bore and corners about its middle", () => {

@@ -1,5 +1,3 @@
-import { clamp, clean } from "../domain/number.mjs";
-import { MAX_SECTIONS, MIN_DIMENSION, overlapSamples } from "../domain/profile.mjs";
 import { sectionTaperAngle } from "../domain/section.mjs";
 
 const BORE_HANDLE_GAP_PX = 28;
@@ -7,58 +5,7 @@ const FIT_SCALE_FACTOR = 0.92;
 // Top of the Z dimension row, clear of the zoom buttons.
 const DIMENSION_TOP_PX = 80;
 const DIMENSION_GAP_PX = 24;
-const SPLIT_MARK = "M-14 -5.5L-7 0 -14 5.5M0 -10V10M14 -5.5L7 0 14 5.5";
-const TARGET_MARKS = { remove: "M-4 0H4" };
-
-function canSplitSpan({ start, end }, count) {
-  return count < MAX_SECTIONS && clean(start[1] - end[1]) >= 2 * MIN_DIMENSION;
-}
-
-export function sectionSplitPreview(profile, index, point, { width, height }, view) {
-  const span = profile?.spans[index];
-  if (!span || !canSplitSpan(span, profile.spans.length)) return undefined;
-  const { scale, centreZ, centreRadius = 0 } = view;
-  const { start, end } = span;
-  const length = clean(start[1] - end[1]);
-  // Use 1 mm marks where possible, and 0.1 mm marks on very short sections.
-  const step = length >= 2 ? 1 : MIN_DIMENSION;
-  const pointerZ = point && centreZ + (point.x - width / 2) / scale;
-  const offset = clean(point ? Math.round((start[1] - pointerZ) / step) * step : length / 2);
-  const remaining = clean(length - offset);
-  if (offset < MIN_DIMENSION || remaining < MIN_DIMENSION) return undefined;
-
-  const z = clean(start[1] - offset);
-  const outer = profile.points.slice(1, -1);
-  const radius = Math.max(...outer.slice(1).flatMap((b, i) =>
-    overlapSamples([outer[i], b], z, z).map(([r]) => r)));
-  if (!Number.isFinite(radius)) return undefined;
-  const halfHeight = radius * scale;
-  const centreY = height / 2 - centreRadius * scale;
-  const top = centreY - halfHeight, bottom = centreY + halfHeight;
-  const inset = Math.min(halfHeight, 15);
-  return {
-    offset, remaining, top, bottom,
-    x: width / 2 + (z - centreZ) * scale,
-    y: clamp(point?.y ?? centreY, top + inset, bottom - inset),
-    labelY: Math.min(height - 8, bottom + 19),
-  };
-}
-
-export function showSectionSplitPreview(drawingLayer, preview) {
-  const layer = drawingLayer.querySelector(".section-split-preview");
-  if (!layer) return;
-  layer.toggleAttribute("data-active", !!preview);
-  if (!preview) return;
-  const { x, y, top, bottom, offset, remaining, labelY } = preview;
-  layer.innerHTML = `
-    <path class="split-guides" d="${y - top > 15 ? `M${x} ${top + 1}V${y - 14}` : ""}
-      ${bottom - y > 15 ? `M${x} ${bottom - 1}V${y + 14}` : ""}"/>
-    <g transform="translate(${x} ${y})">
-      <path class="split-icon-outline" d="${SPLIT_MARK}"/>
-      <path class="split-icon" d="${SPLIT_MARK}"/>
-    </g>
-    <text x="${x}" y="${labelY}">${remaining} mm | ${offset} mm</text>`;
-}
+const TARGET_MARKS = { add: "M-4 0H4M0 -4V4", remove: "M-4 0H4" };
 
 function fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom) {
   const margin = 47;
@@ -225,16 +172,12 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       <title>Tool for operation ${move.operationIndex + 1}</title>
     </polygon>`;
   }
-  const sectionTargets = spans.map((span, index) => {
-    const { start, end } = span;
+  const sectionFaces = spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
     const selected = selection.node === "part"
       || (selection.node === "section" && selection.index === index);
-    const splitTarget = partEditing && !sectionTool && canSplitSpan(span, spans.length);
-    const label = splitTarget ? `Split section ${index + 1} at its midpoint` : `Section ${index + 1}`;
     return `<rect class="section-face${selected ? " selected" : ""}" data-index="${index}"
-      ${splitTarget ? 'data-split tabindex="0" role="button"' : ""}
-      x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="${label}"/>`;
+      x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="Section ${index + 1}"/>`;
   }).join("");
   const motion = (rapid) => previewMoves.filter((move) => move.rapid === rapid)
     .map(({ start, end }) => `M${pair(start)} L${pair(end)}`).join(" ");
@@ -465,7 +408,9 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <path class="section-control-mark" d="${TARGET_MARKS[sectionTool]}"/>
       </g>
     </g>`;
-    return target(`Delete section ${index + 1}`, (startX + endX) / 2);
+    if (sectionTool === "remove") return target(`Delete section ${index + 1}`, (startX + endX) / 2);
+    return target(`Add a section in front of section ${index + 1}`, startX, "start")
+      + target(`Add a section behind section ${index + 1}`, endX, "end");
   }).join("") : "";
 
   drawingLayer.innerHTML = `
@@ -491,7 +436,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
           <path class="svg-machined-surface" d="${maskStock}" filter="url(#stock-mask-coverage)"/>
         </g>
       </g>` : ""}` : `<path class="svg-part-edge" d="${partEdges}"/>`}
-    <g clip-path="url(#section-profile-clip)">${sectionTargets}</g>
+    <g clip-path="url(#section-profile-clip)">${sectionFaces}</g>
     <line class="svg-axis-line svg-axis-z" x1="20" y1="${y(0)}" x2="${width - 20}" y2="${y(0)}"/>
     <line class="svg-axis-line svg-axis-x" x1="${x(originZ)}" y1="${xAxisInset}" x2="${x(originZ)}" y2="${xAxisBottom}"/>
     ${editingPart ? "" : `<path class="svg-rapid" d="${motion(true)}"/>
@@ -512,7 +457,6 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <g>${handles}${primaryZHandle}</g>
     <g class="section-controls">${sectionControls}</g>
     <g clip-path="url(#section-profile-clip)">${joints}</g>
-    ${partEditing ? '<g class="section-split-preview" aria-hidden="true"></g>' : ""}
     ${containment}`;
   return view;
 }

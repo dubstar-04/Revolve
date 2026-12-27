@@ -5,9 +5,9 @@ import {
   changesOperationLayout, createOperation, operationArea, operationAreaError, operationFieldChanges,
 } from "./domain/operation.mjs";
 import { ORIGIN_REFERENCE_LABELS, resolveOriginZ } from "./domain/origin.mjs";
-import { createProfile } from "./domain/profile.mjs";
+import { createProfile, MAX_SECTIONS } from "./domain/profile.mjs";
 import { createProject, readProject } from "./domain/project.mjs";
-import { deleteSection, flipSections, splitSection } from "./domain/section.mjs";
+import { addSection, deleteSection, flipSections } from "./domain/section.mjs";
 import { POSTPROCESSOR_LIBRARY_KEY } from "./domain/postprocessor.mjs";
 import { TOOL_LIBRARY_KEY } from "./domain/tool.mjs";
 import { LatheEngine } from "./services/lathe-engine.mjs";
@@ -25,7 +25,7 @@ import { CanvasInput } from "./ui/canvas-input.mjs";
 import { CornerMenu } from "./ui/corner-menu.mjs";
 import { DrawingViewport } from "./ui/drawing-viewport.mjs";
 import { InspectorPanel } from "./ui/inspector-panel.mjs";
-import { renderLatheCanvas, sectionSplitPreview, showSectionSplitPreview } from "./ui/lathe-canvas.mjs";
+import { renderLatheCanvas } from "./ui/lathe-canvas.mjs";
 import { LibraryDialog } from "./ui/library-dialog.mjs";
 import { LibraryTransfer } from "./ui/library-transfer.mjs";
 import { MaterialLibraryPanel } from "./ui/material-library-panel.mjs";
@@ -74,6 +74,7 @@ const openProjectFile = byId("open-project-file");
 const drawing = byId("drawing");
 const drawingLayer = byId("drawing-layer");
 const zoomBar = document.querySelector(".drawing-zoom");
+const partAdd = byId("part-add");
 const partRemove = byId("part-remove");
 const partFlip = byId("part-flip");
 const store = new ProjectStore();
@@ -272,8 +273,9 @@ function selectNode(node, index) {
 }
 
 const PART_HINTS = {
+  add: "Adding sections. Hover near a section end and click the +. Esc to stop.",
   remove: "Deleting sections. Hover over a section and click the −. Esc to stop.",
-  none: "Hover over a section and click to split it. Use Delete to remove sections. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions.",
+  none: "Use Add or Delete, then hover over a section. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions.",
 };
 
 function showPropertiesHint() {
@@ -286,6 +288,7 @@ function showPropertiesHint() {
 // Add and Delete stay on until pressed again or Esc; Flip acts at once.
 function setSectionTool(tool) {
   sectionTool = tool;
+  partAdd.setAttribute("aria-pressed", String(tool === "add"));
   partRemove.setAttribute("aria-pressed", String(tool === "remove"));
   showPropertiesHint();
   if (profile) draw(profile);
@@ -293,7 +296,9 @@ function setSectionTool(tool) {
 
 function updatePartTools() {
   const editing = !!profile && selectedItem().node === "part";
-  partRemove.disabled = !editing || currentPart().sections.length === 1;
+  const count = currentPart().sections.length;
+  partAdd.disabled = !editing || count >= MAX_SECTIONS;
+  partRemove.disabled = !editing || count === 1;
   partFlip.disabled = !editing;
   if (sectionTool && byId(`part-${sectionTool}`).disabled) setSectionTool();
 }
@@ -322,26 +327,21 @@ function activateSectionAction(control) {
   if (selectedItem().node !== "part") return;
   const keyboard = control.matches(":focus-visible");
   const index = Number(control.dataset.index);
-  if (!changePartSections((sections) => deleteSection(sections, index), "delete") || !keyboard) return;
-  const next = Math.min(index, currentPart().sections.length - 1);
-  (drawingLayer.querySelector(`[data-section-action="remove"][data-index="${next}"]`) ?? drawing).focus({ preventScroll: true });
+  const { side } = control.dataset;
+  const adding = control.dataset.sectionAction === "add";
+  const changed = adding
+    ? changePartSections((sections) => addSection(sections, index, side), "add")
+    : changePartSections((sections) => deleteSection(sections, index), "delete");
+  if (!changed || !keyboard) return;
+  // Keep focus on the same edge of the original section so the key can be pressed again.
+  const next = adding ? `[data-index="${side === "start" ? index + 1 : index}"][data-side="${side}"]`
+    : `[data-index="${Math.min(index, currentPart().sections.length - 1)}"]`;
+  (drawingLayer.querySelector(`[data-section-action]${next}`) ?? drawing).focus({ preventScroll: true });
 }
 
-function splitPreviewAt(index, point) {
-  if (index === undefined || !profile || !viewport.view) return undefined;
-  return sectionSplitPreview(profile, index, point, drawing.viewBox.baseVal, viewport.view);
+for (const [button, tool] of [[partAdd, "add"], [partRemove, "remove"]]) {
+  button.addEventListener("click", () => setSectionTool(sectionTool === tool ? undefined : tool));
 }
-
-function splitSectionAt(index, point) {
-  const split = splitPreviewAt(index, point);
-  if (!split) return;
-  if (changePartSections((sections) => splitSection(sections, index, split.offset), "split") && !point) {
-    drawingLayer.querySelector(`.section-face[data-split][data-index="${index}"], [data-section-action="remove"][data-index="${index}"]`)
-      ?.focus({ preventScroll: true });
-  }
-}
-
-partRemove.addEventListener("click", () => setSectionTool(sectionTool === "remove" ? undefined : "remove"));
 partFlip.addEventListener("click", () => changePartSections(flipSections, "flip"));
 
 function refreshLibraryTools() {
@@ -569,8 +569,6 @@ const canvasInput = new CanvasInput(drawing, {
   onZoom: (point, factor) => viewport.zoomBy(factor, point),
   onFit: () => viewport.fit(),
   onSectionAction: activateSectionAction,
-  onSectionSplitPreview: (index, point) => showSectionSplitPreview(drawingLayer, splitPreviewAt(index, point)),
-  onSectionSplit: splitSectionAt,
   onSectionSelect: (index) => selectNode("section", index),
   onPartSelect: () => selectNode("part"),
   onStockSelect: () => selectNode("stock"),

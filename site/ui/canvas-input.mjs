@@ -37,7 +37,6 @@ export class CanvasInput {
     drawing.addEventListener("pointerdown", (event) => this.#pointerDown(event));
     drawing.addEventListener("pointermove", (event) => this.#pointerMove(event));
     drawing.addEventListener("pointerleave", () => {
-      this.#clearSplitPreview();
       this.#hoverPoint = undefined;
       this.#showTarget();
     });
@@ -63,7 +62,7 @@ export class CanvasInput {
     if (event.button === 1 && getProfile() && this.#panPointerId === undefined
         && getDragPointerId() === undefined) {
       event.preventDefault();
-      this.#clearSplitPreview();
+      this.#showTarget();
       this.#panPointerId = event.pointerId;
       this.#middlePress = event;
       drawing.dataset.panning = "";
@@ -79,7 +78,6 @@ export class CanvasInput {
     const handle = event.target.closest(".drag-handle, .area-handle");
     if (!handle || !getProfile() || getDragPointerId() !== undefined || event.button !== 0) return;
     event.preventDefault();
-    this.#clearSplitPreview();
     drawing.setPointerCapture(event.pointerId);
     this.#app.onPointerStart(event, handle, pointerPosition(drawing, event));
   }
@@ -92,12 +90,6 @@ export class CanvasInput {
       this.#app.onPointerMove(pointerPosition(this.#drawing, event));
     } else if (this.#app.getSelection().node === "part") {
       this.#hover(event);
-      const section = event.target.closest(".section-face[data-split]");
-      if (section && event.pointerType !== "touch" && !event.buttons) {
-        this.#app.onSectionSplitPreview(Number(section.dataset.index), pointerPosition(this.#drawing, event));
-      } else {
-        this.#clearSplitPreview();
-      }
     }
   }
 
@@ -127,10 +119,6 @@ export class CanvasInput {
     const { clientX, clientY } = this.#hoverPoint;
     const target = this.#drawing.ownerDocument.elementFromPoint(clientX, clientY);
     if (target) this.#hover({ target, clientX, clientY, buttons: 0 });
-  }
-
-  #clearSplitPreview() {
-    if (this.#app.getSelection().node === "part") this.#app.onSectionSplitPreview();
   }
 
   #pointerEnd(type, event) {
@@ -183,11 +171,8 @@ export class CanvasInput {
       return;
     }
     // The first click redraws the face, so the browser may not dispatch a dblclick on it.
-    if (this.#app.getSelection().node === "part") {
-      if (event.detail === 1 && section.hasAttribute("data-split")) {
-        this.#app.onSectionSplit(Number(section.dataset.index), pointerPosition(this.#drawing, event));
-      }
-    } else if (event.detail === 2) this.#app.onPartSelect();
+    if (this.#app.getSelection().node === "part") return;
+    if (event.detail === 2) this.#app.onPartSelect();
     else this.#app.onSectionSelect(Number(section.dataset.index));
   }
 
@@ -203,12 +188,6 @@ export class CanvasInput {
     if (sectionAction && ["Enter", " "].includes(event.key)) {
       event.preventDefault();
       if (!event.repeat) this.#app.onSectionAction(sectionAction);
-      return;
-    }
-    const splitTarget = event.target.closest(".section-face[data-split]");
-    if (splitTarget && ["Enter", " "].includes(event.key)) {
-      event.preventDefault();
-      if (!event.repeat) this.#app.onSectionSplit(Number(splitTarget.dataset.index));
       return;
     }
     const handle = event.target.closest(".drag-handle[data-corner-edge]");
