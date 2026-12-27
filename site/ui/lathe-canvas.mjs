@@ -86,7 +86,9 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         { points, spans, internalSpans, internalContours, stockRadius, stockLength }, draggedEdge, value,
       );
       const axial = draggedEdge === "back" || draggedEdge === "front";
-      const edgeY = Math.max(top, bottom), rowY = edgeY + 20, columnX = right + 32;
+      // Keep the measurement row and column, with their text, inside the visible drawing.
+      const edgeY = Math.max(top, bottom);
+      const rowY = Math.min(edgeY + 20, xAxisBottom - 28), columnX = Math.min(right + 32, width - 70);
       const witness = (x1, y1, x2, y2) =>
         `<line class="svg-drag-guide svg-dimension-witness" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
       const measure = ({ target, distance, segments }) => {
