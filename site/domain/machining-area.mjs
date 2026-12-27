@@ -1,4 +1,54 @@
+import { snapHalfMillimetre, snapToBoundary } from "./section.mjs";
+
 export const MIN_AREA_SPAN = 0.1;
+
+const isAxialEdge = (edge) => edge === "back" || edge === "front";
+
+// A dragged containment limit snaps to an edge near the pointer, so off-grid edges stay reachable;
+// otherwise it steps 0.5 mm in Z or diameter.
+export function moveAreaLimit(edge, before, delta, [min, max], targets, tolerance) {
+  const clampLimit = (value) => Math.min(max, Math.max(min, value));
+  const inRange = targets.filter((target) => target >= min && target <= max);
+  const snapped = snapToBoundary(clampLimit(before + delta), inRange, tolerance);
+  if (inRange.includes(snapped)) return snapped;
+  return clampLimit(isAxialEdge(edge)
+    ? snapHalfMillimetre(before, delta)
+    : snapHalfMillimetre(2 * before, 2 * delta) / 2);
+}
+
+// Part, bore and stock edges that a containment limit snaps to: Z faces for axial limits, radii otherwise.
+export function areaSnapTargets({ spans, internalSpans = [], stockRadius, stockLength }, edge) {
+  return isAxialEdge(edge)
+    ? [-stockLength, 0, ...spans.flatMap(({ start, end }) => [start[1], end[1]])]
+    : [0, stockRadius, ...[...spans, ...internalSpans].flatMap(({ start, end }) => [start[0], end[0]])];
+}
+
+// The part, bore or stock edge a containment limit sits on, otherwise the nearest edges on each side,
+// with the outline segments lying along each.
+export function areaEdgeReferences(profile, edge, value) {
+  const axis = isAxialEdge(edge) ? 1 : 0;
+  const { points, internalContours = [], stockRadius: radius, stockLength: length } = profile;
+  const outline = [
+    ...points.slice(1).map((point, index) => [points[index], point]),
+    ...internalContours.flatMap((contour) => [
+      [[0, contour[0][1]], contour[0]],
+      ...contour.slice(1).map((point, index) => [contour[index], point]),
+      [contour.at(-1), [0, contour.at(-1)[1]]],
+    ]),
+    [[0, 0], [radius, 0]], [[0, -length], [radius, -length]], [[radius, -length], [radius, 0]], [[0, -length], [0, 0]],
+  ];
+  const targets = areaSnapTargets(profile, edge);
+  const on = targets.find((target) => Math.abs(target - value) <= 1e-6);
+  const nearest = on === undefined ? [
+    Math.max(...targets.filter((target) => target < value)),
+    Math.min(...targets.filter((target) => target > value)),
+  ].filter(Number.isFinite) : [on];
+  return nearest.map((target) => ({
+    target,
+    distance: Math.abs(value - target),
+    segments: outline.filter((segment) => segment.every((point) => Math.abs(point[axis] - target) <= 1e-6)),
+  }));
+}
 
 export function chamferCornerPoint(points, index, sectionChamfers) {
   return sectionChamfers?.[index] ?? points?.[index];
