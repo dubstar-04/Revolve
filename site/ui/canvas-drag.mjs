@@ -100,11 +100,12 @@ export class CanvasDrag {
         outer: [initialArea.inner + minAreaSpan, Infinity],
       };
       const axial = areaEdge === "back" || areaEdge === "front";
-      const delta = axial ? x - origin.x : y - origin.y;
+      const before = initialArea[areaEdge];
+      const moved = axial
+        ? snapHalfMillimetre(before, (x - origin.x) / scale)
+        : snapHalfMillimetre(2 * before, 2 * (y - origin.y) / scale) / 2;
       const [min, max] = limits[areaEdge];
-      const candidate = Math.min(max, Math.max(
-        min, initialArea[areaEdge] + Math.round(delta / scale * 10) / 10,
-      ));
+      const candidate = Math.min(max, Math.max(min, moved));
       const targets = axial
         ? [-stockLength, 0, ...spans.flatMap(({ start, end }) => [start[1], end[1]])]
         : [0, stockRadius, ...spans.flatMap(({ start, end }) => [start[0], end[0]])];
