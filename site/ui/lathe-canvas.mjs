@@ -176,8 +176,9 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const startX = x(start[1]), endX = x(end[1]);
     const selected = selection.node === "part"
       || (selection.node === "section" && selection.index === index);
+    const tip = selection.node === "part" ? "" : "<title>Click to select this section.&#10;Double-click to activate part mode.</title>";
     return `<rect class="section-face${selected ? " selected" : ""}" data-index="${index}"
-      x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="Section ${index + 1}"/>`;
+      x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="Section ${index + 1}">${tip}</rect>`;
   }).join("");
   const motion = (rapid) => previewMoves.filter((move) => move.rapid === rapid)
     .map(({ start, end }) => `M${pair(start)} L${pair(end)}`).join(" ");
@@ -423,7 +424,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     ${machining ? interior : ""}
     ${machining && remaining ? `<g role="img" aria-label="${stockLabel}">${remaining}</g>` : ""}
     <rect class="${stockClass}" x="${x(-stockLength)}" y="${stockTop}"
-      width="${stockLength * scale}" height="${2 * stockRadius * scale}"/>
+      width="${stockLength * scale}" height="${2 * stockRadius * scale}">${selection.node === "stock" ? ""
+        : "<title>Double-click to edit the stock.</title>"}</rect>
     ${machining ? "" : interior}
     <rect class="svg-chuck" x="${x(-stockLength - stockRadius * 0.6)}" y="${chuckTop}"
       width="${stockRadius * 0.6 * scale}" height="${2.7 * stockRadius * scale}" rx="2"><title>Chuck (schematic)</title></rect>

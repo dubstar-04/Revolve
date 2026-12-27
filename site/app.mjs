@@ -294,12 +294,23 @@ function setSectionTool(tool) {
   if (profile) draw(profile);
 }
 
+const PART_TOOL_TITLES = new Map([
+  [partAdd, "Add sections"], [partRemove, "Delete sections"], [partFlip, "Flip part end for end"],
+]);
+
+// A disabled tool's tooltip says how to make it available.
+function showPartTool(button, reason) {
+  button.disabled = !!reason;
+  button.title = reason ? `${PART_TOOL_TITLES.get(button)}\n${reason}` : PART_TOOL_TITLES.get(button);
+}
+
 function updatePartTools() {
-  const editing = !!profile && selectedItem().node === "part";
   const count = currentPart().sections.length;
-  partAdd.disabled = !editing || count >= MAX_SECTIONS;
-  partRemove.disabled = !editing || count === 1;
-  partFlip.disabled = !editing;
+  const blocked = !profile ? "Fix the part to use this."
+    : selectedItem().node !== "part" ? "Double-click the part to activate part mode." : undefined;
+  showPartTool(partAdd, blocked ?? (count >= MAX_SECTIONS ? `A part can have up to ${MAX_SECTIONS} sections.` : undefined));
+  showPartTool(partRemove, blocked ?? (count === 1 ? "A part needs at least one section." : undefined));
+  showPartTool(partFlip, blocked);
   if (sectionTool && byId(`part-${sectionTool}`).disabled) setSectionTool();
 }
 
