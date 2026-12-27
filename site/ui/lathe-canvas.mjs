@@ -1,3 +1,4 @@
+import { areaEdgeReferences } from "../domain/machining-area.mjs";
 import { sectionTaperAngle } from "../domain/section.mjs";
 
 const BORE_HANDLE_GAP_PX = 28;
@@ -77,11 +78,49 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <circle class="drag-hit" r="8"/>
         <path class="containment-marker" d="M0 -7L7 0 0 7 -7 0Z"/>
       </g>`;
+    let reference = "";
+    const draggedEdge = drag?.areaEdge;
+    if (draggedEdge) {
+      const value = area[draggedEdge];
+      const references = areaEdgeReferences({ points, spans, stockRadius, stockLength }, draggedEdge, value);
+      const axial = draggedEdge === "back" || draggedEdge === "front";
+      const edgeY = Math.max(top, bottom), rowY = edgeY + 20, columnX = right + 32;
+      const witness = (x1, y1, x2, y2) =>
+        `<line class="svg-drag-guide svg-dimension-witness" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      const measure = ({ target, distance, segments }) => {
+        if (distance <= 1e-6) return "";
+        const text = String(Number(distance.toFixed(3)));
+        const label = `<title>Distance to edge: ${text} mm</title>${text}`;
+        const ends = segments.flat();
+        if (axial) {
+          const from = x(target), to = x(value);
+          const faceY = ends.length ? Math.max(...ends.map(([radius]) => y(radius))) : edgeY;
+          return `${witness(from, faceY, from, rowY)}
+            <line x1="${from}" x2="${to}" y1="${rowY}" y2="${rowY}"/><circle cx="${from}" cy="${rowY}" r="3"/>
+            <text x="${(from + to) / 2}" y="${rowY + 14}" text-anchor="middle" dominant-baseline="hanging">${label}</text>`;
+        }
+        const from = y(target), to = y(value);
+        const faceX = ends.length ? Math.max(...ends.map(([, z]) => x(z))) : right;
+        return `${witness(faceX, from, columnX, from)}
+          <line x1="${columnX}" x2="${columnX}" y1="${from}" y2="${to}"/><circle cx="${columnX}" cy="${from}" r="3"/>
+          <text x="${columnX + 10}" y="${(from + to) / 2}" dominant-baseline="central">${label}</text>`;
+      };
+      const measures = references.map(measure).join("");
+      const handleEnd = axial
+        ? `${witness(x(value), edgeY, x(value), rowY)}<circle cx="${x(value)}" cy="${rowY}" r="3"/>`
+        : `${witness(right, y(value), columnX, y(value))}<circle cx="${columnX}" cy="${y(value)}" r="3"/>`;
+      const segments = references.flatMap((item) => item.segments);
+      reference = `<g>
+          <path class="containment-reference-edge" d="${segments.map(([a, b]) => `M${pair(a)}L${pair(b)}`).join("")}"/>
+          ${measures ? `<g class="svg-dimensions">${handleEnd}${measures}</g>` : ""}
+        </g>`;
+    }
     containment = `
       <g aria-hidden="true">
         ${axialOnly
           ? `<line class="containment-box" x1="${left}" y1="${top}" x2="${right}" y2="${top}"/>`
           : `<rect class="containment-box" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/>`}
+        ${reference}
         ${fixedAreaWidth ? "" : edge("back", left, midY, true, "Move back Z limit")}
         ${edge("front", right, midY, true, fixedAreaWidth ? "Move part-off containment" : "Move front Z limit")}
         ${axialOnly || fixedAreaDiameters ? "" : edge("inner", midX, top, false, "Move minimum diameter")

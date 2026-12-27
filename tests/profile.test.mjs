@@ -1,7 +1,7 @@
 import { deepEqual, throws } from "node:assert/strict";
 import { test } from "node:test";
 import {
-  chamferableCornerIndices, chamferArea, chamferCornerIndex, nearestChamferCorner,
+  areaEdgeReferences, chamferableCornerIndices, chamferArea, chamferCornerIndex, nearestChamferCorner,
 } from "../site/domain/machining-area.mjs";
 import { createProfile } from "../site/domain/profile.mjs";
 import {
@@ -205,6 +205,20 @@ test("diameter drags snap exactly across a gap and leave the target unchanged", 
 test("containment limits snap to the nearest boundary only within tolerance", () => {
   deepEqual(snapToBoundary(14.7, [10, 15, 20], 0.4), 15);
   deepEqual(snapToBoundary(14.5, [10, 15, 20], 0.4), 14.5);
+});
+
+test("containment limits measure to the nearest edges either side unless on an edge", () => {
+  const profile = createProfile(sections, "40", "80");
+  deepEqual(areaEdgeReferences(profile, "front", 2), [
+    { target: 0, distance: 2, segments: [[[0, 0], [10, 0]], [[0, 0], [20, 0]]] },
+  ]);
+  deepEqual(areaEdgeReferences(profile, "back", -20), [
+    { target: -30, distance: 10, segments: [] },
+    { target: -18, distance: 2, segments: [[[10, -18], [13, -18]]] },
+  ]);
+  deepEqual(areaEdgeReferences(profile, "outer", 20), [
+    { target: 20, distance: 0, segments: [[[20, -80], [20, 0]]] },
+  ]);
 });
 
 test("rounds both corners at a section joint without moving the section endpoints", () => {
