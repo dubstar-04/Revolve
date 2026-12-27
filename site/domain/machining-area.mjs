@@ -1,6 +1,20 @@
+import { snapHalfMillimetre, snapToBoundary } from "./section.mjs";
+
 export const MIN_AREA_SPAN = 0.1;
 
 const isAxialEdge = (edge) => edge === "back" || edge === "front";
+
+// A dragged containment limit snaps to an edge near the pointer, so off-grid edges stay reachable;
+// otherwise it steps 0.5 mm in Z or diameter.
+export function moveAreaLimit(edge, before, delta, [min, max], targets, tolerance) {
+  const clampLimit = (value) => Math.min(max, Math.max(min, value));
+  const inRange = targets.filter((target) => target >= min && target <= max);
+  const snapped = snapToBoundary(clampLimit(before + delta), inRange, tolerance);
+  if (inRange.includes(snapped)) return snapped;
+  return clampLimit(isAxialEdge(edge)
+    ? snapHalfMillimetre(before, delta)
+    : snapHalfMillimetre(2 * before, 2 * delta) / 2);
+}
 
 // Part, bore and stock edges that a containment limit snaps to: Z faces for axial limits, radii otherwise.
 export function areaSnapTargets({ spans, internalSpans = [], stockRadius, stockLength }, edge) {

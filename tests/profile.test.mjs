@@ -1,7 +1,7 @@
 import { deepEqual, throws } from "node:assert/strict";
 import { test } from "node:test";
 import {
-  areaEdgeReferences, chamferableCornerIndices, chamferArea, chamferCornerIndex, nearestChamferCorner,
+  areaEdgeReferences, chamferableCornerIndices, chamferArea, chamferCornerIndex, moveAreaLimit, nearestChamferCorner,
 } from "../site/domain/machining-area.mjs";
 import { createProfile } from "../site/domain/profile.mjs";
 import {
@@ -219,6 +219,13 @@ test("containment limits measure to the nearest edges either side unless on an e
   deepEqual(areaEdgeReferences(profile, "outer", 20), [
     { target: 20, distance: 0, segments: [[[20, -80], [20, 0]]] },
   ]);
+});
+
+test("containment limits snap to off-grid edges before stepping 0.5 mm", () => {
+  const limits = [-80, 0];
+  deepEqual(moveAreaLimit("back", -20, 1.75, limits, [-18.2], 0.1), -18.2);
+  deepEqual(moveAreaLimit("back", -20, 1.6, limits, [-18.2], 0.1), -18.5);
+  deepEqual(moveAreaLimit("outer", 10, 0.3, [0, 40], [], 0.1), 10.25);
 });
 
 test("containment limits measure to bore edges", () => {
