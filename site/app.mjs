@@ -35,6 +35,7 @@ import { ProjectTree } from "./ui/project-tree.mjs";
 import { THEME_STORAGE_KEY, ThemeToggle } from "./ui/theme/theme-toggle.mjs";
 import { ToolLibraryPanel } from "./ui/tool-library-panel.mjs";
 import { ToolpathView } from "./ui/toolpath-view.mjs";
+import { NotificationToast } from "./ui/notification-toast.mjs";
 import { setupHelpDialog } from "./ui/help-dialog.mjs";
 import { setupWelcomeDialog } from "./ui/welcome-dialog.mjs";
 import { setupWhatsNewDialog, showWhatsNewDialog } from "./ui/whats-new-dialog.mjs";
@@ -66,7 +67,6 @@ const areaPanel = byId("containment-area");
 const simulateSequence = byId("simulate-sequence");
 const editor = byId("section-editor");
 const fields = [...editor.querySelectorAll("input")];
-const projectStatus = byId("project-status");
 const newProjectButton = byId("new-project");
 const newProjectDialog = byId("new-project-dialog");
 const openProjectFile = byId("open-project-file");
@@ -76,6 +76,10 @@ const zoomBar = document.querySelector(".drawing-zoom");
 const SECTION_TOOLS = { add: byId("part-add"), delete: byId("part-delete") };
 const partFlip = byId("part-flip");
 const store = new ProjectStore();
+const notification = new NotificationToast({ onCancel: () => toolpaths.cancel() });
+// An empty message clears the error previously shown for the same source.
+const notifyError = (message, source) => notification.show({ message, severity: "error", source });
+const notifyWarning = (message) => notification.show({ message, severity: "warning" });
 function renderStockMaterials() {
   stockMaterial.replaceChildren(
     ...STOCK_MATERIALS.map((material) => new Option(material, material)),
@@ -105,7 +109,7 @@ const engine = new LatheEngine();
 const materials = new MaterialLibrary();
 const postprocessors = new PostprocessorLibrary();
 const tools = new ToolLibrary();
-const autosave = new ProjectAutosave(currentProject, showProjectStorageStatus);
+const autosave = new ProjectAutosave(currentProject, (message) => notifyError(message, "storage"));
 const viewport = new DrawingViewport(drawing, {
   zoomOut: byId("zoom-out"), zoomReset: byId("zoom-reset"), zoomIn: byId("zoom-in"),
 }, {
@@ -119,7 +123,7 @@ const panels = new PanelToggles(byId, () => {
 });
 const libraries = new LibraryDialog();
 new MaterialLibraryPanel({ dialog: libraries, materials, getStockMaterial: () => currentStock().material });
-new PostprocessorLibraryPanel({ dialog: libraries, postprocessors });
+new PostprocessorLibraryPanel({ dialog: libraries, postprocessors, notifyError });
 
 const inspector = new InspectorPanel({
   getSections: () => currentPart().sections,
@@ -160,6 +164,7 @@ const cornerMenuUi = new CornerMenu({
   getSelection: selectedItem,
   selectSection: (index) => selectNode("section", index),
   refresh,
+  notifyError,
   clearDrag: () => clearDrag(),
   updateActions,
 });
@@ -175,6 +180,7 @@ const toolpaths = new ToolpathProcessor({
 });
 const toolpathView = new ToolpathView({
   processor: toolpaths,
+  notification,
   simulateSequence,
   getOperations,
   getSelection: selectedItem,
@@ -316,7 +322,7 @@ function changePartSections(edit, action) {
     updated = edit(sections);
     createProfile(updated, stock.diameter, stock.length, frontZ);
   } catch (error) {
-    byId("geometry-status").textContent = `Cannot ${action} section: ${error.message}`;
+    notifyError(`Cannot ${action} section: ${error.message}`);
     return false;
   }
   cornerMenuUi.close();
@@ -378,25 +384,12 @@ function queueProjectAutosave() {
   autosave.queue();
 }
 
-let storageMessage = "";
-
-// Storage problems share the project status; a later successful autosave clears only its own message.
-function showProjectStorageStatus(message) {
-  if (!message && projectStatus.textContent !== storageMessage) return;
-  storageMessage = message;
-  projectStatus.textContent = message;
-  projectStatus.hidden = !message;
-}
-
 function saveProject() {
-  projectStatus.textContent = "";
-  projectStatus.hidden = true;
   try {
     const project = currentProject();
     downloadProjectFile(project, projectFilename(project.jobDetails.name));
   } catch (error) {
-    projectStatus.textContent = `Could not save project: ${error.message}`;
-    projectStatus.hidden = false;
+    notifyError(`Could not save project: ${error.message}`);
   }
 }
 
@@ -439,8 +432,6 @@ function newProject() {
   cornerMenuUi.close();
   viewport.fit();
   store.reset();
-  projectStatus.textContent = "";
-  projectStatus.hidden = true;
   activeOperation = null;
   projectTree.restoreBranches({ job: true, part: true, operations: true });
   showProject("section", 0);
@@ -510,8 +501,9 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
 }
 
 function showGeometryError(message) {
-  byId("geometry-status").textContent = message;
-  if (message && lastValidDrawing) drawing.dataset.invalid = "";
+  const showingLastValid = message && lastValidDrawing;
+  notifyError(showingLastValid ? `${message} Showing the last valid part.` : message, "geometry");
+  if (showingLastValid) drawing.dataset.invalid = "";
   else delete drawing.dataset.invalid;
 }
 
@@ -665,11 +657,11 @@ openProjectFile.addEventListener("change", async () => {
     const project = await readProjectFile(file);
     const warning = restoreProject(project);
     autosave.forget();
-    projectStatus.textContent = `Opened ${file.name}.${warning}`;
+    // An invalid part keeps its geometry error in view instead.
+    if (profile) notification.show({ message: `Opened ${file.name}.${warning}`, severity: warning ? "warning" : "success" });
   } catch (error) {
-    projectStatus.textContent = `Could not open project: ${error.message}`;
+    notifyError(`Could not open project: ${error.message}`);
   }
-  projectStatus.hidden = false;
   openProjectFile.value = "";
   newProjectButton.disabled = false;
 });
@@ -726,7 +718,7 @@ operationKind.addEventListener("change", () => {
     refresh(index);
   } catch (error) {
     operationKind.value = currentOperation.kind;
-    byId("operation-status").textContent = error.message;
+    notifyError(error.message);
   }
 });
 areaPanel.addEventListener("change", ({ target }) => {
@@ -753,7 +745,7 @@ operationProperties.addEventListener("input", ({ target }) => {
     changes = operationFieldChanges(getOperations()[index], operationField, value, profile);
   } catch (error) {
     target.value = getOperations()[index].machiningMode;
-    byId("operation-status").textContent = error.message;
+    notifyError(error.message);
     return;
   }
   const operation = updateOperation(index, changes);
@@ -790,29 +782,25 @@ function addOperation() {
     inspector.activateOperationTab("operation");
     operationKind.focus();
   } catch (error) {
-    byId("geometry-status").textContent = error.message;
+    notifyError(error.message);
   }
 }
 try {
   materials.load();
 } catch (error) {
-  projectStatus.textContent = `Could not load saved materials: ${error.message}. Using the built-in materials.`;
-  projectStatus.hidden = false;
+  notifyWarning(`Could not load saved materials: ${error.message}. Using the built-in materials.`);
 }
 renderStockMaterials();
 try {
   postprocessors.load();
 } catch (error) {
-  projectStatus.textContent =
-    `Could not load saved postprocessors: ${error.message}. Using the default LinuxCNC profile.`;
-  projectStatus.hidden = false;
+  notifyWarning(`Could not load saved postprocessors: ${error.message}. Using the default LinuxCNC profile.`);
 }
 if (window.matchMedia("(max-width: 48rem)").matches) panels.setProjectVisible(false);
 try {
   tools.load();
 } catch (error) {
-  projectStatus.textContent = `Could not load the tool library: ${error.message}.`;
-  projectStatus.hidden = false;
+  notifyError(`Could not load the tool library: ${error.message}.`);
 }
 let restored = false;
 try {
@@ -820,13 +808,10 @@ try {
   if (savedProject !== undefined) {
     const warning = restoreProject(savedProject);
     restored = true;
-    if (warning) {
-      projectStatus.textContent = warning.trim();
-      projectStatus.hidden = false;
-    }
+    if (warning) notifyWarning(warning.trim());
   }
 } catch (error) {
-  showProjectStorageStatus(`Could not reopen the autosaved project: ${error.message}.`);
+  notifyError(`Could not reopen the autosaved project: ${error.message}.`);
 }
 if (!restored) {
   store.reset();

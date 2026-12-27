@@ -211,7 +211,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .notification-details { padding: .5rem .75rem .65rem; border-block-start: 1px solid var(--edge); }
 .notification-details strong { display: block; margin-block-end: .25rem; color: var(--muted); font-size: var(--font-size-small); }
 .notification-details pre { max-block-size: 8rem; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
-#geometry-status:empty { margin: 0; }
 .section-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 #process-operation { flex: none; }
 #process-operation:not(.is-busy) .cancel-icon, #process-operation.is-busy .process-icon { display: none; }
@@ -314,7 +313,7 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .operation-tool-choice { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .operation-tool-choice span { overflow-wrap: anywhere; }
 .operation-tool-choice button { flex-shrink: 0; }
-#operation-status:empty, #operation-tool-status:empty { display: none; }
+#operation-tool-status:empty { display: none; }
 #operation-properties [data-corner-options] { min-inline-size: 0; margin: .5rem 0; padding: 0 .5rem .5rem; border: 1px solid var(--edge); border-radius: var(--radius); }
 #operation-properties [data-corner-options] > legend { padding-inline: .25rem; font-weight: 600; }
 #operation-properties [data-corner-options] label { display: flex; align-items: center; gap: .4rem; margin: .35rem 0 0; }

@@ -168,7 +168,6 @@ export class InspectorPanel {
       ? `Tool "${operation.toolId}" is missing. Import its library or select another tool.`
       : toolKinds.includes(tool?.kind) ? "" : "Select a compatible tool.";
     this.#operationCoolant.value = operation.coolantMode;
-    byId("operation-status").textContent = "";
     this.showArea(operation);
     this.#operationProperties.replaceChildren(...OPERATION_TYPES[operation.kind].properties
       .filter((property) => propertyVisible(property, operation))
