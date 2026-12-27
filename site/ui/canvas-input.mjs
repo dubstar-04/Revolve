@@ -36,7 +36,9 @@ export class CanvasInput {
     this.#app = app;
     drawing.addEventListener("pointerdown", (event) => this.#pointerDown(event));
     drawing.addEventListener("pointermove", (event) => this.#pointerMove(event));
-    drawing.addEventListener("pointerleave", () => {
+    drawing.addEventListener("pointerleave", (event) => {
+      // A lifted finger also leaves, but the tapped target must stay for the second tap.
+      if (event.pointerType === "touch") return;
       this.#hoverPoint = undefined;
       this.#showTarget();
     });

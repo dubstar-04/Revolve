@@ -24,3 +24,27 @@ test("double-clicking a section enters part mode and further clicks leave the pa
   }
   assert.deepEqual(selections, [1, "part"]);
 });
+
+test("a tapped section target stays visible after the finger lifts", () => {
+  const listeners = new Map();
+  const circle = { getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 10 }) };
+  const control = {
+    active: false,
+    querySelector: () => circle,
+    toggleAttribute(name, on) { this.active = on; },
+  };
+  const drawing = {
+    addEventListener: (type, listener) => listeners.set(type, listener),
+    querySelectorAll: () => [control],
+  };
+  new CanvasInput(drawing, { getSelection: () => ({ node: "part" }), getProfile: () => undefined });
+  const face = { dataset: { index: "0" } };
+  listeners.get("pointerdown")({
+    pointerType: "touch", button: 0, clientX: 5, clientY: 5,
+    target: { closest: (selector) => selector.includes(".section-face") ? face : null },
+  });
+  listeners.get("pointerleave")({ pointerType: "touch" });
+  assert.equal(control.active, true);
+  listeners.get("pointerleave")({ pointerType: "mouse" });
+  assert.equal(control.active, false);
+});
