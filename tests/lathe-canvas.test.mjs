@@ -153,7 +153,7 @@ test("canvas taper angles appear only while resizing their length or an end diam
   ok(angle < 0);
 });
 
-test("part mode keeps remove controls on the centreline and projects split guides to the taper", () => {
+test("the Delete tool puts one target per section on the centreline and split guides follow the taper", () => {
   const sections = [
     { length: "20", start: "30", end: "20", innerStart: "2" },
     { length: "10", start: "20", end: "" },
@@ -162,7 +162,7 @@ test("part mode keeps remove controls on the centreline and projects split guide
   const profile = { ...createProfile(sections, "40", "60"), originZ: 0 };
   const size = { width: 600, height: 400 };
   const view = { scale: 10, centreZ: -10, centreRadius: 3 };
-  function draw(selection, drag) {
+  function draw(selection, drag, sectionTool) {
     renderLatheCanvas(drawingLayer, size, {
       profile,
       sections,
@@ -172,18 +172,20 @@ test("part mode keeps remove controls on the centreline and projects split guide
       viewOverride: view,
       currentCorner: () => undefined,
       previewMoves: [],
+      sectionTool,
     });
     return drawingLayer.innerHTML;
   }
 
-  const partMode = draw({ node: "part" });
+  doesNotMatch(draw({ node: "part" }), /data-section-action/);
+  const partMode = draw({ node: "part" }, undefined, "remove");
   const buttons = [...partMode.matchAll(/data-section-action="remove"[\s\S]*?translate\(([^ ]+) ([^)]+)\)/g)];
   deepEqual(buttons.map(([, x, y]) => [Number(x), Number(y)]), [[300, 170], [150, 170]]);
   doesNotMatch(partMode, /data-field="innerBoth"/);
-  const sectionMode = draw({ node: "section", index: 0 });
+  const sectionMode = draw({ node: "section", index: 0 }, undefined, "remove");
   doesNotMatch(sectionMode, /data-section-action|data-split/);
   match(sectionMode, /data-field="innerBoth"/);
-  doesNotMatch(draw({ node: "part" }, { field: "part" }), /data-section-action|data-split/);
+  doesNotMatch(draw({ node: "part" }, { field: "part" }, "remove"), /data-section-action|data-split/);
   const { offset, x, top, bottom } = sectionSplitPreview(profile, 0, { x: 341, y: 120 }, size, view);
   deepEqual([offset, x, top, bottom], [6, 340, 35, 305]);
 });

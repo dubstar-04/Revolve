@@ -9,6 +9,11 @@ function pointerPosition(drawing, event) {
   return new DOMPoint(event.clientX, event.clientY).matrixTransform(drawing.getScreenCTM().inverse());
 }
 
+function distanceTo(element, { clientX, clientY }) {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return Math.hypot((left + right) / 2 - clientX, (top + bottom) / 2 - clientY);
+}
+
 function clickedOutsideStock(drawing, event) {
   const stock = drawing.querySelector(".svg-stock, .svg-stock-outline");
   if (!stock) return false;
@@ -24,13 +29,25 @@ export class CanvasInput {
   #panPointerId;
   #middlePress;
   #lastMiddleClick;
+  #hoverPoint;
 
   constructor(drawing, app) {
     this.#drawing = drawing;
     this.#app = app;
     drawing.addEventListener("pointerdown", (event) => this.#pointerDown(event));
     drawing.addEventListener("pointermove", (event) => this.#pointerMove(event));
-    drawing.addEventListener("pointerleave", () => this.#clearSplitPreview());
+    drawing.addEventListener("pointerleave", () => {
+      this.#clearSplitPreview();
+      this.#hoverPoint = undefined;
+      this.#showTarget();
+    });
+    drawing.addEventListener("focusin", (event) => {
+      if (event.target.matches?.(".section-control:focus-visible")) this.#showTarget(event.target);
+    });
+    drawing.addEventListener("focusout", () => {
+      this.#showTarget();
+      this.refreshHover();
+    });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
       drawing.addEventListener(type, (event) => this.#pointerEnd(type, event));
     }
@@ -54,6 +71,10 @@ export class CanvasInput {
       this.#app.onPanStart(pointerPosition(drawing, event));
       return;
     }
+    // A tap shows the section target; a second tap on it acts.
+    if (event.pointerType === "touch" && this.#app.getSelection().node === "part") {
+      this.#hover({ target: event.target, clientX: event.clientX, clientY: event.clientY, buttons: 0 });
+    }
     if (event.target.closest(".diameter-readout")) return;
     const handle = event.target.closest(".drag-handle, .area-handle");
     if (!handle || !getProfile() || getDragPointerId() !== undefined || event.button !== 0) return;
@@ -70,6 +91,7 @@ export class CanvasInput {
     } else if (event.pointerId === this.#app.getDragPointerId()) {
       this.#app.onPointerMove(pointerPosition(this.#drawing, event));
     } else if (this.#app.getSelection().node === "part") {
+      this.#hover(event);
       const section = event.target.closest(".section-face[data-split]");
       if (section && event.pointerType !== "touch" && !event.buttons) {
         this.#app.onSectionSplitPreview(Number(section.dataset.index), pointerPosition(this.#drawing, event));
@@ -77,6 +99,34 @@ export class CanvasInput {
         this.#clearSplitPreview();
       }
     }
+  }
+
+  // Shows the section target nearest the pointer, such as the closer end of a section.
+  #hover(event) {
+    this.#hoverPoint = event.buttons ? undefined : { clientX: event.clientX, clientY: event.clientY };
+    const owner = this.#hoverPoint && event.target?.closest(".section-face, .section-control");
+    const targets = owner ? this.#drawing.querySelectorAll(`.section-control[data-index="${owner.dataset.index}"]`) : [];
+    let nearest;
+    for (const target of targets) {
+      if (!nearest || distanceTo(target.querySelector("circle"), event) < distanceTo(nearest.querySelector("circle"), event)) {
+        nearest = target;
+      }
+    }
+    this.#showTarget(nearest);
+  }
+
+  #showTarget(active) {
+    for (const target of this.#drawing.querySelectorAll(".section-control")) {
+      target.toggleAttribute("data-active", target === active);
+    }
+  }
+
+  // Restores the hovered target after the drawing is redrawn.
+  refreshHover() {
+    if (!this.#hoverPoint || this.#app.getSelection().node !== "part") return;
+    const { clientX, clientY } = this.#hoverPoint;
+    const target = this.#drawing.ownerDocument.elementFromPoint(clientX, clientY);
+    if (target) this.#hover({ target, clientX, clientY, buttons: 0 });
   }
 
   #clearSplitPreview() {

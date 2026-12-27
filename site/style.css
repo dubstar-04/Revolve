@@ -677,13 +677,13 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .section-face[data-split]:focus-visible { fill: var(--selected); stroke: var(--highlight); stroke-width: 2; }
 .section-controls, .section-split-preview { pointer-events: none; }
 .section-control { --control-colour: var(--control-remove); cursor: pointer; }
-.section-control-circle { fill: var(--canvas); stroke: var(--control-colour); stroke-width: 2; pointer-events: all; }
+.section-control:not([data-active], :focus-visible) { opacity: 0; }
+.section-control-circle { fill: var(--canvas); stroke: var(--control-colour); stroke-width: 2; }
+.section-control[data-active] .section-control-circle { pointer-events: all; }
 .section-control-mark { fill: none; stroke: var(--control-colour); stroke-width: 2; stroke-linecap: round; }
-.section-remove-preview { fill: var(--control-colour); opacity: 0; }
-.section-control[aria-disabled="true"] { opacity: var(--disabled-opacity); cursor: not-allowed; }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-remove-preview { opacity: .3; }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-circle { fill: var(--control-colour); }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-mark { stroke: var(--canvas); }
+.section-control-preview { fill: var(--control-colour); opacity: .3; }
+.section-control:is(:hover, :focus-visible) .section-control-circle { fill: var(--control-colour); }
+.section-control:is(:hover, :focus-visible) .section-control-mark { stroke: var(--canvas); }
 .section-control:focus-visible .section-control-circle { stroke: var(--highlight); stroke-width: 3; }
 .section-control:focus-visible, .section-face[data-split]:focus-visible { outline: none; }
 .section-split-preview:not([data-active]) { display: none; }

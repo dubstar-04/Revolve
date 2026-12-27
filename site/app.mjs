@@ -74,6 +74,7 @@ const openProjectFile = byId("open-project-file");
 const drawing = byId("drawing");
 const drawingLayer = byId("drawing-layer");
 const zoomBar = document.querySelector(".drawing-zoom");
+const partRemove = byId("part-remove");
 const partFlip = byId("part-flip");
 const store = new ProjectStore();
 function renderStockMaterials() {
@@ -100,6 +101,7 @@ const updateOperation = (index, changes) => store.updateOperation(index, changes
 let profile;
 let lastValidDrawing;
 let activeOperation = null;
+let sectionTool;
 const engine = new LatheEngine();
 const materials = new MaterialLibrary();
 const postprocessors = new PostprocessorLibrary();
@@ -214,7 +216,7 @@ function clearDrag() { canvasDrag.clear(); }
 function resizeDrawing() { canvasDrag.resize(); }
 
 function updateActions() {
-  partFlip.disabled = !profile || selectedItem().node !== "part";
+  updatePartTools();
   const disabled = !profile || !getOperations().length || toolpaths.isBusy() || canvasDrag.isDragging();
   simulateSequence.disabled = disabled;
   byId("download-gcode").disabled = disabled;
@@ -260,17 +262,40 @@ function selectNode(node, index) {
   if (node === "section") inspector.showDimensions(index);
   if (node === "operation") inspector.showOperation(operations[index]);
   for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.dataset.panel !== node;
-  const propertiesHint = byId("properties-hint");
-  propertiesHint.textContent = node === "part"
-    ? "Hover over a section and click to split it. Use the centreline × to remove it. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions."
-    : "Select an item to see its properties.";
-  propertiesHint.hidden = !!node && node !== "none" && node !== "part";
+  showPropertiesHint();
   byId("properties-title").textContent = projectTree.showSelection(node, index);
   if (node === "operation" && index !== activeOperation) {
     activeOperation = index;
   }
   updateActions();
   if (profile) draw(profile);
+}
+
+const PART_HINTS = {
+  remove: "Deleting sections. Hover over a section and click the −. Esc to stop.",
+  none: "Hover over a section and click to split it. Use Delete to remove sections. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions.",
+};
+
+function showPropertiesHint() {
+  const { node } = selectedItem();
+  const propertiesHint = byId("properties-hint");
+  propertiesHint.textContent = node === "part" ? PART_HINTS[sectionTool ?? "none"] : "Select an item to see its properties.";
+  propertiesHint.hidden = !!node && node !== "none" && node !== "part";
+}
+
+// Add and Delete stay on until pressed again or Esc; Flip acts at once.
+function setSectionTool(tool) {
+  sectionTool = tool;
+  partRemove.setAttribute("aria-pressed", String(tool === "remove"));
+  showPropertiesHint();
+  if (profile) draw(profile);
+}
+
+function updatePartTools() {
+  const editing = !!profile && selectedItem().node === "part";
+  partRemove.disabled = !editing || currentPart().sections.length === 1;
+  partFlip.disabled = !editing;
+  if (sectionTool && byId(`part-${sectionTool}`).disabled) setSectionTool();
 }
 
 function changePartSections(edit, action) {
@@ -294,13 +319,12 @@ function changePartSections(edit, action) {
 }
 
 function activateSectionAction(control) {
-  if (selectedItem().node !== "part" || control.getAttribute("aria-disabled") === "true") return;
+  if (selectedItem().node !== "part") return;
+  const keyboard = control.matches(":focus-visible");
   const index = Number(control.dataset.index);
-  if (!changePartSections((sections) => deleteSection(sections, index), "remove")) return;
+  if (!changePartSections((sections) => deleteSection(sections, index), "delete") || !keyboard) return;
   const next = Math.min(index, currentPart().sections.length - 1);
-  const nextControl = drawingLayer.querySelector(`[data-section-action="remove"][data-index="${next}"][aria-disabled="false"]`);
-  const splitTarget = drawingLayer.querySelector(`.section-face[data-split][data-index="${next}"]`);
-  (nextControl ?? splitTarget ?? drawing).focus({ preventScroll: true });
+  (drawingLayer.querySelector(`[data-section-action="remove"][data-index="${next}"]`) ?? drawing).focus({ preventScroll: true });
 }
 
 function splitPreviewAt(index, point) {
@@ -317,6 +341,7 @@ function splitSectionAt(index, point) {
   }
 }
 
+partRemove.addEventListener("click", () => setSectionTool(sectionTool === "remove" ? undefined : "remove"));
 partFlip.addEventListener("click", () => changePartSections(flipSections, "flip"));
 
 function refreshLibraryTools() {
@@ -463,7 +488,7 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
     : operation && !areaError(operation) ? operationArea(operation, getTool(operation.toolId)) : undefined;
   viewport.view = renderLatheCanvas(drawingLayer, drawing.viewBox.baseVal, {
     profile, sections, selection, drag: canvasDrag.drawingState,
-    zoom: viewport.zoom, overlayInset: zoomBarInset(),
+    zoom: viewport.zoom, overlayInset: zoomBarInset(), sectionTool,
     currentCorner: (index, edge) => cornerMenuUi.getCorner(index, edge),
     ...toolpathView.getDrawingState(),
     area, showContainment: inspector.isContainmentActive,
@@ -471,6 +496,7 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
     areaEdges: operation?.kind === "chamfer" ? chamferAreaEdges(operation.chamferSide) : undefined,
     viewOverride: viewport.override,
   });
+  canvasInput.refreshHover();
 }
 
 function showGeometryError(message) {
@@ -530,7 +556,7 @@ function refresh(operationIndex) {
   updateActions();
 }
 
-new CanvasInput(drawing, {
+const canvasInput = new CanvasInput(drawing, {
   getProfile: () => profile,
   getSelection: selectedItem,
   getDragPointerId: () => canvasDrag.pointerId,
@@ -562,7 +588,8 @@ window.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || event.defaultPrevented) return;
   if (event.target.closest?.("input, select, textarea, [contenteditable], dialog, #project-menu[open]")) return;
   if (document.querySelector("dialog[open]") || selectedItem()?.node === "none") return;
-  selectNode("none");
+  if (sectionTool) setSectionTool();
+  else selectNode("none");
 });
 
 function refreshFromInputs(operationIndex) {

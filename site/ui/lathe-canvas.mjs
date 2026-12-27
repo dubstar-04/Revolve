@@ -8,6 +8,7 @@ const FIT_SCALE_FACTOR = 0.92;
 const DIMENSION_TOP_PX = 80;
 const DIMENSION_GAP_PX = 24;
 const SPLIT_MARK = "M-14 -5.5L-7 0 -14 5.5M0 -10V10M14 -5.5L7 0 14 5.5";
+const TARGET_MARKS = { remove: "M-4 0H4" };
 
 function canSplitSpan({ start, end }, count) {
   return count < MAX_SECTIONS && clean(start[1] - end[1]) >= 2 * MIN_DIMENSION;
@@ -89,7 +90,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
   profile: { points, internalContours, internalSpans, stockRadius, stockLength, length, spans, originZ, frontZ },
   sections, selection, area, showContainment, fixedAreaWidth, fixedAreaDiameters,
   areaEdges, drag, viewOverride, currentCorner,
-  previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0,
+  previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0, sectionTool,
 }) {
   const view = drag?.view ?? viewOverride ?? fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom);
   const { scale, centreZ } = view;
@@ -229,7 +230,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const startX = x(start[1]), endX = x(end[1]);
     const selected = selection.node === "part"
       || (selection.node === "section" && selection.index === index);
-    const splitTarget = partEditing && canSplitSpan(span, spans.length);
+    const splitTarget = partEditing && !sectionTool && canSplitSpan(span, spans.length);
     const label = splitTarget ? `Split section ${index + 1} at its midpoint` : `Section ${index + 1}`;
     return `<rect class="section-face${selected ? " selected" : ""}" data-index="${index}"
       ${splitTarget ? 'data-split tabindex="0" role="button"' : ""}
@@ -451,23 +452,20 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       (start[0] === end[0] ? diameterHandle("both", middle, middle, start[0]) : "") +
       internalHandles;
   }).join("");
-  const sectionControls = partEditing ? spans.map(({ start, end }, index) => {
+  // Targets stay hidden until the pointer or keyboard focus reaches their section.
+  const sectionControls = partEditing && sectionTool ? spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
-    const middle = (startX + endX) / 2;
-    const label = `Remove section ${index + 1}`;
-    const disabled = sections.length === 1;
-    // Keep adjacent buttons from covering one another on narrow sections.
-    const buttonScale = Math.min(1, (startX - endX) / 22);
-    return `<g class="section-control" data-section-action="remove" data-index="${index}"
-        tabindex="${disabled ? -1 : 0}" role="button" aria-label="${label}" aria-disabled="${disabled}">
+    const target = (label, cx, side) => `<g class="section-control" data-section-action="${sectionTool}"
+        data-index="${index}"${side ? ` data-side="${side}"` : ""} tabindex="0" role="button" aria-label="${label}">
       <title>${label}</title>
-      <rect class="section-remove-preview" clip-path="url(#section-profile-clip)"
+      <rect class="section-control-preview" clip-path="url(#section-profile-clip)"
         x="${endX}" y="0" width="${startX - endX}" height="${height}"/>
-      <g transform="translate(${middle} ${y(0)}) scale(${buttonScale})">
+      <g transform="translate(${cx} ${y(0)})">
         <circle class="section-control-circle" r="9"/>
-        <path class="section-control-mark" d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5"/>
+        <path class="section-control-mark" d="${TARGET_MARKS[sectionTool]}"/>
       </g>
     </g>`;
+    return target(`Delete section ${index + 1}`, (startX + endX) / 2);
   }).join("") : "";
 
   drawingLayer.innerHTML = `
