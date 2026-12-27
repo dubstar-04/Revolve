@@ -74,6 +74,7 @@ const openProjectFile = byId("open-project-file");
 const drawing = byId("drawing");
 const drawingLayer = byId("drawing-layer");
 const zoomBar = document.querySelector(".drawing-zoom");
+const partFlip = byId("part-flip");
 const store = new ProjectStore();
 function renderStockMaterials() {
   stockMaterial.replaceChildren(
@@ -213,6 +214,7 @@ function clearDrag() { canvasDrag.clear(); }
 function resizeDrawing() { canvasDrag.resize(); }
 
 function updateActions() {
+  partFlip.disabled = !profile || selectedItem().node !== "part";
   const disabled = !profile || !getOperations().length || toolpaths.isBusy() || canvasDrag.isDragging();
   simulateSequence.disabled = disabled;
   byId("download-gcode").disabled = disabled;
@@ -260,7 +262,7 @@ function selectNode(node, index) {
   for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.dataset.panel !== node;
   const propertiesHint = byId("properties-hint");
   propertiesHint.textContent = node === "part"
-    ? "Hover over a section and click to split it. Use the centreline × to remove it. Use the flip control below the part to turn it end for end. Select a section in the tree to edit its dimensions."
+    ? "Hover over a section and click to split it. Use the centreline × to remove it. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions."
     : "Select an item to see its properties.";
   propertiesHint.hidden = !!node && node !== "none" && node !== "part";
   byId("properties-title").textContent = projectTree.showSelection(node, index);
@@ -293,12 +295,6 @@ function changePartSections(edit, action) {
 
 function activateSectionAction(control) {
   if (selectedItem().node !== "part" || control.getAttribute("aria-disabled") === "true") return;
-  if (control.dataset.sectionAction === "flip") {
-    if (changePartSections(flipSections, "flip")) {
-      drawingLayer.querySelector('[data-section-action="flip"]')?.focus({ preventScroll: true });
-    }
-    return;
-  }
   const index = Number(control.dataset.index);
   if (!changePartSections((sections) => deleteSection(sections, index), "remove")) return;
   const next = Math.min(index, currentPart().sections.length - 1);
@@ -320,6 +316,8 @@ function splitSectionAt(index, point) {
       ?.focus({ preventScroll: true });
   }
 }
+
+partFlip.addEventListener("click", () => changePartSections(flipSections, "flip"));
 
 function refreshLibraryTools() {
   const { node, index: selected } = selectedItem();
