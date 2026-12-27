@@ -98,7 +98,7 @@ export class CanvasInput {
   // Shows the section target nearest the pointer, such as the closer end of a section.
   #hover(event) {
     this.#hoverPoint = event.buttons ? undefined : { clientX: event.clientX, clientY: event.clientY };
-    const owner = this.#hoverPoint && event.target?.closest(".section-face, .section-control");
+    const owner = this.#hoverPoint && event.target?.closest(".section-face, .section-zone, .section-control");
     const targets = owner ? this.#drawing.querySelectorAll(`.section-control[data-index="${owner.dataset.index}"]`) : [];
     let nearest;
     for (const target of targets) {

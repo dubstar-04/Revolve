@@ -676,6 +676,7 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .svg-part-edge { fill: none; stroke: var(--part); stroke-width: 2; }
 .svg-inactive { fill: transparent; stroke-opacity: .5; }
 .section-face { fill: transparent; cursor: pointer; }
+.section-zone { fill: transparent; }
 .section-face:hover { fill: var(--part-hover); }
 .section-face.selected { fill: color-mix(in srgb, var(--part) 35%, var(--part-fill)); stroke: var(--highlight); stroke-width: 2; }
 .section-controls { pointer-events: none; }

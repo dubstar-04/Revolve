@@ -397,7 +397,11 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       internalHandles;
   }).join("");
   // Targets stay hidden until the pointer or keyboard focus reaches their section.
-  const sectionControls = selection.node === "part" && !drag && sectionTool ? spans.map(({ start, end }, index) => {
+  const showSectionTools = selection.node === "part" && !drag && sectionTool;
+  // The faces leave out the bore, so these zones keep a section hovered while reaching its centreline target.
+  const sectionZones = showSectionTools ? spans.map(({ start, end }, index) => `<rect class="section-zone"
+    data-index="${index}" x="${x(end[1])}" y="0" width="${x(start[1]) - x(end[1])}" height="${height}"/>`).join("") : "";
+  const sectionControls = showSectionTools ? spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
     const target = (label, cx, side) => `<g class="section-control" data-section-action="${sectionTool}"
         data-index="${index}"${side ? ` data-side="${side}"` : ""} tabindex="0" role="button" aria-label="${label}">
@@ -417,6 +421,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
   drawingLayer.innerHTML = `
     <defs>
       <clipPath id="section-profile-clip"><path d="${partShape}" clip-rule="evenodd"/></clipPath>
+      ${sectionZones ? `<clipPath id="section-outline-clip"><path d="${outline}"/></clipPath>` : ""}
       ${selectedSpan ? `<clipPath id="selected-section-clip"><rect x="${x(selectedSpan.end[1])}" y="0"
         width="${x(selectedSpan.start[1]) - x(selectedSpan.end[1])}" height="${height}"/></clipPath>` : ""}
       ${machinedProfile}
@@ -440,6 +445,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
           <path class="svg-machined-surface" d="${maskStock}" filter="url(#stock-mask-coverage)"/>
         </g>
       </g>` : ""}` : `<path class="svg-part-edge${selection.node === "part" ? " selected" : partInactive}" d="${partEdges}"/>`}
+    ${sectionZones ? `<g clip-path="url(#section-outline-clip)">${sectionZones}</g>` : ""}
     <g clip-path="url(#section-profile-clip)">${sectionFaces}</g>
     ${selectedSpan ? `<path class="svg-part-edge selected" d="${partEdges}" clip-path="url(#selected-section-clip)"/>` : ""}
     <line class="svg-axis-line svg-axis-z" x1="20" y1="${y(0)}" x2="${width - 20}" y2="${y(0)}"/>
