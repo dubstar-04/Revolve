@@ -89,12 +89,14 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
   profile: { points, internalContours, internalSpans, stockRadius, stockLength, length, spans, originZ, frontZ },
   sections, selection, area, showContainment, fixedAreaWidth, fixedAreaDiameters,
   areaEdges, drag, viewOverride, currentCorner,
-  previewMoves, frame, simulation, toolPosition, zoom = 1,
+  previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0,
 }) {
   const view = drag?.view ?? viewOverride ?? fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom);
   const { scale, centreZ } = view;
   const x = (z) => width / 2 + (z - centreZ) * scale;
   const y = (radius) => height / 2 + (radius - (view.centreRadius ?? 0)) * scale;
+  const xAxisInset = overlayInset + 18;
+  const xAxisBottom = height - xAxisInset;
   const dockedBoreY = (outsideRadius) => Math.max(y(0), y(outsideRadius) - BORE_HANDLE_GAP_PX);
   const pair = ([radius, z]) => `${x(z)},${y(radius)}`;
   const step = gridStep(scale);
@@ -504,7 +506,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       </g>` : ""}` : `<path class="svg-part-edge" d="${partEdges}"/>`}
     <g clip-path="url(#section-profile-clip)">${sectionTargets}</g>
     <line class="svg-axis-line svg-axis-z" x1="20" y1="${y(0)}" x2="${width - 20}" y2="${y(0)}"/>
-    <line class="svg-axis-line svg-axis-x" x1="${x(originZ)}" y1="18" x2="${x(originZ)}" y2="${height - 18}"/>
+    <line class="svg-axis-line svg-axis-x" x1="${x(originZ)}" y1="${xAxisInset}" x2="${x(originZ)}" y2="${xAxisBottom}"/>
     ${editingPart ? "" : `<path class="svg-rapid" d="${motion(true)}"/>
     <path class="svg-feed" d="${motion(false)}"/>${activePath}`}
     ${toolGraphic}
@@ -515,8 +517,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <g class="svg-axis-labels" aria-hidden="true">
       <text class="svg-axis-label svg-axis-z-label" x="22" y="${y(0) - 6}">−Z</text>
       <text class="svg-axis-label svg-axis-z-label" x="${width - 22}" y="${y(0) - 6}" text-anchor="end">+Z</text>
-      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ)}" y="58" text-anchor="middle">−X</text>
-      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ)}" y="${height - 8}" text-anchor="middle">+X</text>
+      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ) + 6}" y="${xAxisInset + 4}" dominant-baseline="hanging">−X</text>
+      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ) + 6}" y="${xAxisBottom - 4}">+X</text>
     </g>
     <g class="diameter-alignment" aria-hidden="true">${guides}</g>
     <g class="svg-dimensions" aria-hidden="true">${dimensions}</g>

@@ -73,6 +73,7 @@ const newProjectDialog = byId("new-project-dialog");
 const openProjectFile = byId("open-project-file");
 const drawing = byId("drawing");
 const drawingLayer = byId("drawing-layer");
+const zoomBar = document.querySelector(".drawing-zoom");
 const store = new ProjectStore();
 function renderStockMaterials() {
   stockMaterial.replaceChildren(
@@ -453,13 +454,18 @@ function moveOperation(from, to) {
   projectTree.focusNode("operation", to);
 }
 
+// Height of the drawing covered by the zoom buttons; the X axis is inset by this at both ends.
+function zoomBarInset() {
+  return Math.max(0, drawing.getBoundingClientRect().bottom - zoomBar.getBoundingClientRect().top);
+}
+
 function draw(profile, sections = currentPart().sections, selection = selectedItem()) {
   const operation = selection.node === "operation" ? getOperations()[selection.index] : undefined;
   const area = operation?.kind === "chamfer" ? chamferArea(operation)
     : operation && !areaError(operation) ? operationArea(operation, getTool(operation.toolId)) : undefined;
   viewport.view = renderLatheCanvas(drawingLayer, drawing.viewBox.baseVal, {
     profile, sections, selection, drag: canvasDrag.drawingState,
-    zoom: viewport.zoom,
+    zoom: viewport.zoom, overlayInset: zoomBarInset(),
     currentCorner: (index, edge) => cornerMenuUi.getCorner(index, edge),
     ...toolpathView.getDrawingState(),
     area, showContainment: inspector.isContainmentActive,

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.6.1",
+    "notes": [
+      "X axis labels sit beside the axis."
+    ]
+  },
+  {
     "version": "0.6.0",
     "notes": [
       "Flip the part end for end in part edit mode."
