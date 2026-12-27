@@ -1,6 +1,6 @@
 const byId = (id) => document.getElementById(id);
 
-// Presents processing and engine messages at the top edge of the drawing.
+// Presents app messages and errors at the top edge of the drawing.
 export class NotificationToast {
   #root = byId("engine-status");
   #message = byId("engine-status-message");
@@ -12,6 +12,7 @@ export class NotificationToast {
   #onCancel;
   #runAction;
   #timer;
+  #source;
 
   constructor({ onCancel }) {
     this.#onCancel = onCancel;
@@ -25,14 +26,16 @@ export class NotificationToast {
   }
 
   // `action` adds one button, e.g. { label: "Process", run() {} }. Progress messages default to Cancel.
-  show({ message, severity = "info", details = "", operationName, action }) {
+  // `source` tags the message so that source can later clear only its own message.
+  show({ message, severity = "info", details = "", operationName, action, source }) {
     if (!message) {
-      this.clear();
+      this.clear(source);
       return;
     }
 
     window.clearTimeout(this.#timer);
     this.#timer = undefined;
+    this.#source = source;
     this.#message.textContent = operationName ? `${operationName} · ${message}` : message;
     this.#message.setAttribute("role", severity === "error" ? "alert" : "status");
     this.#message.setAttribute("aria-live", severity === "error" ? "assertive" : "polite");
@@ -49,7 +52,9 @@ export class NotificationToast {
     if (severity === "success") this.#timer = window.setTimeout(() => this.dismiss(), 3000);
   }
 
-  clear() {
+  // Without a source, clears any message.
+  clear(source) {
+    if (source !== undefined && source !== this.#source) return;
     window.clearTimeout(this.#timer);
     this.#timer = undefined;
     this.#message.textContent = "";

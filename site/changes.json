@@ -1,8 +1,12 @@
 [
   {
-    "version": "0.6.1",
+    "version": "0.7.0",
     "notes": [
-      "X axis labels sit beside the axis."
+      "Add, Delete and Flip sections from the part tools.",
+      "Part, section and stock editing are easier to tell apart.",
+      "X axis labels sit beside the axis.",
+      "Stock editing shows the part length and clearances.",
+      "Errors appear in the notification above the drawing."
     ]
   },
   {

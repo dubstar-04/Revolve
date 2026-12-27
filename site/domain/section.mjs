@@ -1,6 +1,6 @@
 import { clamp, clean } from "./number.mjs";
 import {
-  createProfile, MAX_DIMENSION, MAX_LENGTH, MAX_SECTIONS, MIN_DIMENSION, overlapSamples, ProfileConstraintError,
+  createProfile, MAX_DIMENSION, MAX_LENGTH, MIN_DIMENSION, overlapSamples, ProfileConstraintError,
 } from "./profile.mjs";
 
 export const snapHalfMillimetre = (before, delta) => delta ? Math.round((before + delta) * 2) / 2 : before;
@@ -25,62 +25,52 @@ export function sectionTaperAngle(length, startDiameter, endDiameter) {
   return Math.atan2(Math.abs(endDiameter - startDiameter), 2 * length) * 180 / Math.PI;
 }
 
-export function insertPrimitive(sections, index, primitive, stockDiameter, stockLengthInput, frontZ = 0) {
-  const { length, stockRadius, stockLength } = createProfile(sections, stockDiameter, stockLengthInput, frontZ);
-  if (!Number.isInteger(index) || index < 0 || index > sections.length) {
-    throw new RangeError("Choose a joint or an end for the new piece.");
-  }
-  if (primitive !== "cylinder" && primitive !== "cone") {
-    throw new TypeError(`Unsupported shape: ${primitive}`);
-  }
-  const previous = sections[index - 1];
-  const joint = Number(previous ? previous.end || previous.start : sections[index].start);
-  const diameter = 2 * stockRadius;
-  const span = Math.min(10, clean(stockLength + frontZ - length));
-  if (span < MIN_DIMENSION) {
-    throw new Error("Not enough stock length to add a piece.");
-  }
-  const other = clean(!previous && joint < diameter
-    ? Math.min(diameter, joint + 2)
-    : joint > MIN_DIMENSION ? Math.max(MIN_DIMENSION, joint - 2) : Math.min(diameter, joint + 2));
-  if (primitive === "cone" && other === joint) {
-    throw new Error("The stock diameter is too small to add a taper.");
-  }
-  const taper = primitive === "cone";
-  const piece = {
-    length: String(span),
-    start: String(taper && !previous ? other : joint),
-    end: taper ? String(previous ? other : joint) : "",
-  };
-  const updated = sections.toSpliced(index, 0, piece);
-  if (index > 0 && updated[index - 1].cornerRadius !== undefined) {
-    updated[index - 1] = { ...updated[index - 1], cornerRadius: "0" };
-  }
-  createProfile(updated, stockDiameter, stockLengthInput, frontZ);
-  return updated;
+const ADDED_SECTION_LENGTH = "5";
+
+// A neighbour's diameters at the end facing the added section and at its other end.
+function facingDiameters(section, facesStart, inner) {
+  const [start, end] = inner ? [section.innerStart, section.innerEnd] : [section.start, section.end];
+  const first = Number(start?.trim() || 0);
+  const last = end?.trim() ? Number(end) : first;
+  return facesStart ? [first, last] : [last, first];
 }
 
-export function splitSection(sections, index, offset) {
+// Adds a plain section at one end of a section, continuing its diameters there.
+// That end's corner treatments move to the far side of the new section, unless the joint there is
+// straight; then they stay where they are. Sections behind it move toward the chuck.
+export function addSection(sections, index, side) {
   const section = sections[index];
-  if (!section) throw new RangeError("Choose a section to split.");
-  if (sections.length >= MAX_SECTIONS) throw new RangeError(`Use no more than ${MAX_SECTIONS} sections.`);
-  const length = Number(section.length);
-  const remaining = clean(length - offset);
-  if (!Number.isFinite(offset) || offset < MIN_DIMENSION || remaining < MIN_DIMENSION) {
-    throw new RangeError(`A split must leave at least ${MIN_DIMENSION} mm on each side.`);
+  if (!section) throw new RangeError("Choose a section to add beside.");
+  const atStart = side === "start";
+  const outer = atStart || !section.end.trim() ? section.start : section.end;
+  const innerStart = section.innerStart?.trim() ?? "";
+  const inner = atStart || !section.innerEnd?.trim() ? innerStart : section.innerEnd;
+  const added = { length: ADDED_SECTION_LENGTH, start: outer, end: "" };
+  if (Number(inner) > 0) added.innerStart = inner;
+  const edge = atStart ? "Start" : "End";
+  const facing = atStart ? "End" : "Start";
+  const neighbourIndex = atStart ? index - 1 : index + 1;
+  const neighbour = sections[neighbourIndex] && { ...sections[neighbourIndex] };
+  const remaining = { ...section };
+  for (const [key, alias, diameter, isInner] of [
+    [`${edge.toLowerCase()}Corner`, `${facing.toLowerCase()}Corner`, outer, false],
+    [`inner${edge}Corner`, `inner${facing}Corner`, inner, true],
+  ]) {
+    const straight = neighbour
+      && facingDiameters(neighbour, !atStart, isInner).every((value) => value === Number(diameter || 0));
+    if (straight) {
+      // The neighbour's matching corner shares this point; keep one copy where it is.
+      const treatment = section[key] ?? neighbour[alias];
+      if (treatment) remaining[key] = treatment;
+      delete neighbour[alias];
+    } else if (section[key]) {
+      added[key] = section[key];
+      delete remaining[key];
+    }
   }
-  const { endCorner, innerEndCorner, cornerRadius, ...front } = section;
-  const { startCorner, innerStartCorner, ...back } = section;
-  const atSplit = (start, end) => String(clean(Number(start) + (Number(end) - Number(start)) * offset / length));
-  front.length = String(offset);
-  back.length = String(remaining);
-  if (section.end.trim()) {
-    front.end = back.start = atSplit(section.start, section.end);
-  }
-  if (section.innerEnd?.trim()) {
-    front.innerEnd = back.innerStart = atSplit(section.innerStart || "0", section.innerEnd);
-  }
-  return sections.toSpliced(index, 1, front, back);
+  const result = sections.toSpliced(index, 1, ...(atStart ? [added, remaining] : [remaining, added]));
+  if (neighbour) result[atStart ? neighbourIndex : neighbourIndex + 1] = neighbour;
+  return result;
 }
 
 export function dragFront(sections, delta, { frontZ, spans }) {

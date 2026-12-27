@@ -1,7 +1,7 @@
 import { deepEqual, doesNotMatch, match, ok, strictEqual } from "node:assert/strict";
 import { test } from "node:test";
 import { createProfile } from "../site/domain/profile.mjs";
-import { renderLatheCanvas, sectionSplitPreview } from "../site/ui/lathe-canvas.mjs";
+import { renderLatheCanvas } from "../site/ui/lathe-canvas.mjs";
 
 test("canvas highlights the whole part and scopes Z dimensions to the selection", () => {
   const sections = [
@@ -29,13 +29,16 @@ test("canvas highlights the whole part and scopes Z dimensions to the selection"
   match(drawingLayer.innerHTML, /<rect class="drag-marker" x="-10" y="-6" width="20" height="12" rx="6"\/>/);
   match(drawingLayer.innerHTML, /class="svg-drag-guide svg-dimension-witness"/);
   deepEqual(draw({ node: "none" }), []);
-  deepEqual(draw({ node: "stock" }), ["Stock length: 60 mm"]);
+  deepEqual(draw({ node: "stock" }), [
+    "Stock length: 60 mm", "Part length: 40 mm", "Part rear to chuck face: 15 mm", "Part front to stock front: 5 mm",
+  ]);
   match(drawingLayer.innerHTML, /aria-label="Stock diameter: 40 mm"/);
   const part = { node: "part" };
   deepEqual(draw(part), [
     "Part length: 40 mm", "Part rear to chuck face: 15 mm", "Part front to stock front: 5 mm",
   ]);
-  strictEqual((drawingLayer.innerHTML.match(/class="section-face selected"/g) ?? []).length, 2);
+  strictEqual((drawingLayer.innerHTML.match(/class="section-face selected"/g) ?? []).length, 0);
+  match(drawingLayer.innerHTML, /class="svg-part-edge selected"/);
   profile = createProfile(sections, "40", "60", 0);
   deepEqual(draw(part, { field: "part" }), ["Part length: 40 mm", "Part rear to chuck face: 20 mm"]);
 });
@@ -108,7 +111,7 @@ test("editing a part or section hides simulated cuts and toolpaths", () => {
 
     doesNotMatch(drawingLayer.innerHTML, /svg-part-cut|part-cut-mask|svg-stock-remaining/);
     doesNotMatch(drawingLayer.innerHTML, /class="svg-feed"|class="svg-rapid"|class="svg-tool"/);
-    match(drawingLayer.innerHTML, /class="svg-part"/);
+    match(drawingLayer.innerHTML, /class="svg-part[ "]/);
     match(drawingLayer.innerHTML, /class="drag-handle/);
   }
 });
@@ -153,7 +156,7 @@ test("canvas taper angles appear only while resizing their length or an end diam
   ok(angle < 0);
 });
 
-test("part mode keeps remove controls on the centreline and projects split guides to the taper", () => {
+test("section tools put a − mid-section or a + at each section end on the centreline", () => {
   const sections = [
     { length: "20", start: "30", end: "20", innerStart: "2" },
     { length: "10", start: "20", end: "" },
@@ -162,7 +165,7 @@ test("part mode keeps remove controls on the centreline and projects split guide
   const profile = { ...createProfile(sections, "40", "60"), originZ: 0 };
   const size = { width: 600, height: 400 };
   const view = { scale: 10, centreZ: -10, centreRadius: 3 };
-  function draw(selection, drag) {
+  function draw(selection, drag, sectionTool) {
     renderLatheCanvas(drawingLayer, size, {
       profile,
       sections,
@@ -172,18 +175,20 @@ test("part mode keeps remove controls on the centreline and projects split guide
       viewOverride: view,
       currentCorner: () => undefined,
       previewMoves: [],
+      sectionTool,
     });
     return drawingLayer.innerHTML;
   }
 
-  const partMode = draw({ node: "part" });
-  const buttons = [...partMode.matchAll(/data-section-action="remove"[\s\S]*?translate\(([^ ]+) ([^)]+)\)/g)];
-  deepEqual(buttons.map(([, x, y]) => [Number(x), Number(y)]), [[300, 170], [150, 170]]);
+  doesNotMatch(draw({ node: "part" }), /data-section-action/);
+  const partMode = draw({ node: "part" }, undefined, "delete");
+  const targets = (html, action) => [...html.matchAll(new RegExp(`data-section-action="${action}"[\\s\\S]*?translate\\(([^ ]+) ([^)]+)\\)`, "g"))]
+    .map(([, x, y]) => [Number(x), Number(y)]);
+  deepEqual(targets(partMode, "delete"), [[300, 170], [150, 170]]);
+  deepEqual(targets(draw({ node: "part" }, undefined, "add"), "add"), [[400, 170], [200, 170], [200, 170], [100, 170]]);
   doesNotMatch(partMode, /data-field="innerBoth"/);
-  const sectionMode = draw({ node: "section", index: 0 });
-  doesNotMatch(sectionMode, /data-section-action|data-split/);
+  const sectionMode = draw({ node: "section", index: 0 }, undefined, "delete");
+  doesNotMatch(sectionMode, /data-section-action/);
   match(sectionMode, /data-field="innerBoth"/);
-  doesNotMatch(draw({ node: "part" }, { field: "part" }), /data-section-action|data-split/);
-  const { offset, x, top, bottom } = sectionSplitPreview(profile, 0, { x: 341, y: 120 }, size, view);
-  deepEqual([offset, x, top, bottom], [6, 340, 35, 305]);
+  doesNotMatch(draw({ node: "part" }, { field: "part" }, "delete"), /data-section-action/);
 });

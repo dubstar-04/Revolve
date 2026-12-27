@@ -1,5 +1,3 @@
-import { clamp, clean } from "../domain/number.mjs";
-import { MAX_SECTIONS, MIN_DIMENSION, overlapSamples } from "../domain/profile.mjs";
 import { sectionTaperAngle } from "../domain/section.mjs";
 
 const BORE_HANDLE_GAP_PX = 28;
@@ -7,64 +5,16 @@ const FIT_SCALE_FACTOR = 0.92;
 // Top of the Z dimension row, clear of the zoom buttons.
 const DIMENSION_TOP_PX = 80;
 const DIMENSION_GAP_PX = 24;
-const SPLIT_MARK = "M-14 -5.5L-7 0 -14 5.5M0 -10V10M14 -5.5L7 0 14 5.5";
-
-function canSplitSpan({ start, end }, count) {
-  return count < MAX_SECTIONS && clean(start[1] - end[1]) >= 2 * MIN_DIMENSION;
-}
-
-export function sectionSplitPreview(profile, index, point, { width, height }, view) {
-  const span = profile?.spans[index];
-  if (!span || !canSplitSpan(span, profile.spans.length)) return undefined;
-  const { scale, centreZ, centreRadius = 0 } = view;
-  const { start, end } = span;
-  const length = clean(start[1] - end[1]);
-  // Use 1 mm marks where possible, and 0.1 mm marks on very short sections.
-  const step = length >= 2 ? 1 : MIN_DIMENSION;
-  const pointerZ = point && centreZ + (point.x - width / 2) / scale;
-  const offset = clean(point ? Math.round((start[1] - pointerZ) / step) * step : length / 2);
-  const remaining = clean(length - offset);
-  if (offset < MIN_DIMENSION || remaining < MIN_DIMENSION) return undefined;
-
-  const z = clean(start[1] - offset);
-  const outer = profile.points.slice(1, -1);
-  const radius = Math.max(...outer.slice(1).flatMap((b, i) =>
-    overlapSamples([outer[i], b], z, z).map(([r]) => r)));
-  if (!Number.isFinite(radius)) return undefined;
-  const halfHeight = radius * scale;
-  const centreY = height / 2 - centreRadius * scale;
-  const top = centreY - halfHeight, bottom = centreY + halfHeight;
-  const inset = Math.min(halfHeight, 15);
-  return {
-    offset, remaining, top, bottom,
-    x: width / 2 + (z - centreZ) * scale,
-    y: clamp(point?.y ?? centreY, top + inset, bottom - inset),
-    labelY: Math.min(height - 8, bottom + 19),
-  };
-}
-
-export function showSectionSplitPreview(drawingLayer, preview) {
-  const layer = drawingLayer.querySelector(".section-split-preview");
-  if (!layer) return;
-  layer.toggleAttribute("data-active", !!preview);
-  if (!preview) return;
-  const { x, y, top, bottom, offset, remaining, labelY } = preview;
-  layer.innerHTML = `
-    <path class="split-guides" d="${y - top > 15 ? `M${x} ${top + 1}V${y - 14}` : ""}
-      ${bottom - y > 15 ? `M${x} ${bottom - 1}V${y + 14}` : ""}"/>
-    <g transform="translate(${x} ${y})">
-      <path class="split-icon-outline" d="${SPLIT_MARK}"/>
-      <path class="split-icon" d="${SPLIT_MARK}"/>
-    </g>
-    <text x="${x}" y="${labelY}">${remaining} mm | ${offset} mm</text>`;
-}
+// Spacing between stacked dimension rows.
+const DIMENSION_ROW_PX = 40;
+const TARGET_MARKS = { add: "M-4 0H4M0 -4V4", delete: "M-4 0H4" };
 
 function fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom) {
   const margin = 47;
   const minZ = Math.min(originZ, -stockLength - stockRadius * 0.6, area?.back ?? Infinity);
   const maxZ = Math.max(originZ, 0, area?.front ?? -Infinity);
   const maxRadius = Math.max(stockRadius * 1.35, area?.outer ?? 0);
-  const dimensionRoom = Math.max(height / 4, height / 2 - DIMENSION_TOP_PX - DIMENSION_GAP_PX) / stockRadius;
+  const dimensionRoom = Math.max(height / 4, height / 2 - DIMENSION_TOP_PX - DIMENSION_GAP_PX - DIMENSION_ROW_PX) / stockRadius;
   const scale = zoom * FIT_SCALE_FACTOR
     * Math.min((width - 2 * margin) / (maxZ - minZ), (height / 2 - margin) / maxRadius, dimensionRoom);
   return { scale, centreZ: (minZ + maxZ) / 2 };
@@ -89,7 +39,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
   profile: { points, internalContours, internalSpans, stockRadius, stockLength, length, spans, originZ, frontZ },
   sections, selection, area, showContainment, fixedAreaWidth, fixedAreaDiameters,
   areaEdges, drag, viewOverride, currentCorner,
-  previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0,
+  previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0, sectionTool,
 }) {
   const view = drag?.view ?? viewOverride ?? fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom);
   const { scale, centreZ } = view;
@@ -180,6 +130,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <polygon class="svg-stock-remaining" points="${polygon.map(pair).join(" ")}"/>`).join("");
   const editingPart = selection.node === "part" || selection.node === "section";
   const machining = Boolean(simulation || frame) && !editingPart;
+  // The part fades to a faint outline while the stock or a single section is edited.
+  const partInactive = selection.node === "stock" || selection.node === "section" ? " svg-inactive" : "";
   const stockClass = `${machining ? "svg-stock-outline" : "svg-stock"}${selection.node === "stock" ? " selected" : ""}`;
   const showMachinedProfile = machining && Array.isArray(frame?.polygons);
   // Combine the stock polygons and boost their coverage to hide subpixel seams.
@@ -204,7 +156,6 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       <feMorphology in="SourceAlpha" operator="erode" radius="1" result="inside"/>
       <feComposite in="SourceGraphic" in2="inside" operator="out"/>
     </filter>` : "";
-  const partEditing = selection.node === "part" && !drag;
   let toolGraphic = "", activePath = "";
   if (!editingPart && simulation?.moves.length && toolPosition !== undefined) {
     const position = toolPosition;
@@ -224,16 +175,12 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       <title>Tool for operation ${move.operationIndex + 1}</title>
     </polygon>`;
   }
-  const sectionTargets = spans.map((span, index) => {
-    const { start, end } = span;
+  const sectionFaces = spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
-    const selected = selection.node === "part"
-      || (selection.node === "section" && selection.index === index);
-    const splitTarget = partEditing && canSplitSpan(span, spans.length);
-    const label = splitTarget ? `Split section ${index + 1} at its midpoint` : `Section ${index + 1}`;
+    const selected = selection.node === "section" && selection.index === index;
+    const tip = selection.node === "part" ? "" : "<title>Click to select this section.&#10;Double-click to activate part mode.</title>";
     return `<rect class="section-face${selected ? " selected" : ""}" data-index="${index}"
-      ${splitTarget ? 'data-split tabindex="0" role="button"' : ""}
-      x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="${label}"/>`;
+      x="${endX}" y="0" width="${startX - endX}" height="${height}" aria-label="Section ${index + 1}">${tip}</rect>`;
   }).join("");
   const motion = (rapid) => previewMoves.filter((move) => move.rapid === rapid)
     .map(({ start, end }) => `M${pair(start)} L${pair(end)}`).join(" ");
@@ -253,7 +200,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     return `<line x1="${cx}" x2="${cx}" y1="${y(-radius)}" y2="${y(radius)}"/>`;
   }).join("");
   // The bore shows the part's far inner wall rather than the stock behind it.
-  const interior = cavities ? `<path class="svg-part-interior" d="${cavities}"/>
+  const interior = cavities ? `<path class="svg-part-interior${partInactive}" d="${cavities}"/>
     <g class="svg-bore-edge">${boreJoints}</g>` : "";
 
   const alignment = drag?.alignment;
@@ -266,8 +213,11 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
 
   const stockTop = y(-stockRadius);
   const chuckTop = y(-stockRadius * 1.35);
+  // Stock editing stacks the stock length above the part dimensions.
+  const rows = selection.node === "stock" ? 2 : 1;
   // Follow the stock when zooming, but stay in view and clear of the zoom buttons.
-  const dimensionY = Math.max(DIMENSION_TOP_PX, Math.min(height - DIMENSION_GAP_PX, stockTop - DIMENSION_GAP_PX));
+  const dimensionY = Math.max(DIMENSION_TOP_PX,
+    Math.min(height - DIMENSION_GAP_PX, stockTop - DIMENSION_GAP_PX) - (rows - 1) * DIMENSION_ROW_PX);
   // Upper edge of the part's outer surface at Z, or the stock top where there is no part.
   const surfaceY = (z) => {
     const radii = spans.filter(({ start, end }) => end[1] - 1e-9 <= z && z <= start[1] + 1e-9)
@@ -275,7 +225,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         : start[0] + (end[0] - start[0]) * (start[1] - z) / (start[1] - end[1]));
     return radii.length ? y(-Math.max(...radii)) : stockTop;
   };
-  const witness = (cx, toY) => `<line class="svg-drag-guide svg-dimension-witness" x1="${cx}" x2="${cx}" y1="${dimensionY}" y2="${toY}"/>`;
+  const witness = (cx, toY, rowY = dimensionY) =>
+    `<line class="svg-drag-guide svg-dimension-witness" x1="${cx}" x2="${cx}" y1="${rowY}" y2="${toY}"/>`;
   const zHandle = (z, index, field, label, toY = surfaceY(z)) => {
     const cx = x(z);
     return `
@@ -287,26 +238,33 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <rect class="drag-marker" x="-10" y="-6" width="20" height="12" rx="6"/>
       </g>`;
   };
-  const axialDimension = (from, to, value, label, labelX = (from + to) / 2) => `
-    <line x1="${from}" x2="${to}" y1="${dimensionY}" y2="${dimensionY}"/>
-    <text x="${labelX}" y="${dimensionY - 14}" text-anchor="middle">
-      <title>${label}: ${value} mm</title>${value}
-    </text>`;
-  const dimensionPoint = (z, toY = surfaceY(z)) => `${witness(x(z), toY)}<circle cx="${x(z)}" cy="${dimensionY}" r="3"/>`;
-  const endClearance = (faceZ, partZ, faceY, direction, label) => {
-    const gap = Math.abs(faceZ - partZ);
-    if (!gap) return "";
-    const subDisplayGap = gap > 0 && gap < 0.001;
-    const value = subDisplayGap ? "&lt;0.001" : String(Number(gap.toFixed(3)));
-    const face = x(faceZ), edge = x(partZ);
-    const halfLabelWidth = (subDisplayGap ? 6 : value.length) * 5 + 4;
-    // Let short gap labels extend outward rather than moving to another row.
-    const labelX = edge + direction * Math.max(gap * scale / 2, halfLabelWidth);
-    return `${axialDimension(face, edge, value, label, Math.max(halfLabelWidth, Math.min(width - halfLabelWidth, labelX)))}
-      ${dimensionPoint(partZ)}${dimensionPoint(faceZ, faceY)}`;
+  const dimensionRow = (rowY) => {
+    const axialDimension = (from, to, value, label, labelX = (from + to) / 2) => `
+      <line x1="${from}" x2="${to}" y1="${rowY}" y2="${rowY}"/>
+      <text x="${labelX}" y="${rowY - 14}" text-anchor="middle">
+        <title>${label}: ${value} mm</title>${value}
+      </text>`;
+    const dimensionPoint = (z, toY = surfaceY(z)) => `${witness(x(z), toY, rowY)}<circle cx="${x(z)}" cy="${rowY}" r="3"/>`;
+    const endClearance = (faceZ, partZ, faceY, direction, label) => {
+      const gap = Math.abs(faceZ - partZ);
+      if (!gap) return "";
+      const subDisplayGap = gap > 0 && gap < 0.001;
+      const value = subDisplayGap ? "&lt;0.001" : String(Number(gap.toFixed(3)));
+      const face = x(faceZ), edge = x(partZ);
+      const halfLabelWidth = (subDisplayGap ? 6 : value.length) * 5 + 4;
+      // Let short gap labels extend outward rather than moving to another row.
+      const labelX = edge + direction * Math.max(gap * scale / 2, halfLabelWidth);
+      return `${axialDimension(face, edge, value, label, Math.max(halfLabelWidth, Math.min(width - halfLabelWidth, labelX)))}
+        ${dimensionPoint(partZ)}${dimensionPoint(faceZ, faceY)}`;
+    };
+    const lengthDimension = (back, front, value, label, toY) =>
+      axialDimension(x(back), x(front), value, label) + dimensionPoint(back, toY) + dimensionPoint(front, toY);
+    const partChain = () => lengthDimension(backZ, frontZ, Number(length.toFixed(12)), "Part length")
+      + endClearance(-stockLength, backZ, chuckTop, -1, "Part rear to chuck face")
+      + endClearance(0, frontZ, stockTop, 1, "Part front to stock front");
+    return { lengthDimension, partChain };
   };
-  const lengthDimension = (back, front, value, label, toY) =>
-    axialDimension(x(back), x(front), value, label) + dimensionPoint(back, toY) + dimensionPoint(front, toY);
+  const { lengthDimension, partChain } = dimensionRow(dimensionY);
   const sectionIndex = selection.node === "section" ? selection.index : undefined;
   const selectedSpan = spans[sectionIndex];
   let dimensions = "", primaryZHandle = "";
@@ -314,7 +272,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const diameter = Number((2 * stockRadius).toFixed(12));
     const stockBottom = y(stockRadius), stockMiddle = x(-stockLength / 2);
     const halfBadge = Math.max(22, (String(diameter).length + 1) * 5 + 6);
-    dimensions = lengthDimension(-stockLength, 0, Number(stockLength.toFixed(12)), "Stock length", stockTop);
+    dimensions = lengthDimension(-stockLength, 0, Number(stockLength.toFixed(12)), "Stock length", stockTop)
+      + dimensionRow(dimensionY + DIMENSION_ROW_PX).partChain();
     primaryZHandle = zHandle(0, undefined, "stockLength", "Move stock front face", stockTop)
       + `<g class="drag-handle drag-diameter stock-diameter-handle${drag?.field === "stockDiameter" ? " active" : ""}"
           transform="translate(${stockMiddle} ${stockBottom})" data-field="stockDiameter" aria-label="Resize stock diameter">
@@ -328,9 +287,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         </g>
       </g>`;
   } else if (selection.node === "part") {
-    dimensions = lengthDimension(backZ, frontZ, Number(length.toFixed(12)), "Part length")
-      + endClearance(-stockLength, backZ, chuckTop, -1, "Part rear to chuck face")
-      + endClearance(0, frontZ, stockTop, 1, "Part front to stock front");
+    dimensions = partChain();
     if (length < stockLength) {
       primaryZHandle = zHandle(frontZ, undefined, "part", "Move part within stock");
     }
@@ -451,39 +408,34 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       (start[0] === end[0] ? diameterHandle("both", middle, middle, start[0]) : "") +
       internalHandles;
   }).join("");
-  const sectionControls = partEditing ? spans.map(({ start, end }, index) => {
+  // Targets stay hidden until the pointer or keyboard focus reaches their section.
+  const showSectionTools = selection.node === "part" && !drag && sectionTool;
+  // The faces leave out the bore, so these zones keep a section hovered while reaching its centreline target.
+  const sectionZones = showSectionTools ? spans.map(({ start, end }, index) => `<rect class="section-zone"
+    data-index="${index}" x="${x(end[1])}" y="0" width="${x(start[1]) - x(end[1])}" height="${height}"/>`).join("") : "";
+  const sectionControls = showSectionTools ? spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
-    const middle = (startX + endX) / 2;
-    const label = `Remove section ${index + 1}`;
-    const disabled = sections.length === 1;
-    // Keep adjacent buttons from covering one another on narrow sections.
-    const buttonScale = Math.min(1, (startX - endX) / 22);
-    return `<g class="section-control" data-section-action="remove" data-index="${index}"
-        tabindex="${disabled ? -1 : 0}" role="button" aria-label="${label}" aria-disabled="${disabled}">
+    const target = (label, cx, side) => `<g class="section-control" data-section-action="${sectionTool}"
+        data-index="${index}"${side ? ` data-side="${side}"` : ""} tabindex="0" role="button" aria-label="${label}">
       <title>${label}</title>
-      <rect class="section-remove-preview" clip-path="url(#section-profile-clip)"
+      <rect class="section-control-preview" clip-path="url(#section-profile-clip)"
         x="${endX}" y="0" width="${startX - endX}" height="${height}"/>
-      <g transform="translate(${middle} ${y(0)}) scale(${buttonScale})">
+      <g transform="translate(${cx} ${y(0)})">
         <circle class="section-control-circle" r="9"/>
-        <path class="section-control-mark" d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5"/>
+        <path class="section-control-mark" d="${TARGET_MARKS[sectionTool]}"/>
       </g>
     </g>`;
+    if (sectionTool === "delete") return target(`Delete section ${index + 1}`, (startX + endX) / 2);
+    return target(`Add a section in front of section ${index + 1}`, startX, "start")
+      + target(`Add a section behind section ${index + 1}`, endX, "end");
   }).join("") : "";
-  const partFront = x(spans[0].start[1]), partBack = x(spans.at(-1).end[1]);
-  const partWidest = Math.max(...spans.flatMap(({ start, end }) => [start[0], end[0]]));
-  const flipControl = partEditing ? `<g class="section-control section-control-flip" data-section-action="flip"
-      tabindex="0" role="button" aria-label="Flip part" aria-disabled="false">
-    <title>Flip part end for end.&#10;The part front stays in place.</title>
-    <g transform="translate(${(partFront + partBack) / 2} ${Math.min(height - 20, y(partWidest) + 28)})">
-      <circle class="section-control-circle" r="13"/>
-      <path class="section-control-mark" d="M0 -7V7" stroke-dasharray="2 2"/>
-      <path class="section-control-fill" d="M-3 -5L-8 0L-3 5ZM3 -5L8 0L3 5Z"/>
-    </g>
-  </g>` : "";
 
   drawingLayer.innerHTML = `
     <defs>
       <clipPath id="section-profile-clip"><path d="${partShape}" clip-rule="evenodd"/></clipPath>
+      ${sectionZones ? `<clipPath id="section-outline-clip"><path d="${outline}"/></clipPath>` : ""}
+      ${selectedSpan ? `<clipPath id="selected-section-clip"><rect x="${x(selectedSpan.end[1])}" y="0"
+        width="${x(selectedSpan.start[1]) - x(selectedSpan.end[1])}" height="${height}"/></clipPath>` : ""}
       ${machinedProfile}
       ${cutMask}
     </defs>
@@ -491,11 +443,12 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     ${machining ? interior : ""}
     ${machining && remaining ? `<g role="img" aria-label="${stockLabel}">${remaining}</g>` : ""}
     <rect class="${stockClass}" x="${x(-stockLength)}" y="${stockTop}"
-      width="${stockLength * scale}" height="${2 * stockRadius * scale}"/>
+      width="${stockLength * scale}" height="${2 * stockRadius * scale}">${selection.node === "stock" ? ""
+        : "<title>Double-click to edit the stock.</title>"}</rect>
     ${machining ? "" : interior}
     <rect class="svg-chuck" x="${x(-stockLength - stockRadius * 0.6)}" y="${chuckTop}"
       width="${stockRadius * 0.6 * scale}" height="${2.7 * stockRadius * scale}" rx="2"><title>Chuck (schematic)</title></rect>
-    <path class="svg-part" d="${partShape}" fill-rule="evenodd"/>
+    <path class="svg-part${partInactive}" d="${partShape}" fill-rule="evenodd"/>
     ${partCut}
     ${showMachinedProfile ? `
       <path class="svg-original-edge" d="${partEdges}" mask="url(#part-cut-mask)"/>
@@ -503,8 +456,10 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <g clip-path="url(#section-profile-clip)">
           <path class="svg-machined-surface" d="${maskStock}" filter="url(#stock-mask-coverage)"/>
         </g>
-      </g>` : ""}` : `<path class="svg-part-edge" d="${partEdges}"/>`}
-    <g clip-path="url(#section-profile-clip)">${sectionTargets}</g>
+      </g>` : ""}` : `<path class="svg-part-edge${selection.node === "part" ? " selected" : partInactive}" d="${partEdges}"/>`}
+    ${sectionZones ? `<g clip-path="url(#section-outline-clip)">${sectionZones}</g>` : ""}
+    <g clip-path="url(#section-profile-clip)">${sectionFaces}</g>
+    ${selectedSpan ? `<path class="svg-part-edge selected" d="${partEdges}" clip-path="url(#selected-section-clip)"/>` : ""}
     <line class="svg-axis-line svg-axis-z" x1="20" y1="${y(0)}" x2="${width - 20}" y2="${y(0)}"/>
     <line class="svg-axis-line svg-axis-x" x1="${x(originZ)}" y1="${xAxisInset}" x2="${x(originZ)}" y2="${xAxisBottom}"/>
     ${editingPart ? "" : `<path class="svg-rapid" d="${motion(true)}"/>
@@ -523,9 +478,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <g class="diameter-alignment" aria-hidden="true">${guides}</g>
     <g class="svg-dimensions" aria-hidden="true">${dimensions}</g>
     <g>${handles}${primaryZHandle}</g>
-    <g class="section-controls">${sectionControls}${flipControl}</g>
+    <g class="section-controls">${sectionControls}</g>
     <g clip-path="url(#section-profile-clip)">${joints}</g>
-    ${partEditing ? '<g class="section-split-preview" aria-hidden="true"></g>' : ""}
     ${containment}`;
   return view;
 }

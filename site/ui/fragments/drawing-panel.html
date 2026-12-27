@@ -1,5 +1,16 @@
 <section class="panel preview" aria-label="XZ section">
-  <div class="drawing-zoom" role="group" aria-label="Drawing zoom">
+  <div class="canvas-tools part-tools" role="group" aria-label="Part tools">
+    <button id="part-add" class="icon-button" type="button" aria-label="Add sections" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7M12 8.5v7"/></svg>
+    </button>
+    <button id="part-delete" class="icon-button" type="button" aria-label="Delete sections" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>
+    </button>
+    <button id="part-flip" class="icon-button" type="button" aria-label="Flip part end for end" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16" stroke-dasharray="2 3"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <div class="canvas-tools drawing-zoom" role="group" aria-label="Drawing zoom">
     <button id="zoom-out" class="icon-button" type="button" aria-label="Zoom out" title="Zoom out">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
     </button>
@@ -34,9 +45,6 @@
     </label>
     <p id="corner-menu-status" class="hint" role="status"></p>
   </div>
-  <p id="canvas-geometry-error" class="hint" role="alert" hidden></p>
-  <p id="internal-geometry-notice" class="hint" role="status" hidden>Set Roughing or Profiling to Internal machining mode to machine a bore open at the part front.</p>
-  <p id="project-storage-status" class="hint" role="status" hidden></p>
   <div id="engine-status" class="notification-toast" data-severity="info" role="region" aria-label="Processing notification" hidden>
     <div class="notification-header">
       <span class="notification-symbol" aria-hidden="true">

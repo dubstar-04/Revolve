@@ -5,9 +5,9 @@ import {
   changesOperationLayout, createOperation, operationArea, operationAreaError, operationFieldChanges,
 } from "./domain/operation.mjs";
 import { ORIGIN_REFERENCE_LABELS, resolveOriginZ } from "./domain/origin.mjs";
-import { createProfile } from "./domain/profile.mjs";
+import { createProfile, MAX_SECTIONS } from "./domain/profile.mjs";
 import { createProject, readProject } from "./domain/project.mjs";
-import { deleteSection, flipSections, splitSection } from "./domain/section.mjs";
+import { addSection, deleteSection, flipSections } from "./domain/section.mjs";
 import { POSTPROCESSOR_LIBRARY_KEY } from "./domain/postprocessor.mjs";
 import { TOOL_LIBRARY_KEY } from "./domain/tool.mjs";
 import { LatheEngine } from "./services/lathe-engine.mjs";
@@ -25,7 +25,7 @@ import { CanvasInput } from "./ui/canvas-input.mjs";
 import { CornerMenu } from "./ui/corner-menu.mjs";
 import { DrawingViewport } from "./ui/drawing-viewport.mjs";
 import { InspectorPanel } from "./ui/inspector-panel.mjs";
-import { renderLatheCanvas, sectionSplitPreview, showSectionSplitPreview } from "./ui/lathe-canvas.mjs";
+import { renderLatheCanvas } from "./ui/lathe-canvas.mjs";
 import { LibraryDialog } from "./ui/library-dialog.mjs";
 import { LibraryTransfer } from "./ui/library-transfer.mjs";
 import { MaterialLibraryPanel } from "./ui/material-library-panel.mjs";
@@ -35,6 +35,7 @@ import { ProjectTree } from "./ui/project-tree.mjs";
 import { THEME_STORAGE_KEY, ThemeToggle } from "./ui/theme/theme-toggle.mjs";
 import { ToolLibraryPanel } from "./ui/tool-library-panel.mjs";
 import { ToolpathView } from "./ui/toolpath-view.mjs";
+import { NotificationToast } from "./ui/notification-toast.mjs";
 import { setupHelpDialog } from "./ui/help-dialog.mjs";
 import { setupWelcomeDialog } from "./ui/welcome-dialog.mjs";
 import { setupWhatsNewDialog, showWhatsNewDialog } from "./ui/whats-new-dialog.mjs";
@@ -66,15 +67,19 @@ const areaPanel = byId("containment-area");
 const simulateSequence = byId("simulate-sequence");
 const editor = byId("section-editor");
 const fields = [...editor.querySelectorAll("input")];
-const projectStatus = byId("project-status");
-const projectStorageStatus = byId("project-storage-status");
 const newProjectButton = byId("new-project");
 const newProjectDialog = byId("new-project-dialog");
 const openProjectFile = byId("open-project-file");
 const drawing = byId("drawing");
 const drawingLayer = byId("drawing-layer");
 const zoomBar = document.querySelector(".drawing-zoom");
+const SECTION_TOOLS = { add: byId("part-add"), delete: byId("part-delete") };
+const partFlip = byId("part-flip");
 const store = new ProjectStore();
+const notification = new NotificationToast({ onCancel: () => toolpaths.cancel() });
+// An empty message clears the error previously shown for the same source.
+const notifyError = (message, source) => notification.show({ message, severity: "error", source });
+const notifyWarning = (message) => notification.show({ message, severity: "warning" });
 function renderStockMaterials() {
   stockMaterial.replaceChildren(
     ...STOCK_MATERIALS.map((material) => new Option(material, material)),
@@ -99,11 +104,12 @@ const updateOperation = (index, changes) => store.updateOperation(index, changes
 let profile;
 let lastValidDrawing;
 let activeOperation = null;
+let sectionTool;
 const engine = new LatheEngine();
 const materials = new MaterialLibrary();
 const postprocessors = new PostprocessorLibrary();
 const tools = new ToolLibrary();
-const autosave = new ProjectAutosave(currentProject, showProjectStorageStatus);
+const autosave = new ProjectAutosave(currentProject, (message) => notifyError(message, "storage"));
 const viewport = new DrawingViewport(drawing, {
   zoomOut: byId("zoom-out"), zoomReset: byId("zoom-reset"), zoomIn: byId("zoom-in"),
 }, {
@@ -117,7 +123,7 @@ const panels = new PanelToggles(byId, () => {
 });
 const libraries = new LibraryDialog();
 new MaterialLibraryPanel({ dialog: libraries, materials, getStockMaterial: () => currentStock().material });
-new PostprocessorLibraryPanel({ dialog: libraries, postprocessors });
+new PostprocessorLibraryPanel({ dialog: libraries, postprocessors, notifyError });
 
 const inspector = new InspectorPanel({
   getSections: () => currentPart().sections,
@@ -158,6 +164,7 @@ const cornerMenuUi = new CornerMenu({
   getSelection: selectedItem,
   selectSection: (index) => selectNode("section", index),
   refresh,
+  notifyError,
   clearDrag: () => clearDrag(),
   updateActions,
 });
@@ -173,6 +180,7 @@ const toolpaths = new ToolpathProcessor({
 });
 const toolpathView = new ToolpathView({
   processor: toolpaths,
+  notification,
   simulateSequence,
   getOperations,
   getSelection: selectedItem,
@@ -213,6 +221,7 @@ function clearDrag() { canvasDrag.clear(); }
 function resizeDrawing() { canvasDrag.resize(); }
 
 function updateActions() {
+  updatePartTools();
   const disabled = !profile || !getOperations().length || toolpaths.isBusy() || canvasDrag.isDragging();
   simulateSequence.disabled = disabled;
   byId("download-gcode").disabled = disabled;
@@ -258,17 +267,51 @@ function selectNode(node, index) {
   if (node === "section") inspector.showDimensions(index);
   if (node === "operation") inspector.showOperation(operations[index]);
   for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.dataset.panel !== node;
-  const propertiesHint = byId("properties-hint");
-  propertiesHint.textContent = node === "part"
-    ? "Hover over a section and click to split it. Use the centreline × to remove it. Use the flip control below the part to turn it end for end. Select a section in the tree to edit its dimensions."
-    : "Select an item to see its properties.";
-  propertiesHint.hidden = !!node && node !== "none" && node !== "part";
+  showPropertiesHint();
   byId("properties-title").textContent = projectTree.showSelection(node, index);
   if (node === "operation" && index !== activeOperation) {
     activeOperation = index;
   }
   updateActions();
   if (profile) draw(profile);
+}
+
+const PART_HINTS = {
+  add: "Adding sections. Hover near a section end and click the +. Esc to stop.",
+  delete: "Deleting sections. Hover over a section and click the −. Esc to stop.",
+  none: "Use Add or Delete, then hover over a section. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions.",
+};
+
+function showPropertiesHint() {
+  const { node } = selectedItem();
+  const propertiesHint = byId("properties-hint");
+  propertiesHint.textContent = node === "part" ? PART_HINTS[sectionTool ?? "none"] : "Select an item to see its properties.";
+  propertiesHint.hidden = !!node && node !== "none" && node !== "part";
+}
+
+// Add and Delete stay on until pressed again or Esc; Flip acts at once.
+function setSectionTool(tool) {
+  sectionTool = tool;
+  for (const [name, button] of Object.entries(SECTION_TOOLS)) button.setAttribute("aria-pressed", String(tool === name));
+  showPropertiesHint();
+  if (profile) draw(profile);
+}
+
+// A disabled tool's tooltip says how to make it available.
+function showPartTool(button, reason) {
+  const name = button.getAttribute("aria-label");
+  button.disabled = !!reason;
+  button.title = reason ? `${name}\n${reason}` : name;
+}
+
+function updatePartTools() {
+  const count = currentPart().sections.length;
+  const blocked = !profile ? "Fix the part to use this."
+    : selectedItem().node !== "part" ? "Double-click the part to activate part mode." : undefined;
+  showPartTool(SECTION_TOOLS.add, blocked ?? (count >= MAX_SECTIONS ? `A part can have up to ${MAX_SECTIONS} sections.` : undefined));
+  showPartTool(SECTION_TOOLS.delete, blocked ?? (count === 1 ? "A part needs at least one section." : undefined));
+  showPartTool(partFlip, blocked);
+  if (SECTION_TOOLS[sectionTool]?.disabled) setSectionTool();
 }
 
 function changePartSections(edit, action) {
@@ -279,7 +322,7 @@ function changePartSections(edit, action) {
     updated = edit(sections);
     createProfile(updated, stock.diameter, stock.length, frontZ);
   } catch (error) {
-    byId("geometry-status").textContent = `Cannot ${action} section: ${error.message}`;
+    notifyError(`Cannot ${action} section: ${error.message}`);
     return false;
   }
   cornerMenuUi.close();
@@ -292,34 +335,25 @@ function changePartSections(edit, action) {
 }
 
 function activateSectionAction(control) {
-  if (selectedItem().node !== "part" || control.getAttribute("aria-disabled") === "true") return;
-  if (control.dataset.sectionAction === "flip") {
-    if (changePartSections(flipSections, "flip")) {
-      drawingLayer.querySelector('[data-section-action="flip"]')?.focus({ preventScroll: true });
-    }
-    return;
-  }
+  if (selectedItem().node !== "part") return;
+  const keyboard = control.matches(":focus-visible");
   const index = Number(control.dataset.index);
-  if (!changePartSections((sections) => deleteSection(sections, index), "remove")) return;
-  const next = Math.min(index, currentPart().sections.length - 1);
-  const nextControl = drawingLayer.querySelector(`[data-section-action="remove"][data-index="${next}"][aria-disabled="false"]`);
-  const splitTarget = drawingLayer.querySelector(`.section-face[data-split][data-index="${next}"]`);
-  (nextControl ?? splitTarget ?? drawing).focus({ preventScroll: true });
+  const { side } = control.dataset;
+  const adding = control.dataset.sectionAction === "add";
+  const changed = adding
+    ? changePartSections((sections) => addSection(sections, index, side), "add")
+    : changePartSections((sections) => deleteSection(sections, index), "delete");
+  if (!changed || !keyboard) return;
+  // Keep focus on the same edge of the original section so the key can be pressed again.
+  const next = adding ? `[data-index="${side === "start" ? index + 1 : index}"][data-side="${side}"]`
+    : `[data-index="${Math.min(index, currentPart().sections.length - 1)}"]`;
+  (drawingLayer.querySelector(`[data-section-action]${next}`) ?? drawing).focus({ preventScroll: true });
 }
 
-function splitPreviewAt(index, point) {
-  if (index === undefined || !profile || !viewport.view) return undefined;
-  return sectionSplitPreview(profile, index, point, drawing.viewBox.baseVal, viewport.view);
+for (const [tool, button] of Object.entries(SECTION_TOOLS)) {
+  button.addEventListener("click", () => setSectionTool(sectionTool === tool ? undefined : tool));
 }
-
-function splitSectionAt(index, point) {
-  const split = splitPreviewAt(index, point);
-  if (!split) return;
-  if (changePartSections((sections) => splitSection(sections, index, split.offset), "split") && !point) {
-    drawingLayer.querySelector(`.section-face[data-split][data-index="${index}"], [data-section-action="remove"][data-index="${index}"]`)
-      ?.focus({ preventScroll: true });
-  }
-}
+partFlip.addEventListener("click", () => changePartSections(flipSections, "flip"));
 
 function refreshLibraryTools() {
   const { node, index: selected } = selectedItem();
@@ -350,20 +384,12 @@ function queueProjectAutosave() {
   autosave.queue();
 }
 
-function showProjectStorageStatus(message) {
-  projectStorageStatus.textContent = message;
-  projectStorageStatus.hidden = !message;
-}
-
 function saveProject() {
-  projectStatus.textContent = "";
-  projectStatus.hidden = true;
   try {
     const project = currentProject();
     downloadProjectFile(project, projectFilename(project.jobDetails.name));
   } catch (error) {
-    projectStatus.textContent = `Could not save project: ${error.message}`;
-    projectStatus.hidden = false;
+    notifyError(`Could not save project: ${error.message}`);
   }
 }
 
@@ -406,8 +432,6 @@ function newProject() {
   cornerMenuUi.close();
   viewport.fit();
   store.reset();
-  projectStatus.textContent = "";
-  projectStatus.hidden = true;
   activeOperation = null;
   projectTree.restoreBranches({ job: true, part: true, operations: true });
   showProject("section", 0);
@@ -465,7 +489,7 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
     : operation && !areaError(operation) ? operationArea(operation, getTool(operation.toolId)) : undefined;
   viewport.view = renderLatheCanvas(drawingLayer, drawing.viewBox.baseVal, {
     profile, sections, selection, drag: canvasDrag.drawingState,
-    zoom: viewport.zoom, overlayInset: zoomBarInset(),
+    zoom: viewport.zoom, overlayInset: zoomBarInset(), sectionTool,
     currentCorner: (index, edge) => cornerMenuUi.getCorner(index, edge),
     ...toolpathView.getDrawingState(),
     area, showContainment: inspector.isContainmentActive,
@@ -473,13 +497,13 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
     areaEdges: operation?.kind === "chamfer" ? chamferAreaEdges(operation.chamferSide) : undefined,
     viewOverride: viewport.override,
   });
+  canvasInput.refreshHover();
 }
 
 function showGeometryError(message) {
-  const notice = byId("canvas-geometry-error");
-  notice.textContent = message && lastValidDrawing ? `${message} Showing the last valid part.` : message;
-  notice.hidden = !message;
-  if (message && lastValidDrawing) drawing.dataset.invalid = "";
+  const showingLastValid = message && lastValidDrawing;
+  notifyError(showingLastValid ? `${message} Showing the last valid part.` : message, "geometry");
+  if (showingLastValid) drawing.dataset.invalid = "";
   else delete drawing.dataset.invalid;
 }
 
@@ -513,26 +537,19 @@ function refresh(operationIndex) {
       throw new Error("The selected Z0 reference and offset must place Z0 between -300 and 300 mm.");
     }
     profile = { ...geometry, originZ };
-    const internalNoticeVisible = canvasDrag.drawingState?.internalNoticeVisible
-      ?? geometry.internalContours.length > 0;
-    const internalMachined = getOperations().some(({ machiningMode }) => machiningMode === "internal");
-    byId("internal-geometry-notice").hidden = !internalNoticeVisible || internalMachined;
-    byId("geometry-status").textContent = "";
     showGeometryError("");
     draw(profile);
     lastValidDrawing = { profile, sections };
   } catch (error) {
-    byId("geometry-status").textContent = error.message;
     showGeometryError(error.message);
     drawLastValid();
-    byId("internal-geometry-notice").hidden = true;
   }
   if (operation) inspector.showArea(operation);
   cornerMenuUi.update();
   updateActions();
 }
 
-new CanvasInput(drawing, {
+const canvasInput = new CanvasInput(drawing, {
   getProfile: () => profile,
   getSelection: selectedItem,
   getDragPointerId: () => canvasDrag.pointerId,
@@ -545,8 +562,6 @@ new CanvasInput(drawing, {
   onZoom: (point, factor) => viewport.zoomBy(factor, point),
   onFit: () => viewport.fit(),
   onSectionAction: activateSectionAction,
-  onSectionSplitPreview: (index, point) => showSectionSplitPreview(drawingLayer, splitPreviewAt(index, point)),
-  onSectionSplit: splitSectionAt,
   onSectionSelect: (index) => selectNode("section", index),
   onPartSelect: () => selectNode("part"),
   onStockSelect: () => selectNode("stock"),
@@ -564,7 +579,8 @@ window.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || event.defaultPrevented) return;
   if (event.target.closest?.("input, select, textarea, [contenteditable], dialog, #project-menu[open]")) return;
   if (document.querySelector("dialog[open]") || selectedItem()?.node === "none") return;
-  selectNode("none");
+  if (sectionTool) setSectionTool();
+  else selectNode("none");
 });
 
 function refreshFromInputs(operationIndex) {
@@ -641,11 +657,11 @@ openProjectFile.addEventListener("change", async () => {
     const project = await readProjectFile(file);
     const warning = restoreProject(project);
     autosave.forget();
-    projectStatus.textContent = `Opened ${file.name}.${warning}`;
+    // An invalid part keeps its geometry error in view instead.
+    if (profile) notification.show({ message: `Opened ${file.name}.${warning}`, severity: warning ? "warning" : "success" });
   } catch (error) {
-    projectStatus.textContent = `Could not open project: ${error.message}`;
+    notifyError(`Could not open project: ${error.message}`);
   }
-  projectStatus.hidden = false;
   openProjectFile.value = "";
   newProjectButton.disabled = false;
 });
@@ -702,7 +718,7 @@ operationKind.addEventListener("change", () => {
     refresh(index);
   } catch (error) {
     operationKind.value = currentOperation.kind;
-    byId("operation-status").textContent = error.message;
+    notifyError(error.message);
   }
 });
 areaPanel.addEventListener("change", ({ target }) => {
@@ -729,7 +745,7 @@ operationProperties.addEventListener("input", ({ target }) => {
     changes = operationFieldChanges(getOperations()[index], operationField, value, profile);
   } catch (error) {
     target.value = getOperations()[index].machiningMode;
-    byId("operation-status").textContent = error.message;
+    notifyError(error.message);
     return;
   }
   const operation = updateOperation(index, changes);
@@ -766,29 +782,25 @@ function addOperation() {
     inspector.activateOperationTab("operation");
     operationKind.focus();
   } catch (error) {
-    byId("geometry-status").textContent = error.message;
+    notifyError(error.message);
   }
 }
 try {
   materials.load();
 } catch (error) {
-  projectStatus.textContent = `Could not load saved materials: ${error.message}. Using the built-in materials.`;
-  projectStatus.hidden = false;
+  notifyWarning(`Could not load saved materials: ${error.message}. Using the built-in materials.`);
 }
 renderStockMaterials();
 try {
   postprocessors.load();
 } catch (error) {
-  projectStatus.textContent =
-    `Could not load saved postprocessors: ${error.message}. Using the default LinuxCNC profile.`;
-  projectStatus.hidden = false;
+  notifyWarning(`Could not load saved postprocessors: ${error.message}. Using the default LinuxCNC profile.`);
 }
 if (window.matchMedia("(max-width: 48rem)").matches) panels.setProjectVisible(false);
 try {
   tools.load();
 } catch (error) {
-  projectStatus.textContent = `Could not load the tool library: ${error.message}.`;
-  projectStatus.hidden = false;
+  notifyError(`Could not load the tool library: ${error.message}.`);
 }
 let restored = false;
 try {
@@ -796,13 +808,10 @@ try {
   if (savedProject !== undefined) {
     const warning = restoreProject(savedProject);
     restored = true;
-    if (warning) {
-      projectStatus.textContent = warning.trim();
-      projectStatus.hidden = false;
-    }
+    if (warning) notifyWarning(warning.trim());
   }
 } catch (error) {
-  showProjectStorageStatus(`Could not reopen the autosaved project: ${error.message}.`);
+  notifyError(`Could not reopen the autosaved project: ${error.message}.`);
 }
 if (!restored) {
   store.reset();
