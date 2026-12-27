@@ -5,8 +5,8 @@ import {
 } from "../site/domain/machining-area.mjs";
 import { createProfile } from "../site/domain/profile.mjs";
 import {
-  dragDiameter, dragFront, dragInternalDiameter, dragLength, dragPart, dragStockDiameter, dragStockLength,
-  flipSections, insertPrimitive, sectionTaperAngle, snapToBoundary, splitSection,
+  addSection, dragDiameter, dragFront, dragInternalDiameter, dragLength, dragPart, dragStockDiameter, dragStockLength,
+  flipSections, sectionTaperAngle, snapToBoundary, splitSection,
 } from "../site/domain/section.mjs";
 
 const sections = [
@@ -265,7 +265,6 @@ test("the front handle resizes only the first section and respects stock clearan
   deepEqual(dragFront(moved.sections, 10, updated), { sections, frontZ: 0 });
   deepEqual(dragFront(sections, -40, profile).sections[0].length, "0.1");
   deepEqual(dragLength(moved.sections, 2, 10, updated)[2].length, "30");
-  deepEqual(insertPrimitive(moved.sections, 3, "cylinder", "40", "60", moved.frontZ).at(-1).length, "6");
 });
 
 test("moving the part along Z preserves its section lengths and stops at both stock faces", () => {
@@ -281,15 +280,25 @@ test("moving the part along Z preserves its section lengths and stops at both st
   deepEqual([dragStockDiameter(-100, profile), dragStockDiameter(5.3, profile)], [32, 45.5]);
 });
 
-test("pieces insert at joints or ends and leave the existing dimensions intact", () => {
-  const inserted = insertPrimitive(sections, 2, "cone", "40", "80");
-  deepEqual(inserted, [sections[0], sections[1], { length: "10", start: "32", end: "30" }, sections[2]]);
-  deepEqual(createProfile(inserted, "40", "80").spans.map(({ start, end }) => [start[1], end[1]]),
-    [[0, -18], [-18, -30], [-30, -40], [-40, -64]]);
-  deepEqual(insertPrimitive(sections, 0, "cone", "40", "80")[0], { length: "10", start: "22", end: "20" });
-  deepEqual(insertPrimitive(sections, 3, "cylinder", "40", "58").at(-1), { length: "4", start: "32", end: "" });
-  throws(() => insertPrimitive(sections, 4, "cone", "40", "80"), /Choose a joint/);
-  throws(() => insertPrimitive(sections, 3, "cylinder", "40", "54"), /Not enough stock length/);
+test("added sections continue the diameters and corners at the chosen end of a section", () => {
+  const chamfer = { type: "chamfer", size: "1" };
+  const parts = [
+    { length: "10", start: "30", end: "", startCorner: chamfer },
+    { length: "12", start: "26", end: "32", innerStart: "", innerEnd: "8", endCorner: chamfer, innerEndCorner: chamfer },
+  ];
+  deepEqual(addSection(parts, 0, "start"), [
+    { length: "5", start: "30", end: "", startCorner: chamfer },
+    { length: "10", start: "30", end: "" },
+    parts[1],
+  ]);
+  deepEqual(addSection(parts, 1, "start")[1], { length: "5", start: "26", end: "" });
+  deepEqual(addSection(parts, 1, "end").slice(1), [
+    { length: "12", start: "26", end: "32", innerStart: "", innerEnd: "8" },
+    { length: "5", start: "32", end: "", innerStart: "8", endCorner: chamfer, innerEndCorner: chamfer },
+  ]);
+  const before = createProfile(parts, "40", "40");
+  const after = createProfile(addSection(parts, 0, "end"), "40", "40");
+  deepEqual([after.frontZ, after.length], [before.frontZ, before.length + 5]);
 });
 
 test("splitting a tapered section preserves its outer and bore slopes and its end treatments", () => {

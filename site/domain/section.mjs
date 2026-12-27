@@ -25,39 +25,27 @@ export function sectionTaperAngle(length, startDiameter, endDiameter) {
   return Math.atan2(Math.abs(endDiameter - startDiameter), 2 * length) * 180 / Math.PI;
 }
 
-export function insertPrimitive(sections, index, primitive, stockDiameter, stockLengthInput, frontZ = 0) {
-  const { length, stockRadius, stockLength } = createProfile(sections, stockDiameter, stockLengthInput, frontZ);
-  if (!Number.isInteger(index) || index < 0 || index > sections.length) {
-    throw new RangeError("Choose a joint or an end for the new piece.");
+const ADDED_SECTION_LENGTH = "5";
+
+// Adds a plain section at one end of a section, continuing its diameters there.
+// The new section takes over that end's corner treatments; sections behind it move toward the chuck.
+export function addSection(sections, index, side) {
+  const section = sections[index];
+  if (!section) throw new RangeError("Choose a section to add beside.");
+  const atStart = side === "start";
+  const outer = atStart || !section.end.trim() ? section.start : section.end;
+  const innerStart = section.innerStart?.trim() ?? "";
+  const inner = atStart || !section.innerEnd?.trim() ? innerStart : section.innerEnd;
+  const added = { length: ADDED_SECTION_LENGTH, start: outer, end: "" };
+  if (Number(inner) > 0) added.innerStart = inner;
+  const edge = atStart ? "Start" : "End";
+  const remaining = { ...section };
+  for (const key of [`${edge.toLowerCase()}Corner`, `inner${edge}Corner`]) {
+    if (!section[key]) continue;
+    added[key] = section[key];
+    delete remaining[key];
   }
-  if (primitive !== "cylinder" && primitive !== "cone") {
-    throw new TypeError(`Unsupported shape: ${primitive}`);
-  }
-  const previous = sections[index - 1];
-  const joint = Number(previous ? previous.end || previous.start : sections[index].start);
-  const diameter = 2 * stockRadius;
-  const span = Math.min(10, clean(stockLength + frontZ - length));
-  if (span < MIN_DIMENSION) {
-    throw new Error("Not enough stock length to add a piece.");
-  }
-  const other = clean(!previous && joint < diameter
-    ? Math.min(diameter, joint + 2)
-    : joint > MIN_DIMENSION ? Math.max(MIN_DIMENSION, joint - 2) : Math.min(diameter, joint + 2));
-  if (primitive === "cone" && other === joint) {
-    throw new Error("The stock diameter is too small to add a taper.");
-  }
-  const taper = primitive === "cone";
-  const piece = {
-    length: String(span),
-    start: String(taper && !previous ? other : joint),
-    end: taper ? String(previous ? other : joint) : "",
-  };
-  const updated = sections.toSpliced(index, 0, piece);
-  if (index > 0 && updated[index - 1].cornerRadius !== undefined) {
-    updated[index - 1] = { ...updated[index - 1], cornerRadius: "0" };
-  }
-  createProfile(updated, stockDiameter, stockLengthInput, frontZ);
-  return updated;
+  return sections.toSpliced(index, 1, ...(atStart ? [added, remaining] : [remaining, added]));
 }
 
 export function splitSection(sections, index, offset) {
