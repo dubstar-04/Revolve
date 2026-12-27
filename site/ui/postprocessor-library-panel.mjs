@@ -43,7 +43,7 @@ export class PostprocessorLibraryPanel {
   #draft;
   #pendingAction;
 
-  constructor({ dialog, postprocessors }) {
+  constructor({ dialog, postprocessors, notifyError }) {
     this.#dialog = dialog;
     this.#library = postprocessors;
     this.#renderJobSelect();
@@ -56,7 +56,7 @@ export class PostprocessorLibraryPanel {
         postprocessors.use(this.#jobSelect.value);
       } catch (error) {
         this.#renderJobSelect();
-        this.#jobStatus.textContent = error.message;
+        notifyError(error.message);
       }
     });
     this.#addButton.addEventListener("click", () => {

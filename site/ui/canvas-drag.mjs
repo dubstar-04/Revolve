@@ -72,7 +72,6 @@ export class CanvasDrag {
     this.#drag = {
       id: event.pointerId, index: Number(index), field, view, profile,
       origin, initialSections: getPart().sections,
-      ...(field.startsWith("inner") ? { internalNoticeVisible: profile.internalContours.length > 0 } : {}),
       ...(boreDockRadius !== undefined ? { boreDockRadius: Number(boreDockRadius) } : {}),
       ...(cornerOptions ? { cornerMode: true, ...cornerOptions } : {}),
     };
@@ -208,13 +207,11 @@ export class CanvasDrag {
   }
 
   end() {
-    const updateGeometryNotice = this.#drag?.internalNoticeVisible !== undefined;
     const stockView = this.#drag?.field === "stockLength" && this.#drag.view !== this.#drag.initialView
       && this.#frontVisible(this.#drag.view) ? this.#drag.view : undefined;
     this.clear();
     if (stockView) this.#app.holdView(stockView);
-    if (updateGeometryNotice) this.#app.refresh();
-    else this.#app.redraw();
+    this.#app.redraw();
     this.#app.updateActions();
   }
 
@@ -230,17 +227,11 @@ export class CanvasDrag {
     const { clientWidth: width, clientHeight: height } = drawing;
     const box = drawing.viewBox.baseVal;
     if (!width || !height || (box.width === width && box.height === height)) return;
-    let updateGeometryNotice = false;
     if (this.#drag) {
-      updateGeometryNotice = this.#drag.internalNoticeVisible !== undefined;
       this.clear();
       this.#app.updateActions();
     }
     drawing.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    if (updateGeometryNotice) {
-      this.#app.refresh();
-      return;
-    }
     this.#app.redraw();
   }
 }

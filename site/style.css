@@ -111,10 +111,19 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 :root[data-theme="light"] .theme-icon-sun { display: none; }
 :root[data-theme="light"] .theme-icon-moon { display: inline; }
 .preview { --canvas: var(--surface); position: relative; grid-area: preview; display: flex; flex-direction: column; min-width: 0; padding: 0; }
-.preview > .hint { margin-inline: 1rem; }
-.drawing-zoom { position: absolute; inset-block-start: auto; inset-block-end: .65rem; inset-inline-end: .65rem; z-index: 1; display: flex; gap: .3rem; }
-.drawing-zoom .icon-button { background: var(--surface); }
-.drawing-zoom .icon-button:disabled { background: var(--field); color: var(--muted); opacity: 1; }
+.canvas-tools { position: absolute; inset-block-end: .65rem; z-index: 1; display: flex; }
+.part-tools { inset-inline-start: .65rem; }
+.drawing-zoom { inset-inline-end: .65rem; }
+.canvas-tools .icon-button { background: var(--surface); border-radius: 0; }
+/* Neighbours overlap by their shared border; the hovered, pressed or focused one is raised so its full outline shows. */
+.canvas-tools .icon-button + .icon-button { margin-inline-start: -1px; }
+.canvas-tools .icon-button:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+.canvas-tools .icon-button:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+/* Only the icon fades, so the joined group keeps a solid outline. */
+.canvas-tools .icon-button:disabled { opacity: 1; }
+.canvas-tools .icon-button:disabled svg { opacity: .35; }
+.canvas-tools [aria-pressed="true"] { z-index: 1; }
+.canvas-tools :is(:hover:not(:disabled), :focus-visible) { z-index: 2; }
 /* Sits above the side panels so it hides their bottom-edge shadow. */
 .simulation-dock {
   position: relative; z-index: 3; grid-area: simulation; min-width: 0; max-block-size: 8rem; padding: .65rem clamp(1rem, 3vw, 2.5rem);
@@ -202,7 +211,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .notification-details { padding: .5rem .75rem .65rem; border-block-start: 1px solid var(--edge); }
 .notification-details strong { display: block; margin-block-end: .25rem; color: var(--muted); font-size: var(--font-size-small); }
 .notification-details pre { max-block-size: 8rem; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
-#geometry-status:empty { margin: 0; }
 .section-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 #process-operation { flex: none; }
 #process-operation:not(.is-busy) .cancel-icon, #process-operation.is-busy .process-icon { display: none; }
@@ -305,7 +313,7 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .operation-tool-choice { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .operation-tool-choice span { overflow-wrap: anywhere; }
 .operation-tool-choice button { flex-shrink: 0; }
-#operation-status:empty, #operation-tool-status:empty { display: none; }
+#operation-tool-status:empty { display: none; }
 #operation-properties [data-corner-options] { min-inline-size: 0; margin: .5rem 0; padding: 0 .5rem .5rem; border: 1px solid var(--edge); border-radius: var(--radius); }
 #operation-properties [data-corner-options] > legend { padding-inline: .25rem; font-weight: 600; }
 #operation-properties [data-corner-options] label { display: flex; align-items: center; gap: .4rem; margin: .35rem 0 0; }
@@ -538,7 +546,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .gcode-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 #gcode-search { flex: 1 1 12rem; }
 #gcode-search-count { min-inline-size: 5.5rem; color: var(--muted); font-size: var(--font-size-small); white-space: nowrap; }
-#gcode-syntax-toggle[aria-pressed="true"] { border-color: var(--part); background: var(--selected); }
 .library-body table { width: 100%; border-collapse: collapse; }
 .library-body :is(th, td) { padding: .45rem .5rem; border-bottom: 1px solid var(--edge); text-align: start; }
 .library-body th { color: var(--muted); font-size: var(--font-size-small); font-weight: 500; white-space: nowrap; }
@@ -642,12 +649,12 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 .corner-menu .dialog-header .icon-button { flex: none; width: var(--control-size-small); height: var(--control-size-small); }
 .corner-menu-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-top: .5rem; }
 .corner-menu-types .icon-button { width: 100%; }
-.corner-menu-types [aria-pressed="true"] { border-color: var(--part); background: var(--selected); }
+:is(button, .icon-button)[aria-pressed="true"] { border-color: var(--part); background: var(--selected); }
 .corner-menu .hint { margin: .4rem 0 0; }
 .corner-menu [role="status"]:empty { display: none; }
 .svg-stock { fill: var(--stock-fill); stroke: var(--stock); cursor: pointer; }
 .svg-stock-outline { fill: none; stroke: var(--stock); }
-.svg-stock.selected, .svg-stock-outline.selected { stroke: var(--highlight); stroke-width: 2; }
+:is(.svg-stock, .svg-stock-outline, .svg-part-edge).selected { stroke: var(--highlight); stroke-width: 2; }
 .svg-stock-remaining { fill: var(--stock-fill); stroke: var(--stock-fill); stroke-width: .5; }
 .svg-tool { fill: var(--tool); fill-opacity: .8; stroke: var(--tool-edge); stroke-width: 1.4; }
 .svg-chuck { fill: var(--chuck); stroke: var(--chuck-edge); stroke-width: 2; }
@@ -664,34 +671,24 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 }
 .svg-part-interior { fill: color-mix(in srgb, var(--part) 30%, var(--canvas)); pointer-events: none; }
 .svg-bore-edge { stroke: var(--part); stroke-width: 1; stroke-dasharray: 4 4; opacity: .4; pointer-events: none; }
-.svg-part-edge { fill: none; stroke: var(--part); stroke-width: 2; }
+.svg-part-edge { fill: none; stroke: var(--part); stroke-width: 2; pointer-events: none; }
+.svg-inactive { fill: transparent; stroke-opacity: .5; }
 .section-face { fill: transparent; cursor: pointer; }
-.section-face.selected, .section-face:hover { fill: var(--part-hover); }
-.section-face[data-split]:focus-visible { fill: var(--selected); stroke: var(--highlight); stroke-width: 2; }
-.section-controls, .section-split-preview { pointer-events: none; }
+.section-zone { fill: transparent; }
+.section-face:hover { fill: var(--part-hover); }
+.section-face.selected { fill: color-mix(in srgb, var(--part) 35%, var(--part-fill)); stroke: var(--highlight); stroke-width: 2; }
+.section-controls { pointer-events: none; }
 .section-control { --control-colour: var(--control-remove); cursor: pointer; }
-.section-control-circle { fill: var(--canvas); stroke: var(--control-colour); stroke-width: 2; pointer-events: all; }
+.section-control[data-section-action="add"] { --control-colour: var(--part); }
+.section-control:not([data-active], :focus-visible) { opacity: 0; }
+.section-control-circle { fill: var(--canvas); stroke: var(--control-colour); stroke-width: 2; }
+.section-control[data-active] .section-control-circle { pointer-events: all; }
 .section-control-mark { fill: none; stroke: var(--control-colour); stroke-width: 2; stroke-linecap: round; }
-.section-remove-preview { fill: var(--control-colour); opacity: 0; }
-.section-control[aria-disabled="true"] { opacity: var(--disabled-opacity); cursor: not-allowed; }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-remove-preview { opacity: .3; }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-circle { fill: var(--control-colour); }
-.section-control:not([aria-disabled="true"]):is(:hover, :focus-visible) .section-control-mark { stroke: var(--canvas); }
+.section-control-preview { fill: var(--control-colour); opacity: .3; }
+.section-control:is(:hover, :focus-visible) .section-control-circle { fill: var(--control-colour); }
+.section-control:is(:hover, :focus-visible) .section-control-mark { stroke: var(--canvas); }
 .section-control:focus-visible .section-control-circle { stroke: var(--highlight); stroke-width: 3; }
-.section-control:focus-visible, .section-face[data-split]:focus-visible { outline: none; }
-.section-control-flip { --control-colour: var(--part); }
-.section-control-fill { fill: var(--control-colour); stroke: none; }
-.section-control-flip:is(:hover, :focus-visible) .section-control-fill { fill: var(--canvas); }
-.section-split-preview:not([data-active]) { display: none; }
-#drawing:has(.section-split-preview[data-active]) .section-face[data-split] { cursor: none; }
-.split-guides, .split-icon, .split-icon-outline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.split-guides { stroke: var(--highlight); stroke-width: 2; stroke-dasharray: 0 5; }
-.split-icon { stroke: var(--highlight); stroke-width: 2.5; }
-.split-icon-outline { stroke: var(--canvas); stroke-width: 5.5; }
-.section-split-preview text {
-  text-anchor: middle; fill: var(--highlight); stroke: var(--canvas); stroke-width: 3;
-  paint-order: stroke; stroke-linejoin: round; font-size: var(--font-size-small); font-weight: 700;
-}
+.section-control:focus-visible { outline: none; }
 .svg-axis-line, .svg-datum, .svg-axis-labels, .svg-feed, .svg-rapid, .svg-drag-guide { pointer-events: none; }
 .svg-grid { pointer-events: none; fill: none; stroke: var(--muted); }
 .svg-grid-minor { stroke-width: .5; opacity: .25; }
@@ -800,7 +797,7 @@ details { margin-top: 1rem; color: var(--muted); }
   .inspector { border-inline-start: 0; border-block-end: 1px solid var(--edge); }
   .editor.panel-collapsed, .inspector.panel-collapsed { height: 0; border: 0; }
   .project-tab { inline-size: var(--tab-length); block-size: var(--tab-depth); inset-block-start: 100%; inset-inline-start: 0; border-inline-start-width: 1px; border-block-start-width: 0; border-radius: 0 0 var(--radius) var(--radius); }
-  .drawing-zoom { inset-block-end: 2.5rem; }
+  .canvas-tools { inset-block-end: 2.5rem; }
   .preview { min-height: 24rem; }
   #drawing { min-height: 14rem; }
   .simulation-toolbar {
@@ -827,6 +824,6 @@ details { margin-top: 1rem; color: var(--muted); }
   main.inspector-collapsed { grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); }
   main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
   .inspector.panel-collapsed { height: 0; border: 0; }
-  .drawing-zoom { inset-block-end: 2.5rem; }
+  .canvas-tools { inset-block-end: 2.5rem; }
   .inspector { border-inline-start: 0; border-block-start: 1px solid var(--edge); }
 }

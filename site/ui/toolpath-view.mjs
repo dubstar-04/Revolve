@@ -1,6 +1,5 @@
 import { operationNames } from "../domain/operation.mjs";
 import { GcodePreviewDialog } from "./gcode-preview-dialog.mjs";
-import { NotificationToast } from "./notification-toast.mjs";
 import { SimulationTimeline } from "./simulation-timeline.mjs";
 
 const byId = (id) => document.getElementById(id);
@@ -25,7 +24,7 @@ export class ToolpathView {
   #refreshingDialog = false;
 
   constructor({
-    processor, simulateSequence, getOperations, getSelection,
+    processor, notification, simulateSequence, getOperations, getSelection,
     getPostprocessor, getPostprocessors, usePostprocessor, getJobDetails, setActiveOperation, redraw,
   }) {
     this.#processor = processor;
@@ -36,7 +35,7 @@ export class ToolpathView {
     this.#getJobDetails = getJobDetails;
     this.#setActiveOperation = setActiveOperation;
     this.#redraw = redraw;
-    this.#notification = new NotificationToast({ onCancel: () => this.#processor.cancel() });
+    this.#notification = notification;
     this.#timeline = new SimulationTimeline({
       playButton: simulateSequence,
       range: byId("simulation-timeline"),
@@ -55,7 +54,7 @@ export class ToolpathView {
         this.#gcodeDialog.setBusy(processor.isBusy());
         this.#gcodeDialog.setStatus(this.#notification.text);
       },
-      onStatus: (message) => { this.#notification.show({ message, severity: "info" }); },
+      onStatus: (message) => { this.#notify({ message, severity: "info" }); },
     });
     byId("download-gcode").addEventListener("click", () => this.#requestSimulation("post"));
     processor.subscribe((event) => this.#handle(event));
@@ -86,7 +85,7 @@ export class ToolpathView {
   #handle(event) {
     switch (event.type) {
       case "status":
-        this.#notification.show({ ...event, operationName: this.#operationName(event.operationIndex) });
+        this.#notify({ ...event, operationName: this.#operationName(event.operationIndex) });
         break;
       case "invalidate":
         this.#timeline.clear();
@@ -98,13 +97,13 @@ export class ToolpathView {
       case "progress":
         if (event.phase === "planning") {
           const name = this.#operationName(event.operationIndex);
-          this.#notification.show({
+          this.#notify({
             message: name ? `Planning ${name}…` : "Planning toolpaths…",
             severity: "progress",
           });
         } else if (event.phase === "working") {
           const message = event.mode === "post" ? "Generating G-code…" : "Simulating toolpaths…";
-          this.#notification.show({ message, severity: "progress" });
+          this.#notify({ message, severity: "progress" });
         }
         this.#redraw();
         break;
@@ -115,6 +114,10 @@ export class ToolpathView {
         this.#cancel();
         break;
     }
+  }
+
+  #notify(options) {
+    this.#notification.show({ ...options, source: "toolpaths" });
   }
 
   #operationName(index) {
@@ -130,7 +133,7 @@ export class ToolpathView {
     if (!this.#processor.canSimulate()) return;
     const outdated = this.#processor.countOutdated();
     if (outdated) {
-      this.#notification.show({
+      this.#notify({
         message: `${outdated} operation${outdated === 1 ? " is" : "s are"} outdated.`,
         severity: "warning",
         action: {
@@ -191,7 +194,7 @@ export class ToolpathView {
 
   #showGcode(code) {
     if (!code) {
-      this.#notification.show({ message: "No G-code was generated.", severity: "info" });
+      this.#notify({ message: "No G-code was generated.", severity: "info" });
       if (this.#gcodeDialog.isOpen) this.#gcodeDialog.setStatus(this.#notification.text);
       return;
     }

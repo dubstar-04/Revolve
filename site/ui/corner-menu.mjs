@@ -193,7 +193,7 @@ export class CornerMenu {
     }
     const limit = this.#app.getProfile()?.cornerLimits[`${index}:${edge}`]?.[type] ?? 0;
     if (limit < 0.1) {
-      this.#status.textContent = "There is not enough room for this treatment.";
+      this.#app.notifyError("There is not enough room for this treatment.");
       this.update();
       return;
     }

@@ -9,6 +9,11 @@ function pointerPosition(drawing, event) {
   return new DOMPoint(event.clientX, event.clientY).matrixTransform(drawing.getScreenCTM().inverse());
 }
 
+function distanceTo(element, { clientX, clientY }) {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return Math.hypot((left + right) / 2 - clientX, (top + bottom) / 2 - clientY);
+}
+
 function clickedOutsideStock(drawing, event) {
   const stock = drawing.querySelector(".svg-stock, .svg-stock-outline");
   if (!stock) return false;
@@ -24,13 +29,26 @@ export class CanvasInput {
   #panPointerId;
   #middlePress;
   #lastMiddleClick;
+  #hoverPoint;
 
   constructor(drawing, app) {
     this.#drawing = drawing;
     this.#app = app;
     drawing.addEventListener("pointerdown", (event) => this.#pointerDown(event));
     drawing.addEventListener("pointermove", (event) => this.#pointerMove(event));
-    drawing.addEventListener("pointerleave", () => this.#clearSplitPreview());
+    drawing.addEventListener("pointerleave", (event) => {
+      // A lifted finger also leaves, but the tapped target must stay for the second tap.
+      if (event.pointerType === "touch") return;
+      this.#hoverPoint = undefined;
+      this.#showTarget();
+    });
+    drawing.addEventListener("focusin", (event) => {
+      if (event.target.matches?.(".section-control:focus-visible")) this.#showTarget(event.target);
+    });
+    drawing.addEventListener("focusout", () => {
+      this.#showTarget();
+      this.refreshHover();
+    });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
       drawing.addEventListener(type, (event) => this.#pointerEnd(type, event));
     }
@@ -46,7 +64,7 @@ export class CanvasInput {
     if (event.button === 1 && getProfile() && this.#panPointerId === undefined
         && getDragPointerId() === undefined) {
       event.preventDefault();
-      this.#clearSplitPreview();
+      this.#showTarget();
       this.#panPointerId = event.pointerId;
       this.#middlePress = event;
       drawing.dataset.panning = "";
@@ -54,11 +72,14 @@ export class CanvasInput {
       this.#app.onPanStart(pointerPosition(drawing, event));
       return;
     }
+    // A tap shows the section target; a second tap on it acts.
+    if (event.pointerType === "touch" && this.#app.getSelection().node === "part") {
+      this.#hover({ target: event.target, clientX: event.clientX, clientY: event.clientY, buttons: 0 });
+    }
     if (event.target.closest(".diameter-readout")) return;
     const handle = event.target.closest(".drag-handle, .area-handle");
     if (!handle || !getProfile() || getDragPointerId() !== undefined || event.button !== 0) return;
     event.preventDefault();
-    this.#clearSplitPreview();
     drawing.setPointerCapture(event.pointerId);
     this.#app.onPointerStart(event, handle, pointerPosition(drawing, event));
   }
@@ -69,18 +90,38 @@ export class CanvasInput {
       this.#app.onPanMove(pointerPosition(this.#drawing, event));
     } else if (event.pointerId === this.#app.getDragPointerId()) {
       this.#app.onPointerMove(pointerPosition(this.#drawing, event));
-    } else if (this.#app.getSelection().node === "part") {
-      const section = event.target.closest(".section-face[data-split]");
-      if (section && event.pointerType !== "touch" && !event.buttons) {
-        this.#app.onSectionSplitPreview(Number(section.dataset.index), pointerPosition(this.#drawing, event));
-      } else {
-        this.#clearSplitPreview();
-      }
+    } else if (event.pointerType !== "touch" && this.#app.getSelection().node === "part") {
+      // Touch targets come from the tap, so a moving finger must not clear them.
+      this.#hover(event);
     }
   }
 
-  #clearSplitPreview() {
-    if (this.#app.getSelection().node === "part") this.#app.onSectionSplitPreview();
+  // Shows the section target nearest the pointer, such as the closer end of a section.
+  #hover(event) {
+    this.#hoverPoint = event.buttons ? undefined : { clientX: event.clientX, clientY: event.clientY };
+    const owner = this.#hoverPoint && event.target?.closest(".section-face, .section-zone, .section-control");
+    const targets = owner ? this.#drawing.querySelectorAll(`.section-control[data-index="${owner.dataset.index}"]`) : [];
+    let nearest;
+    for (const target of targets) {
+      if (!nearest || distanceTo(target.querySelector("circle"), event) < distanceTo(nearest.querySelector("circle"), event)) {
+        nearest = target;
+      }
+    }
+    this.#showTarget(nearest);
+  }
+
+  #showTarget(active) {
+    for (const target of this.#drawing.querySelectorAll(".section-control")) {
+      target.toggleAttribute("data-active", target === active);
+    }
+  }
+
+  // Restores the hovered target after the drawing is redrawn.
+  refreshHover() {
+    if (!this.#hoverPoint || this.#app.getSelection().node !== "part") return;
+    const { clientX, clientY } = this.#hoverPoint;
+    const target = this.#drawing.ownerDocument.elementFromPoint(clientX, clientY);
+    if (target) this.#hover({ target, clientX, clientY, buttons: 0 });
   }
 
   #pointerEnd(type, event) {
@@ -133,11 +174,8 @@ export class CanvasInput {
       return;
     }
     // The first click redraws the face, so the browser may not dispatch a dblclick on it.
-    if (this.#app.getSelection().node === "part") {
-      if (event.detail === 1 && section.hasAttribute("data-split")) {
-        this.#app.onSectionSplit(Number(section.dataset.index), pointerPosition(this.#drawing, event));
-      }
-    } else if (event.detail === 2) this.#app.onPartSelect();
+    if (this.#app.getSelection().node === "part") return;
+    if (event.detail === 2) this.#app.onPartSelect();
     else this.#app.onSectionSelect(Number(section.dataset.index));
   }
 
@@ -153,12 +191,6 @@ export class CanvasInput {
     if (sectionAction && ["Enter", " "].includes(event.key)) {
       event.preventDefault();
       if (!event.repeat) this.#app.onSectionAction(sectionAction);
-      return;
-    }
-    const splitTarget = event.target.closest(".section-face[data-split]");
-    if (splitTarget && ["Enter", " "].includes(event.key)) {
-      event.preventDefault();
-      if (!event.repeat) this.#app.onSectionSplit(Number(splitTarget.dataset.index));
       return;
     }
     const handle = event.target.closest(".drag-handle[data-corner-edge]");
