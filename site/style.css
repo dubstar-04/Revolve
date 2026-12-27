@@ -120,7 +120,9 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .canvas-tools .icon-button + .icon-button { margin-inline-start: -1px; }
 .canvas-tools .icon-button:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
 .canvas-tools .icon-button:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
-.canvas-tools .icon-button:disabled { background: var(--field); color: var(--muted); opacity: 1; }
+/* Only the icon fades, so the joined group keeps a solid outline. */
+.canvas-tools .icon-button:disabled { opacity: 1; }
+.canvas-tools .icon-button:disabled svg { opacity: .35; }
 .canvas-tools [aria-pressed="true"] { z-index: 1; }
 .canvas-tools :is(:hover:not(:disabled), :focus-visible) { z-index: 2; }
 /* Sits above the side panels so it hides their bottom-edge shadow. */
