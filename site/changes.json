@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.7.2",
+    "notes": [
+      "Update LibLathe to 0.6.3."
+    ]
+  },
+  {
     "version": "0.7.0",
     "notes": [
       "Add, Delete and Flip sections from the part tools.",
