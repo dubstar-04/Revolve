@@ -1,7 +1,8 @@
 [
   {
-    "version": "0.6.1",
+    "version": "0.7.0",
     "notes": [
+      "Add, Delete and Flip sections from the part tools.",
       "X axis labels sit beside the axis."
     ]
   },
