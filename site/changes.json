@@ -9,7 +9,9 @@
       "Errors appear in the notification above the drawing.",
       "Containment stops at the chuck face.",
       "Containment handles move in 0.5 mm steps.",
-      "Dragging containment shows the distance to the edges either side."
+      "Dragging containment shows the distance to the edges either side.",
+      "The selected operation's containment shows as an outline on every tab.",
+      "Chamfer containment shows the corner it removes."
     ]
   },
   {

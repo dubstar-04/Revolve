@@ -492,7 +492,7 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
     zoom: viewport.zoom, overlayInset: zoomBarInset(), sectionTool,
     currentCorner: (index, edge) => cornerMenuUi.getCorner(index, edge),
     ...toolpathView.getDrawingState(),
-    area, showContainment: inspector.isContainmentActive,
+    area, editContainment: inspector.isContainmentActive,
     fixedAreaWidth: operation?.kind === "parting", fixedAreaDiameters: !!operation && standardThread(operation),
     areaEdges: operation?.kind === "chamfer" ? chamferAreaEdges(operation.chamferSide) : undefined,
     viewOverride: viewport.override,

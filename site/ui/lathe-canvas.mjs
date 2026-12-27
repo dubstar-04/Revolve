@@ -38,7 +38,7 @@ function gridLines(from, to, origin, step, toScreen, line) {
 
 export function renderLatheCanvas(drawingLayer, { width, height }, {
   profile: { points, internalContours, internalSpans, stockRadius, stockLength, length, spans, originZ, frontZ },
-  sections, selection, area, showContainment, fixedAreaWidth, fixedAreaDiameters,
+  sections, selection, area, editContainment, fixedAreaWidth, fixedAreaDiameters,
   areaEdges, drag, viewOverride, currentCorner,
   previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0, sectionTool,
 }) {
@@ -60,7 +60,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       <path class="svg-grid-major" d="${zLines.major}${xLines.major}"/>
     </g>`;
   let containment = "";
-  if (showContainment && area) {
+  if (area) {
     const axialOnly = area.inner === undefined;
     const left = x(area.back), right = x(area.front);
     const top = y(area.inner ?? 0), bottom = y(area.outer ?? 0);
@@ -71,7 +71,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       midY = apart(bottom, midY);
       midX = apart(areaEdges.includes("back") ? left : right, midX);
     }
-    const edge = (field, cx, cy, axial, label) => areaEdges && !areaEdges.includes(field) ? "" : `
+    const edge = (field, cx, cy, axial, label) => !editContainment || (areaEdges && !areaEdges.includes(field)) ? "" : `
       <g class="area-handle ${axial ? "drag-length" : "drag-diameter"}" data-area-edge="${field}"
           transform="translate(${cx} ${cy})">
         <title>${label}</title>
@@ -115,11 +115,18 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
           ${measures ? `<g class="svg-dimensions">${handleEnd}${measures}</g>` : ""}
         </g>`;
     }
+    const boxClass = editContainment ? "containment-box" : "containment-box containment-outline";
+    // Fill the corner a chamfer removes so small chamfers stay visible.
+    const cornerX = areaEdges?.includes("back") ? left : right;
+    const removed = areaEdges
+      ? `<path class="containment-removed" d="M${cornerX} ${bottom}H${left + right - cornerX}L${cornerX} ${top}Z"/>`
+      : "";
     containment = `
       <g aria-hidden="true">
         ${axialOnly
-          ? `<line class="containment-box" x1="${left}" y1="${top}" x2="${right}" y2="${top}"/>`
-          : `<rect class="containment-box" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/>`}
+          ? `<line class="${boxClass}" x1="${left}" y1="${top}" x2="${right}" y2="${top}"/>`
+          : `<rect class="${boxClass}" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/>`}
+        ${removed}
         ${reference}
         ${fixedAreaWidth ? "" : edge("back", left, midY, true, "Move back Z limit")}
         ${edge("front", right, midY, true, fixedAreaWidth ? "Move part-off containment" : "Move front Z limit")}
