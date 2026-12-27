@@ -515,8 +515,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     <g class="svg-axis-labels" aria-hidden="true">
       <text class="svg-axis-label svg-axis-z-label" x="22" y="${y(0) - 6}">−Z</text>
       <text class="svg-axis-label svg-axis-z-label" x="${width - 22}" y="${y(0) - 6}" text-anchor="end">+Z</text>
-      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ)}" y="58" text-anchor="middle">−X</text>
-      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ)}" y="${height - 8}" text-anchor="middle">+X</text>
+      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ) + 6}" y="58">−X</text>
+      <text class="svg-axis-label svg-axis-x-label" x="${x(originZ) + 6}" y="${height - 22}">+X</text>
     </g>
     <g class="diameter-alignment" aria-hidden="true">${guides}</g>
     <g class="svg-dimensions" aria-hidden="true">${dimensions}</g>
