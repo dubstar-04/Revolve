@@ -454,7 +454,7 @@ function moveOperation(from, to) {
   projectTree.focusNode("operation", to);
 }
 
-// Height of the drawing covered by the zoom buttons, so the X axis can stop above them.
+// Height of the drawing covered by the zoom buttons; the X axis is inset by this at both ends.
 function zoomBarInset() {
   return Math.max(0, drawing.getBoundingClientRect().bottom - zoomBar.getBoundingClientRect().top);
 }
@@ -465,7 +465,7 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
     : operation && !areaError(operation) ? operationArea(operation, getTool(operation.toolId)) : undefined;
   viewport.view = renderLatheCanvas(drawingLayer, drawing.viewBox.baseVal, {
     profile, sections, selection, drag: canvasDrag.drawingState,
-    zoom: viewport.zoom, bottomInset: zoomBarInset(),
+    zoom: viewport.zoom, overlayInset: zoomBarInset(),
     currentCorner: (index, edge) => cornerMenuUi.getCorner(index, edge),
     ...toolpathView.getDrawingState(),
     area, showContainment: inspector.isContainmentActive,
