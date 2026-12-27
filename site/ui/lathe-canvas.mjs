@@ -5,6 +5,8 @@ const FIT_SCALE_FACTOR = 0.92;
 // Top of the Z dimension row, clear of the zoom buttons.
 const DIMENSION_TOP_PX = 80;
 const DIMENSION_GAP_PX = 24;
+// Spacing between stacked dimension rows.
+const DIMENSION_ROW_PX = 40;
 const TARGET_MARKS = { add: "M-4 0H4M0 -4V4", delete: "M-4 0H4" };
 
 function fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom) {
@@ -12,7 +14,7 @@ function fitView({ stockRadius, stockLength, originZ }, width, height, area, zoo
   const minZ = Math.min(originZ, -stockLength - stockRadius * 0.6, area?.back ?? Infinity);
   const maxZ = Math.max(originZ, 0, area?.front ?? -Infinity);
   const maxRadius = Math.max(stockRadius * 1.35, area?.outer ?? 0);
-  const dimensionRoom = Math.max(height / 4, height / 2 - DIMENSION_TOP_PX - DIMENSION_GAP_PX) / stockRadius;
+  const dimensionRoom = Math.max(height / 4, height / 2 - DIMENSION_TOP_PX - DIMENSION_GAP_PX - DIMENSION_ROW_PX) / stockRadius;
   const scale = zoom * FIT_SCALE_FACTOR
     * Math.min((width - 2 * margin) / (maxZ - minZ), (height / 2 - margin) / maxRadius, dimensionRoom);
   return { scale, centreZ: (minZ + maxZ) / 2 };
@@ -211,8 +213,11 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
 
   const stockTop = y(-stockRadius);
   const chuckTop = y(-stockRadius * 1.35);
+  // Stock editing stacks the stock length above the part dimensions.
+  const rows = selection.node === "stock" ? 2 : 1;
   // Follow the stock when zooming, but stay in view and clear of the zoom buttons.
-  const dimensionY = Math.max(DIMENSION_TOP_PX, Math.min(height - DIMENSION_GAP_PX, stockTop - DIMENSION_GAP_PX));
+  const dimensionY = Math.max(DIMENSION_TOP_PX,
+    Math.min(height - DIMENSION_GAP_PX, stockTop - DIMENSION_GAP_PX) - (rows - 1) * DIMENSION_ROW_PX);
   // Upper edge of the part's outer surface at Z, or the stock top where there is no part.
   const surfaceY = (z) => {
     const radii = spans.filter(({ start, end }) => end[1] - 1e-9 <= z && z <= start[1] + 1e-9)
@@ -220,7 +225,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         : start[0] + (end[0] - start[0]) * (start[1] - z) / (start[1] - end[1]));
     return radii.length ? y(-Math.max(...radii)) : stockTop;
   };
-  const witness = (cx, toY) => `<line class="svg-drag-guide svg-dimension-witness" x1="${cx}" x2="${cx}" y1="${dimensionY}" y2="${toY}"/>`;
+  const witness = (cx, toY, rowY = dimensionY) =>
+    `<line class="svg-drag-guide svg-dimension-witness" x1="${cx}" x2="${cx}" y1="${rowY}" y2="${toY}"/>`;
   const zHandle = (z, index, field, label, toY = surfaceY(z)) => {
     const cx = x(z);
     return `
@@ -232,26 +238,33 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <rect class="drag-marker" x="-10" y="-6" width="20" height="12" rx="6"/>
       </g>`;
   };
-  const axialDimension = (from, to, value, label, labelX = (from + to) / 2) => `
-    <line x1="${from}" x2="${to}" y1="${dimensionY}" y2="${dimensionY}"/>
-    <text x="${labelX}" y="${dimensionY - 14}" text-anchor="middle">
-      <title>${label}: ${value} mm</title>${value}
-    </text>`;
-  const dimensionPoint = (z, toY = surfaceY(z)) => `${witness(x(z), toY)}<circle cx="${x(z)}" cy="${dimensionY}" r="3"/>`;
-  const endClearance = (faceZ, partZ, faceY, direction, label) => {
-    const gap = Math.abs(faceZ - partZ);
-    if (!gap) return "";
-    const subDisplayGap = gap > 0 && gap < 0.001;
-    const value = subDisplayGap ? "&lt;0.001" : String(Number(gap.toFixed(3)));
-    const face = x(faceZ), edge = x(partZ);
-    const halfLabelWidth = (subDisplayGap ? 6 : value.length) * 5 + 4;
-    // Let short gap labels extend outward rather than moving to another row.
-    const labelX = edge + direction * Math.max(gap * scale / 2, halfLabelWidth);
-    return `${axialDimension(face, edge, value, label, Math.max(halfLabelWidth, Math.min(width - halfLabelWidth, labelX)))}
-      ${dimensionPoint(partZ)}${dimensionPoint(faceZ, faceY)}`;
+  const dimensionRow = (rowY) => {
+    const axialDimension = (from, to, value, label, labelX = (from + to) / 2) => `
+      <line x1="${from}" x2="${to}" y1="${rowY}" y2="${rowY}"/>
+      <text x="${labelX}" y="${rowY - 14}" text-anchor="middle">
+        <title>${label}: ${value} mm</title>${value}
+      </text>`;
+    const dimensionPoint = (z, toY = surfaceY(z)) => `${witness(x(z), toY, rowY)}<circle cx="${x(z)}" cy="${rowY}" r="3"/>`;
+    const endClearance = (faceZ, partZ, faceY, direction, label) => {
+      const gap = Math.abs(faceZ - partZ);
+      if (!gap) return "";
+      const subDisplayGap = gap > 0 && gap < 0.001;
+      const value = subDisplayGap ? "&lt;0.001" : String(Number(gap.toFixed(3)));
+      const face = x(faceZ), edge = x(partZ);
+      const halfLabelWidth = (subDisplayGap ? 6 : value.length) * 5 + 4;
+      // Let short gap labels extend outward rather than moving to another row.
+      const labelX = edge + direction * Math.max(gap * scale / 2, halfLabelWidth);
+      return `${axialDimension(face, edge, value, label, Math.max(halfLabelWidth, Math.min(width - halfLabelWidth, labelX)))}
+        ${dimensionPoint(partZ)}${dimensionPoint(faceZ, faceY)}`;
+    };
+    const lengthDimension = (back, front, value, label, toY) =>
+      axialDimension(x(back), x(front), value, label) + dimensionPoint(back, toY) + dimensionPoint(front, toY);
+    const partChain = () => lengthDimension(backZ, frontZ, Number(length.toFixed(12)), "Part length")
+      + endClearance(-stockLength, backZ, chuckTop, -1, "Part rear to chuck face")
+      + endClearance(0, frontZ, stockTop, 1, "Part front to stock front");
+    return { lengthDimension, partChain };
   };
-  const lengthDimension = (back, front, value, label, toY) =>
-    axialDimension(x(back), x(front), value, label) + dimensionPoint(back, toY) + dimensionPoint(front, toY);
+  const { lengthDimension, partChain } = dimensionRow(dimensionY);
   const sectionIndex = selection.node === "section" ? selection.index : undefined;
   const selectedSpan = spans[sectionIndex];
   let dimensions = "", primaryZHandle = "";
@@ -259,7 +272,8 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const diameter = Number((2 * stockRadius).toFixed(12));
     const stockBottom = y(stockRadius), stockMiddle = x(-stockLength / 2);
     const halfBadge = Math.max(22, (String(diameter).length + 1) * 5 + 6);
-    dimensions = lengthDimension(-stockLength, 0, Number(stockLength.toFixed(12)), "Stock length", stockTop);
+    dimensions = lengthDimension(-stockLength, 0, Number(stockLength.toFixed(12)), "Stock length", stockTop)
+      + dimensionRow(dimensionY + DIMENSION_ROW_PX).partChain();
     primaryZHandle = zHandle(0, undefined, "stockLength", "Move stock front face", stockTop)
       + `<g class="drag-handle drag-diameter stock-diameter-handle${drag?.field === "stockDiameter" ? " active" : ""}"
           transform="translate(${stockMiddle} ${stockBottom})" data-field="stockDiameter" aria-label="Resize stock diameter">
@@ -273,9 +287,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         </g>
       </g>`;
   } else if (selection.node === "part") {
-    dimensions = lengthDimension(backZ, frontZ, Number(length.toFixed(12)), "Part length")
-      + endClearance(-stockLength, backZ, chuckTop, -1, "Part rear to chuck face")
-      + endClearance(0, frontZ, stockTop, 1, "Part front to stock front");
+    dimensions = partChain();
     if (length < stockLength) {
       primaryZHandle = zHandle(frontZ, undefined, "part", "Move part within stock");
     }

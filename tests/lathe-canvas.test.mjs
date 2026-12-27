@@ -29,7 +29,9 @@ test("canvas highlights the whole part and scopes Z dimensions to the selection"
   match(drawingLayer.innerHTML, /<rect class="drag-marker" x="-10" y="-6" width="20" height="12" rx="6"\/>/);
   match(drawingLayer.innerHTML, /class="svg-drag-guide svg-dimension-witness"/);
   deepEqual(draw({ node: "none" }), []);
-  deepEqual(draw({ node: "stock" }), ["Stock length: 60 mm"]);
+  deepEqual(draw({ node: "stock" }), [
+    "Stock length: 60 mm", "Part length: 40 mm", "Part rear to chuck face: 15 mm", "Part front to stock front: 5 mm",
+  ]);
   match(drawingLayer.innerHTML, /aria-label="Stock diameter: 40 mm"/);
   const part = { node: "part" };
   deepEqual(draw(part), [
