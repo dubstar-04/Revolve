@@ -758,8 +758,11 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 1.1rem 0; }
 }
 .section-joint { stroke: var(--part); stroke-dasharray: 4 4; opacity: .55; pointer-events: none; }
 .containment-box { fill: var(--containment-fill); stroke: var(--containment); stroke-width: 2.5; stroke-dasharray: 9 5; pointer-events: none; }
+.containment-outline { fill: none; stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .75; }
+.containment-removed { fill: var(--containment); pointer-events: none; }
 .containment-marker { fill: var(--containment); stroke: var(--canvas); stroke-width: 2; pointer-events: none; }
 .area-handle:hover .containment-marker { fill: var(--highlight); }
+.containment-reference-edge { fill: none; stroke: var(--highlight); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
 #drawing[data-dragging="back"] { cursor: ew-resize; }
 #drawing[data-dragging="inner"], #drawing[data-dragging="outer"] { cursor: ns-resize; }
 .inner-diameter-handle .inner-handle-link { fill: none; stroke: var(--containment); stroke-width: 2; pointer-events: none; }

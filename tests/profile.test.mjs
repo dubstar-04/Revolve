@@ -1,7 +1,7 @@
 import { deepEqual, throws } from "node:assert/strict";
 import { test } from "node:test";
 import {
-  chamferableCornerIndices, chamferArea, chamferCornerIndex, nearestChamferCorner,
+  areaEdgeReferences, chamferableCornerIndices, chamferArea, chamferCornerIndex, moveAreaLimit, nearestChamferCorner,
 } from "../site/domain/machining-area.mjs";
 import { createProfile } from "../site/domain/profile.mjs";
 import {
@@ -205,6 +205,35 @@ test("diameter drags snap exactly across a gap and leave the target unchanged", 
 test("containment limits snap to the nearest boundary only within tolerance", () => {
   deepEqual(snapToBoundary(14.7, [10, 15, 20], 0.4), 15);
   deepEqual(snapToBoundary(14.5, [10, 15, 20], 0.4), 14.5);
+});
+
+test("containment limits measure to the nearest edges either side unless on an edge", () => {
+  const profile = createProfile(sections, "40", "80");
+  deepEqual(areaEdgeReferences(profile, "front", 2), [
+    { target: 0, distance: 2, segments: [[[0, 0], [10, 0]], [[0, 0], [20, 0]]] },
+  ]);
+  deepEqual(areaEdgeReferences(profile, "back", -20), [
+    { target: -30, distance: 10, segments: [] },
+    { target: -18, distance: 2, segments: [[[10, -18], [13, -18]]] },
+  ]);
+  deepEqual(areaEdgeReferences(profile, "outer", 20), [
+    { target: 20, distance: 0, segments: [[[20, -80], [20, 0]]] },
+  ]);
+});
+
+test("containment limits snap to off-grid edges before stepping 0.5 mm", () => {
+  const limits = [-80, 0];
+  deepEqual(moveAreaLimit("back", -20, 1.75, limits, [-18.2], 0.1), -18.2);
+  deepEqual(moveAreaLimit("back", -20, 1.6, limits, [-18.2], 0.1), -18.5);
+  deepEqual(moveAreaLimit("outer", 10, 0.3, [0, 40], [], 0.1), 10.25);
+});
+
+test("containment limits measure to bore edges", () => {
+  const profile = createProfile([{ length: "20", start: "20", end: "", innerStart: "8" }], "30", "40");
+  deepEqual(areaEdgeReferences(profile, "outer", 4), [
+    { target: 4, distance: 0, segments: [[[4, 0], [4, -20]]] },
+  ]);
+  deepEqual(areaEdgeReferences(profile, "outer", 6).map(({ target }) => target), [4, 10]);
 });
 
 test("rounds both corners at a section joint without moving the section endpoints", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createOperation, operationArea, operationNames } from "../site/domain/operation.mjs";
+import { createOperation, operationArea, operationAreaError, operationNames } from "../site/domain/operation.mjs";
 import { createProfile } from "../site/domain/profile.mjs";
 import { DEFAULT_TOOLS } from "../site/domain/tool-types.mjs";
 
@@ -14,6 +14,15 @@ const tools = [
 test("operation names number repeated types in job order", () => {
   const operations = ["roughing", "drilling", "roughing"].map((kind) => ({ kind }));
   assert.deepEqual(operationNames(operations), ["Roughing", "Drilling", "Roughing 2"]);
+});
+
+test("containment cannot reach behind the chuck face", () => {
+  const groove = tools[1];
+  const roughing = { kind: "roughing", area: { back: -80, front: 2, inner: 0, outer: 20 } };
+  assert.equal(operationAreaError(roughing, tools[0], profile), "");
+  assert.match(operationAreaError({ ...roughing, area: { ...roughing.area, back: -80.1 } }, tools[0], profile), /chuck face/);
+  const parting = { kind: "parting", area: { back: -80, front: -80 + groove.width - 0.1, inner: 0, outer: 20 } };
+  assert.match(operationAreaError(parting, groove, profile), /chuck face/);
 });
 
 test("operation type changes choose a suitable tool and reset type-specific settings", () => {

@@ -1,3 +1,4 @@
+import { areaEdgeReferences } from "../domain/machining-area.mjs";
 import { sectionTaperAngle } from "../domain/section.mjs";
 
 const BORE_HANDLE_GAP_PX = 28;
@@ -37,7 +38,7 @@ function gridLines(from, to, origin, step, toScreen, line) {
 
 export function renderLatheCanvas(drawingLayer, { width, height }, {
   profile: { points, internalContours, internalSpans, stockRadius, stockLength, length, spans, originZ, frontZ },
-  sections, selection, area, showContainment, fixedAreaWidth, fixedAreaDiameters,
+  sections, selection, area, editContainment, fixedAreaWidth, fixedAreaDiameters,
   areaEdges, drag, viewOverride, currentCorner,
   previewMoves, frame, simulation, toolPosition, zoom = 1, overlayInset = 0, sectionTool,
 }) {
@@ -59,7 +60,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       <path class="svg-grid-major" d="${zLines.major}${xLines.major}"/>
     </g>`;
   let containment = "";
-  if (showContainment && area) {
+  if (area) {
     const axialOnly = area.inner === undefined;
     const left = x(area.back), right = x(area.front);
     const top = y(area.inner ?? 0), bottom = y(area.outer ?? 0);
@@ -70,18 +71,67 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       midY = apart(bottom, midY);
       midX = apart(areaEdges.includes("back") ? left : right, midX);
     }
-    const edge = (field, cx, cy, axial, label) => areaEdges && !areaEdges.includes(field) ? "" : `
+    const edge = (field, cx, cy, axial, label) => !editContainment || (areaEdges && !areaEdges.includes(field)) ? "" : `
       <g class="area-handle ${axial ? "drag-length" : "drag-diameter"}" data-area-edge="${field}"
           transform="translate(${cx} ${cy})">
         <title>${label}</title>
         <circle class="drag-hit" r="8"/>
         <path class="containment-marker" d="M0 -7L7 0 0 7 -7 0Z"/>
       </g>`;
+    let reference = "";
+    const draggedEdge = drag?.areaEdge;
+    if (draggedEdge) {
+      const value = area[draggedEdge];
+      const references = areaEdgeReferences(
+        { points, spans, internalSpans, internalContours, stockRadius, stockLength }, draggedEdge, value,
+      );
+      const axial = draggedEdge === "back" || draggedEdge === "front";
+      // Keep the measurement row and column, with their text, inside the visible drawing.
+      const edgeY = Math.max(top, bottom);
+      const rowY = Math.min(edgeY + 20, xAxisBottom - 28), columnX = Math.min(right + 32, width - 70);
+      const witness = (x1, y1, x2, y2) =>
+        `<line class="svg-drag-guide svg-dimension-witness" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      const measure = ({ target, distance, segments }) => {
+        if (distance <= 1e-6) return "";
+        const text = String(Number(distance.toFixed(3)));
+        const label = `<title>Distance to edge: ${text} mm</title>${text}`;
+        const ends = segments.flat();
+        if (axial) {
+          const from = x(target), to = x(value);
+          const faceY = ends.length ? Math.max(...ends.map(([radius]) => y(radius))) : edgeY;
+          return `${witness(from, faceY, from, rowY)}
+            <line x1="${from}" x2="${to}" y1="${rowY}" y2="${rowY}"/><circle cx="${from}" cy="${rowY}" r="3"/>
+            <text x="${(from + to) / 2}" y="${rowY + 14}" text-anchor="middle" dominant-baseline="hanging">${label}</text>`;
+        }
+        const from = y(target), to = y(value);
+        const faceX = ends.length ? Math.max(...ends.map(([, z]) => x(z))) : right;
+        return `${witness(faceX, from, columnX, from)}
+          <line x1="${columnX}" x2="${columnX}" y1="${from}" y2="${to}"/><circle cx="${columnX}" cy="${from}" r="3"/>
+          <text x="${columnX + 10}" y="${(from + to) / 2}" dominant-baseline="central">${label}</text>`;
+      };
+      const measures = references.map(measure).join("");
+      const handleEnd = axial
+        ? `${witness(x(value), edgeY, x(value), rowY)}<circle cx="${x(value)}" cy="${rowY}" r="3"/>`
+        : `${witness(right, y(value), columnX, y(value))}<circle cx="${columnX}" cy="${y(value)}" r="3"/>`;
+      const segments = references.flatMap((item) => item.segments);
+      reference = `<g>
+          <path class="containment-reference-edge" d="${segments.map(([a, b]) => `M${pair(a)}L${pair(b)}`).join("")}"/>
+          ${measures ? `<g class="svg-dimensions">${handleEnd}${measures}</g>` : ""}
+        </g>`;
+    }
+    const boxClass = editContainment ? "containment-box" : "containment-box containment-outline";
+    // Fill the corner a chamfer removes so small chamfers stay visible.
+    const cornerX = areaEdges?.includes("back") ? left : right;
+    const removed = areaEdges
+      ? `<path class="containment-removed" d="M${cornerX} ${bottom}H${left + right - cornerX}L${cornerX} ${top}Z"/>`
+      : "";
     containment = `
       <g aria-hidden="true">
         ${axialOnly
-          ? `<line class="containment-box" x1="${left}" y1="${top}" x2="${right}" y2="${top}"/>`
-          : `<rect class="containment-box" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/>`}
+          ? `<line class="${boxClass}" x1="${left}" y1="${top}" x2="${right}" y2="${top}"/>`
+          : `<rect class="${boxClass}" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/>`}
+        ${removed}
+        ${reference}
         ${fixedAreaWidth ? "" : edge("back", left, midY, true, "Move back Z limit")}
         ${edge("front", right, midY, true, fixedAreaWidth ? "Move part-off containment" : "Move front Z limit")}
         ${axialOnly || fixedAreaDiameters ? "" : edge("inner", midX, top, false, "Move minimum diameter")

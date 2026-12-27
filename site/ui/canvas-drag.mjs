@@ -1,7 +1,8 @@
-import { chamferableCornerIndices, chamferCornerPoint } from "../domain/machining-area.mjs";
+import { areaSnapTargets, chamferableCornerIndices, chamferCornerPoint, moveAreaLimit } from "../domain/machining-area.mjs";
+import { operationArea } from "../domain/operation.mjs";
 import {
   dragDiameter, dragFront, dragInternalDiameter, dragLength, dragPart, dragStockDiameter, dragStockLength,
-  snapHalfMillimetre, snapToBoundary,
+  snapHalfMillimetre,
 } from "../domain/section.mjs";
 
 // Turns pointer drags on drawing handles into section, corner and containment-area edits.
@@ -38,7 +39,7 @@ export class CanvasDrag {
   }
 
   start(event, handle, origin) {
-    const { getProfile, getView, getSelection, getOperations, getPart, getCornerDragOptions } = this.#app;
+    const { getProfile, getView, getSelection, getOperations, getTool, getPart, getCornerDragOptions } = this.#app;
     const profile = getProfile();
     const view = getView();
     const areaEdge = handle.dataset.areaEdge;
@@ -47,9 +48,12 @@ export class CanvasDrag {
       const operation = getOperations()[operationIndex];
       const drag = {
         id: event.pointerId, areaEdge, operationIndex, initialArea: operation.area,
-        fixedAreaWidth: operation.kind === "parting",
         view, profile, origin,
       };
+      if (operation.kind === "parting") {
+        const { back, front } = operationArea(operation, getTool(operation.toolId));
+        drag.fixedAreaWidth = front - back;
+      }
       if (operation.kind === "chamfer") {
         const { points, sectionChamfers } = profile;
         drag.chamferCorners = chamferableCornerIndices(points, operation.chamferSide, sectionChamfers)
@@ -84,29 +88,23 @@ export class CanvasDrag {
     const { getOperations, getPart, setPart, setSections, updateOperation, refresh, redraw } = this.#app;
     if (drag.areaEdge) {
       const { areaEdge, initialArea, fixedAreaWidth, chamferCorners, operationIndex, origin, view: { scale } } = drag;
-      const { stockLength, stockRadius, spans } = drag.profile;
+      const { stockLength } = drag.profile;
       const minAreaSpan = this.#minAreaSpan;
       // A chamfer's other limits follow its size, so its set limits move freely.
       const limits = chamferCorners ? {
         back: [-Infinity, Infinity], front: [-Infinity, Infinity], outer: [minAreaSpan, Infinity],
       } : {
-        back: [-Infinity, initialArea.front - minAreaSpan],
-        front: [fixedAreaWidth ? -Infinity : initialArea.back + minAreaSpan, Infinity],
+        back: [-stockLength, initialArea.front - minAreaSpan],
+        front: [fixedAreaWidth ? fixedAreaWidth - stockLength : initialArea.back + minAreaSpan, Infinity],
         inner: [0, initialArea.outer - minAreaSpan],
         outer: [initialArea.inner + minAreaSpan, Infinity],
       };
       const axial = areaEdge === "back" || areaEdge === "front";
-      const delta = axial ? x - origin.x : y - origin.y;
-      const [min, max] = limits[areaEdge];
-      const candidate = Math.min(max, Math.max(
-        min, initialArea[areaEdge] + Math.round(delta / scale * 10) / 10,
-      ));
-      const targets = axial
-        ? [-stockLength, 0, ...spans.flatMap(({ start, end }) => [start[1], end[1]])]
-        : [0, stockRadius, ...spans.flatMap(({ start, end }) => [start[0], end[0]])];
+      const targets = areaSnapTargets(drag.profile, areaEdge);
       for (const [radius, z] of chamferCorners ?? []) targets.push(axial ? z : radius);
-      const value = snapToBoundary(
-        candidate, targets.filter((target) => target >= min && target <= max), 8 / scale,
+      const value = moveAreaLimit(
+        areaEdge, initialArea[areaEdge], (axial ? x - origin.x : y - origin.y) / scale,
+        limits[areaEdge], targets, 8 / scale,
       );
       if (getOperations()[operationIndex].area[areaEdge] !== value) {
         updateOperation(operationIndex, { area: { ...initialArea, [areaEdge]: value } });
