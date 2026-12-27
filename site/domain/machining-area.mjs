@@ -2,20 +2,25 @@ export const MIN_AREA_SPAN = 0.1;
 
 const isAxialEdge = (edge) => edge === "back" || edge === "front";
 
-// Part and stock edges that a containment limit snaps to: Z faces for axial limits, radii otherwise.
-export function areaSnapTargets({ spans, stockRadius, stockLength }, edge) {
+// Part, bore and stock edges that a containment limit snaps to: Z faces for axial limits, radii otherwise.
+export function areaSnapTargets({ spans, internalSpans = [], stockRadius, stockLength }, edge) {
   return isAxialEdge(edge)
     ? [-stockLength, 0, ...spans.flatMap(({ start, end }) => [start[1], end[1]])]
-    : [0, stockRadius, ...spans.flatMap(({ start, end }) => [start[0], end[0]])];
+    : [0, stockRadius, ...[...spans, ...internalSpans].flatMap(({ start, end }) => [start[0], end[0]])];
 }
 
-// The part or stock edge a containment limit sits on, otherwise the nearest edges on each side,
+// The part, bore or stock edge a containment limit sits on, otherwise the nearest edges on each side,
 // with the outline segments lying along each.
 export function areaEdgeReferences(profile, edge, value) {
   const axis = isAxialEdge(edge) ? 1 : 0;
-  const { points, stockRadius: radius, stockLength: length } = profile;
+  const { points, internalContours = [], stockRadius: radius, stockLength: length } = profile;
   const outline = [
     ...points.slice(1).map((point, index) => [points[index], point]),
+    ...internalContours.flatMap((contour) => [
+      [[0, contour[0][1]], contour[0]],
+      ...contour.slice(1).map((point, index) => [contour[index], point]),
+      [contour.at(-1), [0, contour.at(-1)[1]]],
+    ]),
     [[0, 0], [radius, 0]], [[0, -length], [radius, -length]], [[radius, -length], [radius, 0]], [[0, -length], [0, 0]],
   ];
   const targets = areaSnapTargets(profile, edge);

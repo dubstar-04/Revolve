@@ -221,6 +221,14 @@ test("containment limits measure to the nearest edges either side unless on an e
   ]);
 });
 
+test("containment limits measure to bore edges", () => {
+  const profile = createProfile([{ length: "20", start: "20", end: "", innerStart: "8" }], "30", "40");
+  deepEqual(areaEdgeReferences(profile, "outer", 4), [
+    { target: 4, distance: 0, segments: [[[4, 0], [4, -20]]] },
+  ]);
+  deepEqual(areaEdgeReferences(profile, "outer", 6).map(({ target }) => target), [4, 10]);
+});
+
 test("rounds both corners at a section joint without moving the section endpoints", () => {
   const stepped = [
     { length: "20", start: "40", end: "", endCorner: { type: "fillet", size: "2" } },

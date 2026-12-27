@@ -82,7 +82,9 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
     const draggedEdge = drag?.areaEdge;
     if (draggedEdge) {
       const value = area[draggedEdge];
-      const references = areaEdgeReferences({ points, spans, stockRadius, stockLength }, draggedEdge, value);
+      const references = areaEdgeReferences(
+        { points, spans, internalSpans, internalContours, stockRadius, stockLength }, draggedEdge, value,
+      );
       const axial = draggedEdge === "back" || draggedEdge === "front";
       const edgeY = Math.max(top, bottom), rowY = edgeY + 20, columnX = right + 32;
       const witness = (x1, y1, x2, y2) =>
