@@ -90,7 +90,8 @@ export class CanvasInput {
       this.#app.onPanMove(pointerPosition(this.#drawing, event));
     } else if (event.pointerId === this.#app.getDragPointerId()) {
       this.#app.onPointerMove(pointerPosition(this.#drawing, event));
-    } else if (this.#app.getSelection().node === "part") {
+    } else if (event.pointerType !== "touch" && this.#app.getSelection().node === "part") {
+      // Touch targets come from the tap, so a moving finger must not clear them.
       this.#hover(event);
     }
   }
