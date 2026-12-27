@@ -111,7 +111,6 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 :root[data-theme="light"] .theme-icon-sun { display: none; }
 :root[data-theme="light"] .theme-icon-moon { display: inline; }
 .preview { --canvas: var(--surface); position: relative; grid-area: preview; display: flex; flex-direction: column; min-width: 0; padding: 0; }
-.preview > .hint { margin-inline: 1rem; }
 .canvas-tools { position: absolute; inset-block-end: .65rem; z-index: 1; display: flex; }
 .part-tools { inset-inline-start: .65rem; }
 .drawing-zoom { inset-inline-end: .65rem; }

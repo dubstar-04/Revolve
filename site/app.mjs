@@ -67,7 +67,6 @@ const simulateSequence = byId("simulate-sequence");
 const editor = byId("section-editor");
 const fields = [...editor.querySelectorAll("input")];
 const projectStatus = byId("project-status");
-const projectStorageStatus = byId("project-storage-status");
 const newProjectButton = byId("new-project");
 const newProjectDialog = byId("new-project-dialog");
 const openProjectFile = byId("open-project-file");
@@ -379,9 +378,14 @@ function queueProjectAutosave() {
   autosave.queue();
 }
 
+let storageMessage = "";
+
+// Storage problems share the project status; a later successful autosave clears only its own message.
 function showProjectStorageStatus(message) {
-  projectStorageStatus.textContent = message;
-  projectStorageStatus.hidden = !message;
+  if (!message && projectStatus.textContent !== storageMessage) return;
+  storageMessage = message;
+  projectStatus.textContent = message;
+  projectStatus.hidden = !message;
 }
 
 function saveProject() {
@@ -506,9 +510,7 @@ function draw(profile, sections = currentPart().sections, selection = selectedIt
 }
 
 function showGeometryError(message) {
-  const notice = byId("canvas-geometry-error");
-  notice.textContent = message && lastValidDrawing ? `${message} Showing the last valid part.` : message;
-  notice.hidden = !message;
+  byId("geometry-status").textContent = message;
   if (message && lastValidDrawing) drawing.dataset.invalid = "";
   else delete drawing.dataset.invalid;
 }
@@ -543,19 +545,12 @@ function refresh(operationIndex) {
       throw new Error("The selected Z0 reference and offset must place Z0 between -300 and 300 mm.");
     }
     profile = { ...geometry, originZ };
-    const internalNoticeVisible = canvasDrag.drawingState?.internalNoticeVisible
-      ?? geometry.internalContours.length > 0;
-    const internalMachined = getOperations().some(({ machiningMode }) => machiningMode === "internal");
-    byId("internal-geometry-notice").hidden = !internalNoticeVisible || internalMachined;
-    byId("geometry-status").textContent = "";
     showGeometryError("");
     draw(profile);
     lastValidDrawing = { profile, sections };
   } catch (error) {
-    byId("geometry-status").textContent = error.message;
     showGeometryError(error.message);
     drawLastValid();
-    byId("internal-geometry-notice").hidden = true;
   }
   if (operation) inspector.showArea(operation);
   cornerMenuUi.update();
