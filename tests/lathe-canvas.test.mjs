@@ -179,14 +179,14 @@ test("section tools put a − mid-section or a + at each section end on the cent
   }
 
   doesNotMatch(draw({ node: "part" }), /data-section-action/);
-  const partMode = draw({ node: "part" }, undefined, "remove");
+  const partMode = draw({ node: "part" }, undefined, "delete");
   const targets = (html, action) => [...html.matchAll(new RegExp(`data-section-action="${action}"[\\s\\S]*?translate\\(([^ ]+) ([^)]+)\\)`, "g"))]
     .map(([, x, y]) => [Number(x), Number(y)]);
-  deepEqual(targets(partMode, "remove"), [[300, 170], [150, 170]]);
+  deepEqual(targets(partMode, "delete"), [[300, 170], [150, 170]]);
   deepEqual(targets(draw({ node: "part" }, undefined, "add"), "add"), [[400, 170], [200, 170], [200, 170], [100, 170]]);
   doesNotMatch(partMode, /data-field="innerBoth"/);
-  const sectionMode = draw({ node: "section", index: 0 }, undefined, "remove");
+  const sectionMode = draw({ node: "section", index: 0 }, undefined, "delete");
   doesNotMatch(sectionMode, /data-section-action/);
   match(sectionMode, /data-field="innerBoth"/);
-  doesNotMatch(draw({ node: "part" }, { field: "part" }, "remove"), /data-section-action/);
+  doesNotMatch(draw({ node: "part" }, { field: "part" }, "delete"), /data-section-action/);
 });

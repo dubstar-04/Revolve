@@ -74,8 +74,7 @@ const openProjectFile = byId("open-project-file");
 const drawing = byId("drawing");
 const drawingLayer = byId("drawing-layer");
 const zoomBar = document.querySelector(".drawing-zoom");
-const partAdd = byId("part-add");
-const partRemove = byId("part-remove");
+const SECTION_TOOLS = { add: byId("part-add"), delete: byId("part-delete") };
 const partFlip = byId("part-flip");
 const store = new ProjectStore();
 function renderStockMaterials() {
@@ -274,7 +273,7 @@ function selectNode(node, index) {
 
 const PART_HINTS = {
   add: "Adding sections. Hover near a section end and click the +. Esc to stop.",
-  remove: "Deleting sections. Hover over a section and click the −. Esc to stop.",
+  delete: "Deleting sections. Hover over a section and click the −. Esc to stop.",
   none: "Use Add or Delete, then hover over a section. Use Flip to turn the part end for end. Select a section in the tree to edit its dimensions.",
 };
 
@@ -288,30 +287,26 @@ function showPropertiesHint() {
 // Add and Delete stay on until pressed again or Esc; Flip acts at once.
 function setSectionTool(tool) {
   sectionTool = tool;
-  partAdd.setAttribute("aria-pressed", String(tool === "add"));
-  partRemove.setAttribute("aria-pressed", String(tool === "remove"));
+  for (const [name, button] of Object.entries(SECTION_TOOLS)) button.setAttribute("aria-pressed", String(tool === name));
   showPropertiesHint();
   if (profile) draw(profile);
 }
 
-const PART_TOOL_TITLES = new Map([
-  [partAdd, "Add sections"], [partRemove, "Delete sections"], [partFlip, "Flip part end for end"],
-]);
-
 // A disabled tool's tooltip says how to make it available.
 function showPartTool(button, reason) {
+  const name = button.getAttribute("aria-label");
   button.disabled = !!reason;
-  button.title = reason ? `${PART_TOOL_TITLES.get(button)}\n${reason}` : PART_TOOL_TITLES.get(button);
+  button.title = reason ? `${name}\n${reason}` : name;
 }
 
 function updatePartTools() {
   const count = currentPart().sections.length;
   const blocked = !profile ? "Fix the part to use this."
     : selectedItem().node !== "part" ? "Double-click the part to activate part mode." : undefined;
-  showPartTool(partAdd, blocked ?? (count >= MAX_SECTIONS ? `A part can have up to ${MAX_SECTIONS} sections.` : undefined));
-  showPartTool(partRemove, blocked ?? (count === 1 ? "A part needs at least one section." : undefined));
+  showPartTool(SECTION_TOOLS.add, blocked ?? (count >= MAX_SECTIONS ? `A part can have up to ${MAX_SECTIONS} sections.` : undefined));
+  showPartTool(SECTION_TOOLS.delete, blocked ?? (count === 1 ? "A part needs at least one section." : undefined));
   showPartTool(partFlip, blocked);
-  if (sectionTool && byId(`part-${sectionTool}`).disabled) setSectionTool();
+  if (SECTION_TOOLS[sectionTool]?.disabled) setSectionTool();
 }
 
 function changePartSections(edit, action) {
@@ -350,7 +345,7 @@ function activateSectionAction(control) {
   (drawingLayer.querySelector(`[data-section-action]${next}`) ?? drawing).focus({ preventScroll: true });
 }
 
-for (const [button, tool] of [[partAdd, "add"], [partRemove, "remove"]]) {
+for (const [tool, button] of Object.entries(SECTION_TOOLS)) {
   button.addEventListener("click", () => setSectionTool(sectionTool === tool ? undefined : tool));
 }
 partFlip.addEventListener("click", () => changePartSections(flipSections, "flip"));

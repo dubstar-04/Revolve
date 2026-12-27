@@ -5,7 +5,7 @@ const FIT_SCALE_FACTOR = 0.92;
 // Top of the Z dimension row, clear of the zoom buttons.
 const DIMENSION_TOP_PX = 80;
 const DIMENSION_GAP_PX = 24;
-const TARGET_MARKS = { add: "M-4 0H4M0 -4V4", remove: "M-4 0H4" };
+const TARGET_MARKS = { add: "M-4 0H4M0 -4V4", delete: "M-4 0H4" };
 
 function fitView({ stockRadius, stockLength, originZ }, width, height, area, zoom) {
   const margin = 47;
@@ -154,7 +154,6 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       <feMorphology in="SourceAlpha" operator="erode" radius="1" result="inside"/>
       <feComposite in="SourceGraphic" in2="inside" operator="out"/>
     </filter>` : "";
-  const partEditing = selection.node === "part" && !drag;
   let toolGraphic = "", activePath = "";
   if (!editingPart && simulation?.moves.length && toolPosition !== undefined) {
     const position = toolPosition;
@@ -398,7 +397,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
       internalHandles;
   }).join("");
   // Targets stay hidden until the pointer or keyboard focus reaches their section.
-  const sectionControls = partEditing && sectionTool ? spans.map(({ start, end }, index) => {
+  const sectionControls = selection.node === "part" && !drag && sectionTool ? spans.map(({ start, end }, index) => {
     const startX = x(start[1]), endX = x(end[1]);
     const target = (label, cx, side) => `<g class="section-control" data-section-action="${sectionTool}"
         data-index="${index}"${side ? ` data-side="${side}"` : ""} tabindex="0" role="button" aria-label="${label}">
@@ -410,7 +409,7 @@ export function renderLatheCanvas(drawingLayer, { width, height }, {
         <path class="section-control-mark" d="${TARGET_MARKS[sectionTool]}"/>
       </g>
     </g>`;
-    if (sectionTool === "remove") return target(`Delete section ${index + 1}`, (startX + endX) / 2);
+    if (sectionTool === "delete") return target(`Delete section ${index + 1}`, (startX + endX) / 2);
     return target(`Add a section in front of section ${index + 1}`, startX, "start")
       + target(`Add a section behind section ${index + 1}`, endX, "end");
   }).join("") : "";
