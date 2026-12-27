@@ -1,4 +1,4 @@
-import { readLibLatheWheel } from "../services/liblathe-wheel.mjs";
+import { LIBLATHE_VERSION } from "../services/liblathe-version.mjs";
 
 const runtime = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
 const packageRoot = "/engine";
@@ -14,13 +14,12 @@ const turningModules = [
 let engine;
 
 async function loadEngine() {
-  const { wheel } = await readLibLatheWheel();
   const { loadPyodide } = await import(`${runtime}pyodide.mjs`);
   const python = await loadPyodide({ indexURL: runtime });
   await python.loadPackage("micropip");
   const micropip = python.pyimport("micropip");
   try {
-    await micropip.install(new URL(`../${wheel}`, import.meta.url).href);
+    await micropip.install(`liblathe==${LIBLATHE_VERSION}`);
   } finally {
     micropip.destroy();
   }
