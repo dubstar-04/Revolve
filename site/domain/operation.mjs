@@ -43,7 +43,7 @@ function defaultOperationArea(kind, profile, tool, clearance) {
     const depth = Math.min(OPERATION_TYPES.threading.defaults.pitch * 0.6134, segment.radius - 0.1);
     const safeClearance = Math.max(Number(clearance) || 0, 0.1);
     return {
-      back: segment.back - safeClearance,
+      back: Math.max(segment.back - safeClearance, -profile.stockLength),
       front: segment.front + safeClearance,
       inner: segment.radius - depth,
       outer: segment.radius,
@@ -99,13 +99,12 @@ export function operationAreaError(operation, tool, profile) {
   if (kind === "parting" && !area) return "Select a grooving tool with a valid width.";
   const invalidAxialLimits = !Number.isFinite(area?.back) || !Number.isFinite(area?.front)
     || area.front - area.back < MIN_AREA_SPAN - 1e-9;
-  if (kind === "drilling") {
-    return invalidAxialLimits ? "Keep Front Z at least 0.1 mm ahead of Back Z." : "";
-  }
-  if (invalidAxialLimits || !Number.isFinite(area.inner) || !Number.isFinite(area.outer)
-      || area.inner < 0 || area.outer - area.inner < MIN_AREA_SPAN - 1e-9) {
+  if (kind === "drilling" && invalidAxialLimits) return "Keep Front Z at least 0.1 mm ahead of Back Z.";
+  if (kind !== "drilling" && (invalidAxialLimits || !Number.isFinite(area.inner) || !Number.isFinite(area.outer)
+      || area.inner < 0 || area.outer - area.inner < MIN_AREA_SPAN - 1e-9)) {
     return "Keep radial limits nonnegative and both spans at least 0.1 mm.";
   }
+  if (profile && area.back < -profile.stockLength - 1e-9) return "Keep the containment in front of the chuck face.";
   return "";
 }
 

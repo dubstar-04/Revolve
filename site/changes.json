@@ -6,7 +6,8 @@
       "Part, section and stock editing are easier to tell apart.",
       "X axis labels sit beside the axis.",
       "Stock editing shows the part length and clearances.",
-      "Errors appear in the notification above the drawing."
+      "Errors appear in the notification above the drawing.",
+      "Containment stops at the chuck face."
     ]
   },
   {
