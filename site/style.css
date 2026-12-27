@@ -185,7 +185,7 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .notification-toast[data-severity="progress"] { --notification-icon-color: var(--part); }
 .notification-header {
   display: flex; align-items: center; gap: .45rem;
-  block-size: calc(var(--tab-depth) - 1px); min-block-size: calc(var(--tab-depth) - 1px); padding-inline: .5rem;
+  min-block-size: calc(var(--tab-depth) - 1px); padding-inline: .5rem;
 }
 .notification-symbol { display: grid; place-items: center; flex: none; inline-size: var(--icon-size-small); block-size: var(--icon-size-small); color: var(--notification-icon-color); }
 .notification-symbol svg { display: none; inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
@@ -197,7 +197,7 @@ main.project-collapsed.inspector-collapsed { grid-template-columns: 0 minmax(0, 
 .notification-toast[data-severity="progress"] [data-status-icon="progress"] { animation: notification-spin .9s linear infinite; }
 @keyframes notification-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .notification-toast[data-severity="progress"] [data-status-icon="progress"] { animation: none; } }
-#engine-status-message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#engine-status-message { flex: 1; min-width: 0; padding-block: .25rem; overflow-wrap: anywhere; }
 .notification-action, .notification-icon-button {
   display: inline-grid; place-items: center; flex: none; min-inline-size: 1.75rem; block-size: 1.75rem;
   padding: 0 .25rem; border: 1px solid transparent; border-radius: var(--radius-small); background: transparent;
